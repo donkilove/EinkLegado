@@ -1,6 +1,7 @@
 package io.legado.app.help.sync
 
 import io.legado.app.data.appDb
+import io.legado.app.constant.AppLog
 import io.legado.app.help.config.AppConfig
 import io.legado.app.data.entities.BookGroup
 import io.legado.app.data.entities.BookSource
@@ -185,6 +186,10 @@ object UserDataSync {
                 appDb.bookGroupDao.insert(it)
                 groupCount++
             }
+        }.onFailure {
+            // 静默失败会让「同步成功但数据没变」不可诊断。
+            // 曾经 runCatching 把异常吞掉，界面提示同步完成、库里却一条没进。
+            AppLog.put("同步分组失败（云端 ${remote.groups.size} 条，计划新增 ${plan.groupsToInsert.size} 条）\n${it.localizedMessage}", it)
         }
 
         runCatching {
@@ -213,6 +218,8 @@ object UserDataSync {
                 appDb.bookSourceDao.insert(it)
                 sourceCount++
             }
+        }.onFailure {
+            AppLog.put("同步书源失败（云端 ${remote.sources.size} 条，计划新增 ${plan.sourcesToInsert.size} 条）\n${it.localizedMessage}", it)
         }
 
         val v3 = applyV3(remote)

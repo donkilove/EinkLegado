@@ -1383,6 +1383,12 @@
     <string name="web_dav_not_configured">WebDAV is not configured</string>
     <string name="sync_now_done">Synced</string>
     <string name="sync_now_no_change">Already up to date</string>
+    <string name="sync_now_items">Synced %d items</string>
+    <string name="sync_now_failed">Sync failed</string>
+    <string name="sync_now_network_unavailable">Network unavailable</string>
+    <string name="sync_now_disabled">Reading progress sync is off</string>
+    <string name="sync_now_throttled">Just synced, try again in a minute</string>
+    <string name="sync_now_remote_unreadable">Cloud data unreadable, skipped to protect it</string>
     <string name="web_dav_sync_setting">Sync settings</string>
     <string name="web_dav_sync_setting_s">Progress, reading time, local book upload and on-demand download</string>
 

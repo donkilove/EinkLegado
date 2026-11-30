@@ -99,3 +99,6 @@
 | [remove-scroll-6-page3.png](remove-scroll-6-page3.png) | remove-scroll | 连续点击后第 3 页（翻页链路可用） |
 | [webdav-sync-v4-check.txt](webdav-sync-v4-check.txt) | webdav-sync-v4 | 新设备首次同步拿不到数据的三个根因、两处附带修复、Red/Green 与模拟器四场景实测 |
 | [webdav-sync-v4-bookshelf.png](webdav-sync-v4-bookshelf.png) | webdav-sync-v4 | 新设备同步后书架显示 2 本（网络书 + WebDAV 书），本地书被正确跳过 |
+| [webdav-sync-v5-check.txt](webdav-sync-v5-check.txt) | webdav-sync-v5 | 提示只看单一计数导致误报「已是最新」的根因、SyncOutcome 设计、实测与三个环境坑 |
+| [webdav-sync-v5-synced.png](webdav-sync-v5-synced.png) | webdav-sync-v5 | 只有书签变化时提示「Synced 1 items」（修复前误报已是最新） |
+| [webdav-sync-v5-uptodate.png](webdav-sync-v5-uptodate.png) | webdav-sync-v5 | 确实无变化时提示「Already up to date」 |

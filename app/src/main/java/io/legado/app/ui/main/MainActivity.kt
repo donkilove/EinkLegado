@@ -231,11 +231,13 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
     private fun syncBookProgressSilently() {
         if (!AppConfig.syncBookProgress) return
         lifecycleScope.launch {
-            val updated = withContext(IO) {
+            val outcome = withContext(IO) {
                 AppWebDav.downloadAllBookProgress()
             }
-            if (updated > 0) {
-                toastOnUi(getString(R.string.sync_progress_done, updated))
+            // 这里是隐式触发（切到书架），只在真有变化时提示；
+            // 失败/未配置等情况由用户主动点「同步」时再提示，避免打扰。
+            if (outcome.completed && outcome.hasChanges) {
+                toastOnUi(AppWebDav.formatMessage(this@MainActivity, outcome))
             }
         }
     }

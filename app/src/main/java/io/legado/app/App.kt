@@ -163,10 +163,11 @@ class App : Application() {
             }
             //同步阅读记录
             if (AppConfig.syncBookProgress) {
-                val updated = AppWebDav.downloadAllBookProgress(withUserData = true)
+                val outcome = AppWebDav.downloadAllBookProgress(withUserData = true)
                 AppWebDav.syncReadConfig()
-                if (updated > 0) {
-                    appCtx.toastOnUi(appCtx.getString(R.string.sync_progress_done, updated))
+                // 启动时只在「确实同步到了东西」时提示，避免每次开 App 都弹一句
+                if (outcome.completed && outcome.hasChanges) {
+                    appCtx.toastOnUi(AppWebDav.formatMessage(appCtx, outcome))
                 }
             }
         }

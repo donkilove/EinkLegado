@@ -15,6 +15,7 @@ import io.legado.app.help.sync.PendingProgressQueue
 import io.legado.app.help.sync.SyncData
 import io.legado.app.help.sync.SyncDecision
 import io.legado.app.help.sync.SyncFingerprint
+import io.legado.app.help.sync.SyncOutcome
 import io.legado.app.help.sync.SyncState
 import io.legado.app.help.sync.SyncThrottle
 import io.legado.app.help.sync.UserDataSync
@@ -290,24 +291,33 @@ object AppWebDav {
     }
 
     /**
-     * 全量同步：下载聚合文件并与本地逐本比较，取更靠后的进度写回本地记录。
+     * 全量同步：下载聚合文件并与本地逐本比较，取更靠后的进度写回本地记录，
+     * 再同步分组/书签/书源/书籍/阅读记录等用户数据。
      *
-     * @param withUserData 是否同时同步分组/书签/书源/书籍等用户数据
+     * @param withUserData 是否同时同步用户数据
      * @param force 用户主动触发时传 true，绕过节流
-     * @return 实际更新的书籍数量，0 表示无变化或同步失败
+     * @return 完整结果。必须返回 [SyncOutcome] 而不是一个 Int——
+     *   此前只返回「变化的书籍数」，用户数据的变化被丢弃，于是书源/分组/
+     *   阅读记录同步回来时界面仍提示「已是最新」。
      */
     suspend fun downloadAllBookProgress(
         withUserData: Boolean = false,
         force: Boolean = false
-    ): Int {
-        if (!AppConfig.syncBookProgress) return 0
-        if (!NetworkUtils.isAvailable()) return 0
-        authorization ?: return 0
+    ): SyncOutcome {
+        if (!AppConfig.syncBookProgress) {
+            return SyncOutcome(reason = SyncOutcome.Reason.Disabled)
+        }
+        if (!NetworkUtils.isAvailable()) {
+            return SyncOutcome(reason = SyncOutcome.Reason.NetworkUnavailable)
+        }
+        if (authorization == null) {
+            return SyncOutcome(reason = SyncOutcome.Reason.NotConfigured)
+        }
         // 节流：启动、切到书架、下拉刷新会连着触发同一批请求。
         // 实测一次冷启动发出 14 个请求（含 4 次必然 404 的 bookProgress.json），
         // 在慢速网盘上每次 PROPFIND 都是几百毫秒，叠加起来就是「卡一会儿」。
         if (!SyncThrottle.shouldSync(SyncState.lastSuccessAt, System.currentTimeMillis(), force)) {
-            return 0
+            return SyncOutcome(reason = SyncOutcome.Reason.Throttled)
         }
         return try {
             // 先把离线期间积压的进度补传上去，再拉取云端
@@ -334,15 +344,20 @@ object AppWebDav {
                     }
                 }
             }
-            if (withUserData) syncUserData()
+            // 用户数据的结果必须接住并计入总数，否则界面看不到这批变化
+            val userData = if (withUserData) syncUserData() else UserDataSync.Result()
             // 只有整条链路跑完没有抛异常才记「成功」。
             // 否则一次网络抖动会让接下来一分钟内的重试全部被节流掉。
             SyncState.markSuccess()
-            updated
+            SyncOutcome(
+                progressBooks = updated,
+                userDataItems = userData.total,
+                completed = true
+            )
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive()
             AppLog.put("同步阅读进度失败\n${e.localizedMessage}", e)
-            0
+            SyncOutcome(reason = SyncOutcome.Reason.Failed)
         }
     }
 
@@ -447,6 +462,40 @@ object AppWebDav {
         val json = GSON.toJson(data)
         WebDav(syncDataUrl, authorization).upload(json.toByteArray(), "application/json")
     }
+
+    /**
+     * 把 [SyncOutcome] 翻译成一句给用户看的话。
+     *
+     * 三个同步入口（启动、书架下拉刷新、书架「同步」按钮）共用同一套判断，
+     * 避免各自写一份 `if (count > 0)` 而漏掉用户数据的变化。
+     *
+     * 关键点：**未完成时绝不说「已是最新」**。把失败说成已是最新是最误导人的
+     * 一种错误——用户会以为数据已经对齐，实际一次请求都没成功。
+     */
+    fun formatMessage(context: android.content.Context, outcome: SyncOutcome): String =
+        when (outcome.messageKind()) {
+            SyncOutcome.MessageKind.Synced -> {
+                val n = outcome.progressBooks + outcome.userDataItems
+                // 只有进度变化时用既有的「已同步 N 本书的阅读进度」，读起来更具体
+                if (outcome.userDataItems == 0) {
+                    context.getString(R.string.sync_progress_done, outcome.progressBooks)
+                } else {
+                    context.getString(R.string.sync_now_items, n)
+                }
+            }
+
+            SyncOutcome.MessageKind.UpToDate -> context.getString(R.string.sync_now_no_change)
+            SyncOutcome.MessageKind.NotConfigured -> context.getString(R.string.web_dav_not_configured)
+            SyncOutcome.MessageKind.NetworkUnavailable ->
+                context.getString(R.string.sync_now_network_unavailable)
+
+            SyncOutcome.MessageKind.Disabled -> context.getString(R.string.sync_now_disabled)
+            SyncOutcome.MessageKind.Throttled -> context.getString(R.string.sync_now_throttled)
+            SyncOutcome.MessageKind.RemoteUnreadable ->
+                context.getString(R.string.sync_now_remote_unreadable)
+
+            SyncOutcome.MessageKind.Failed -> context.getString(R.string.sync_now_failed)
+        }
 
     /**
      * 同步阅读排版设置（字体、行距、边距、主题等）。

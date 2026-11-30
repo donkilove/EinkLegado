@@ -1276,6 +1276,12 @@
     <string name="web_dav_not_configured">未配置 WebDAV</string>
     <string name="sync_now_done">同步完成</string>
     <string name="sync_now_no_change">已是最新</string>
+    <string name="sync_now_items">已同步 %d 项</string>
+    <string name="sync_now_failed">同步失败</string>
+    <string name="sync_now_network_unavailable">网络不可用</string>
+    <string name="sync_now_disabled">阅读进度同步已关闭</string>
+    <string name="sync_now_throttled">刚同步过，请一分钟后再试</string>
+    <string name="sync_now_remote_unreadable">云端数据读不出来，已跳过以保护云端</string>
     <string name="web_dav_sync_setting">同步设置</string>
     <string name="web_dav_sync_setting_s">阅读进度、阅读时长、本地书上传与按需下载</string>
 

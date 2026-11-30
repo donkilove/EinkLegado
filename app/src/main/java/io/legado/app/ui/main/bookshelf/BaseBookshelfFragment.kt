@@ -146,18 +146,16 @@ abstract class BaseBookshelfFragment(layoutId: Int) : VMBaseFragment<BookshelfVi
             show()
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            val updated = withContext(IO) {
-                val count = AppWebDav.downloadAllBookProgress(withUserData = true, force = true)
+            val outcome = withContext(IO) {
+                val result = AppWebDav.downloadAllBookProgress(withUserData = true, force = true)
                 AppWebDav.syncReadConfig()
-                count
+                result
             }
             waitDialog.dismiss()
             syncing = false
-            if (updated > 0) {
-                requireContext().toastOnUi(getString(R.string.sync_progress_done, updated))
-            } else {
-                requireContext().toastOnUi(R.string.sync_now_no_change)
-            }
+            // 提示必须看完整结果，不能只看「变化的书籍数」：
+            // 此前书源/分组/阅读记录同步回来时那个数字仍是 0，界面却提示「已是最新」。
+            requireContext().toastOnUi(AppWebDav.formatMessage(requireContext(), outcome))
         }
     }
 
