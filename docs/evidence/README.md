@@ -97,3 +97,5 @@
 | [remove-scroll-4-interface.png](remove-scroll-4-interface.png) | remove-scroll | 界面设置无「翻页动画」区块 |
 | [remove-scroll-5-page1.png](remove-scroll-5-page1.png) | remove-scroll | 14 页长文本第 1 页 |
 | [remove-scroll-6-page3.png](remove-scroll-6-page3.png) | remove-scroll | 连续点击后第 3 页（翻页链路可用） |
+| [webdav-sync-v4-check.txt](webdav-sync-v4-check.txt) | webdav-sync-v4 | 新设备首次同步拿不到数据的三个根因、两处附带修复、Red/Green 与模拟器四场景实测 |
+| [webdav-sync-v4-bookshelf.png](webdav-sync-v4-bookshelf.png) | webdav-sync-v4 | 新设备同步后书架显示 2 本（网络书 + WebDAV 书），本地书被正确跳过 |

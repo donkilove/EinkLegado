@@ -64,6 +64,19 @@ data class SyncData(
             && readRecords.isNullOrEmpty()
 
     /**
+     * 本机是否有**用户产生**的内容。
+     *
+     * 刻意不把 `groups` 算进来：全新安装的库里本来就有 7 个出厂内置分组
+     * （全部 / 本地 / 音频 / 网络未分组 / 本地未分组 / 视频 / 更新失败），
+     * 若把分组计入，每台新设备都会被判成「有内容」，首次同步就会把出厂数据
+     * 当成用户数据推到云端。
+     *
+     * 用途：区分「真正的新设备」与「老设备首次配置 WebDAV」。
+     */
+    fun hasUserContent(): Boolean =
+        bookmarks.isNotEmpty() || sources.isNotEmpty() || !books.isNullOrEmpty()
+
+    /**
      * 规范化顺序：保证同一份数据无论插入先后，算出的指纹一致。
      *
      * **null 必须保持 null**：不能把「载荷不携带该类目」规范化成空列表，
@@ -242,14 +255,35 @@ object UserDataSync {
         var searchKeywordCount = 0
         var keyboardAssistCount = 0
 
-        // 书架：只更新已存在的书，绝不新增。
-        // 新增会造出 bookUrl 为空、点不开的僵尸条目；删除由回收站传播，不走这里。
+        // 书架：本机已有的书更新元数据；本机没有的书按**便携性**决定是否重建。
+        //
+        // 曾经一律「只 update、绝不 insert」，理由是「新增会造出 bookUrl 为空、
+        // 点不开的僵尸条目」。这个理由只对**本地书**成立：
+        //
+        //   网络书   bookUrl 是书源站点详情页 URL，跨设备就是同一本书，可重建
+        //   WebDAV 书 origin 里有 webDav::<云端地址>，配合按需下载可重建
+        //   本地书   文件在原来那台机器的磁盘上，别的设备根本不存在，不可重建
+        //
+        // 一律不新增的实际后果是：新设备同步后书架一本都没有，
+        // 用户会认为「同步坏了」。现在按 [BookSync.restorable] 分流。
         var bookCount = 0
         runCatching {
             val remoteBooks = remote.books ?: return@runCatching
             val localByKey = local.books.orEmpty().associateBy { it.key() }
             remoteBooks.forEach { remoteBook ->
-                val localBook = localByKey[remoteBook.key()] ?: return@forEach
+                val localBook = localByKey[remoteBook.key()]
+                if (localBook == null) {
+                    // 本机没有这本：可重建才新增
+                    if (!remoteBook.restorable()) return@forEach
+                    val book = remoteBook.toBook()
+                    // 用 unique 索引兜底：并发或列表重复时不覆盖已有行
+                    if (appDb.bookDao.has(book.name, book.author)) return@forEach
+                    // 新书从底部开始排，避免把书架顺序打乱
+                    if (book.order == 0) book.order = appDb.bookDao.minOrder - 1
+                    appDb.bookDao.insert(book)
+                    bookCount++
+                    return@forEach
+                }
                 val book = appDb.bookDao.getBook(localBook.name, localBook.author) ?: return@forEach
                 // 进度只前进，不因同步回退
                 if (remoteBook.durChapterIndex > book.durChapterIndex ||

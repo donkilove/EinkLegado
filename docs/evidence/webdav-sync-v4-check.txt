@@ -1,0 +1,205 @@
+== webdav-sync-v4：新设备首次同步拿不到数据 ==
+
+环境：Windows 11，项目 D:\EinkLegado
+日期：2026-11-30
+JDK：Microsoft OpenJDK 17.0.21.1，GRADLE_USER_HOME=D:\gradle-home
+设备：模拟器 eink_test（android-35）
+服务端：本机最小 WebDAV 服务器（Python 标准库，支持
+        PROPFIND/GET/PUT/DELETE/MKCOL/MOVE/LOCK/UNLOCK）
+
+用户报告：「平板新装最新 debug 版，WebDAV 配置好以后点击书架页面的同步，
+会卡一会儿，并且我的书源、在读的书籍、阅读进度、分组都没有同步回来。」
+
+--------------------------------------------------
+[0] 复现环境
+--------------------------------------------------
+本机起测试服务器，容器根目录 C:\...\Temp\eink-webdav\root，
+模拟器通过 10.0.2.2:8080 访问（test/test）。
+
+用 sqlite3 直接写库模拟「手机」侧数据，再让本机上传，得到一份
+「云端已有数据」的载荷；然后清空本机 databases 与 sync_state.json，
+模拟「全新平板」。
+
+复现结果与用户描述完全一致：
+  - 云端 syncData.json 27xx B，含 1 个书源 / 1 个用户分组 / 1 条阅读记录
+  - 本机同步后：book_sources = 0，用户分组 = 0，readRecord = 0，books = 0
+  - 日志：syncUserData 本地书源为空，跳过上传以保护云端书源
+
+--------------------------------------------------
+[1] 根因一：书源保护的死锁（主因）
+--------------------------------------------------
+SyncDecision.decide 的原判定顺序：
+
+  1. remote == null            -> UploadLocal
+  2. localHash == lastHash     -> ReplaceLocal
+  3. remoteHash == lastHash    -> UploadLocalLocalWins
+  4. local.sources 空 且 remote.sources 非空
+                               -> SkipToProtectSources
+  5. 其余                      -> UploadLocalBothChanged
+
+新设备 sync_state.json 不存在 => lastHash == null，第 2 条不成立；
+云端指纹也不等于 lastHash，第 3 条不成立；
+于是落到第 4 条「书源空保护」——而 SkipToProtectSources
+的实现是**什么都不做**（不上传、也不下载）。
+
+这是一个自锁：
+  本地没有书源 -> 不上传
+              -> 也不下载 -> 本地永远没有书源 -> 永远不上传
+
+而且每次进入书架都会重试一遍，叠加出「卡一会儿」的观感。
+
+关键错误：**保护只管住上传方向，却把下载一起拦住了。**
+
+--------------------------------------------------
+[2] 根因二：新设备被误判成「老设备」
+--------------------------------------------------
+只把第 4 条改成 ReplaceLocal 还不够，还要单独处理 lastHash == null。
+
+一开始的修法是「lastHash == null 一律 ReplaceLocal」，但这样有反例：
+用户在一个已经用了很久、有自己书源的设备上**第一次**配置 WebDAV，
+强行拉取会让他的书源凭空消失。
+
+因此新增 SyncData.hasUserContent() 做区分：
+
+  本机无用户内容  -> 真正的新设备 -> ReplaceLocal（拉云端）
+  本机有用户内容  -> 老设备首次配 -> UploadLocalBothChanged（推本地）
+
+判据刻意**不含 groups**：全新安装的库里本来就有 7 个出厂内置分组
+（全部/本地/音频/网络未分组/本地未分组/视频/更新失败，负数 ID）。
+若把分组算作内容，每台新设备都会被判成老设备。
+
+--------------------------------------------------
+[3] 根因三：新设备永远拿不到「书」
+--------------------------------------------------
+applyV3 对 books 的处理是「只 update、绝不 insert」。当初的理由是
+「新增会造出 bookUrl 为空、点不开的僵尸条目」。
+
+但这个理由只对**本地书**成立。按便携性分三类：
+
+  | 类型      | bookUrl 含义            | 可否重建 |
+  |-----------|-------------------------|----------|
+  | 网络书    | 书源站点详情页 URL      | 可以     |
+  | WebDAV 书 | 本机保存路径（不可搬运）| 可以（靠 origin 里的 webDav::<云端地址>）|
+  | 本地书    | 本机文件路径            | 不可以（文件在原来那台机器磁盘上）|
+
+BookshelfViewModel.addBookByUrl 正是靠 bookUrl + origin 重建书籍的，
+所以「网络书没法重建」这个说法是错的（用户当场指出，事后确认用户是对的）。
+
+修法：BookSync 增加 restorable()，导出时按便携性决定是否携带 bookUrl，
+applyV3 对「本机没有且可重建」的书执行 insert。
+
+导出侧同时修正：原实现声称「不带 bookUrl」，实际 DTO 里根本没有这个字段，
+而 BookSync.from 也从未提取 origin/originName/kind/coverUrl/intro——
+没有这些字段，即使想重建也做不到。
+
+--------------------------------------------------
+[4] 附带修复一：云端载荷读不出来时不再覆盖云端
+--------------------------------------------------
+原实现把「下载失败」「JSON 解析失败」「文件不存在」全折叠成 remote == null，
+于是都走到「云端无数据 -> 上传本地」，用本机覆盖云端。
+
+这不是理论风险，实测复现：
+  把 syncData.json 写成 "{ this is not valid json"
+  -> 日志「syncUserData 云端无数据，已上传本地」
+  -> PUT /legado/syncData.json -> 204 (6101B)
+  -> 云端内容被本机覆盖
+
+更糟的是随后 SyncState.save(localHash) 把指纹记成「已同步」，
+对面设备下一轮又被判成「本地改动」再覆盖一次。
+
+修法：新增 SyncDecision.SkipUnreadableRemote，并区分：
+  ObjectNotFoundException  -> 云端确实没有 -> UploadLocal（正常）
+  下载成功但非 JSON/解析失败 -> 云端有但读不出 -> 跳过
+  其它异常（网络/401/5xx）  -> 可能有但没读到 -> 跳过
+跳过时**不** SyncState.save（记指纹会让下一轮误以为已同步）。
+
+--------------------------------------------------
+[5] 附带修复二：同一批请求被重复执行（「卡一会儿」）
+--------------------------------------------------
+实测一次冷启动发出 14 个请求，其中有 4 次是必然 404 的
+GET bookProgress.json。来源：
+
+  a) App.onCreate 调 downloadAllBookProgress(withUserData = true)
+  b) MainActivity 切到书架时再调 downloadAllBookProgress()
+  c) downloadAllBookProgress 内部先 fetchProgressBundle，
+     migrateOldProgressIfNeeded 又 fetchProgressBundle 一次（同一个文件）
+
+修法：
+  - 新增 SyncThrottle：成功同步后 60 秒内跳过隐式触发；
+    用户点「同步」传 force = true 绕过（按钮必须真的跑一次，
+    否则看起来没反应）。失败不记时间戳，避免把临时失败放大成
+    「一分钟内不能重试」。
+  - migrateOldProgressIfNeeded 增加 aggregateFetched/aggregateExists
+    两个参数，调用方已拉过就不再拉。
+
+修复后冷启动请求数：14 -> 11，bookProgress.json 从 4 次降到 1 次。
+
+（第一次修 aggregateFetched 时写成了 alreadyFetched = bundle != null，
+空服务器上 bundle 为 null，于是又拉了一遍——日志里同一条
+「拉取聚合进度失败」出现两次才发现。改成同时传「拉过了」和「拉到了」。）
+
+--------------------------------------------------
+[6] 单元测试
+--------------------------------------------------
+命令：./gradlew.bat :app:testAppDebugUnitTest
+结果：tests=228 failures=0
+      改动前 195，新增 33：
+        SyncDecisionFreshDeviceTest  11
+        BookSyncPortableTest         10
+        SyncThrottleTest              8
+        （另 4 个并入既有 SyncDecisionTest）
+
+Red 证据：先写 SyncDecisionFreshDeviceTest，跑出 3 个失败
+  java.lang.AssertionError at SyncDecisionFreshDeviceTest.kt:39/49/70
+才改实现。
+
+过程中有两个既有用例的期望值也被修正，因为它们钉住的正是旧行为：
+  「两边都改动且本地书源为空云端有书源时跳过上传」
+    -> 改为「改为拉取云端」
+  「首次同步 lastHash 为 null 时走双改分支」
+    -> 改为「本机有书源时以本地为准上传」（并新增无用户内容的用例）
+
+--------------------------------------------------
+[7] 模拟器实测
+--------------------------------------------------
+[7.1] 场景 A：全新平板，本机空，云端有数据
+  云端：1 书源 / 1 用户分组 / 1 阅读记录 / 3 本书
+        （webBook1 网络书、webDavBook 云盘书、localBook 本地书）
+  结果：
+    日志  syncUserData 云端为准：分组 1 书签 0 书源 1 书籍 2 阅读记录 1
+    本机  book_sources = 1
+          book_groups 用户分组 = 1 (phoneGroup)
+          readRecord = phone-device-id|webBook1|600000
+          books:
+            webBook1   |https://site.example.com/book/1|https://phone.example.com|5
+            webDavBook ||webDav::http://10.0.2.2:8080/legado/books/x.txt|1
+    本地书 localBook 被正确跳过（文件在别的设备上，重建只会得到僵尸记录）
+
+  截图 webdav-sync-v4-bookshelf.png：书架显示 2 本，分组标签
+  「全部 / 本地 / 网络未分组」，与类型位一致。
+
+[7.2] 场景 B：老设备首次配置 WebDAV，本机已有自己的书源
+  本机预置 tablet-source，云端是 phone-source，sync_state 清空
+  结果：日志 syncUserData 两边均有改动，以本地为准上传
+        本机 book_sources = 2（手机上的书源 + tablet-source，一条没丢）
+  => 新增的 hasUserContent 判据没有把老设备误判成新设备
+
+[7.3] 云端载荷损坏
+  把 syncData.json 写成 "{ this is not valid json"
+  结果：日志 syncUserData 云端载荷存在但读不出来，本次同步跳过（不覆盖云端）
+        PUT /legado/syncData.json  —— 无（修复前有 1 次）
+        云端文件内容保持损坏原文不变
+  => 修复前同一操作会把云端覆盖成 6101B 的本机载荷
+
+[7.4] 节流
+  冷启动请求数 14 -> 11
+  GET /legado/bookProgress.json 4 次 -> 1 次
+
+--------------------------------------------------
+[8] 未覆盖项
+--------------------------------------------------
+- 场景 A 里 webBook1 重建后并没有真的点开验证章节正文能抓到
+  （模拟器无可用书源，https://site.example.com 是假域名）。
+  能确定的是：记录已入库、bookUrl 与 origin 都指向可用位置、
+  书架正常显示；实际「打开并抓目录」依赖真实书源，未测。
+- WebDAV 书重建后的按需下载未在本轮复测（v3 阶段已实测过该链路）。

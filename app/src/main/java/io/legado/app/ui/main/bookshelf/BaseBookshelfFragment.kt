@@ -147,7 +147,7 @@ abstract class BaseBookshelfFragment(layoutId: Int) : VMBaseFragment<BookshelfVi
         }
         viewLifecycleOwner.lifecycleScope.launch {
             val updated = withContext(IO) {
-                val count = AppWebDav.downloadAllBookProgress(withUserData = true)
+                val count = AppWebDav.downloadAllBookProgress(withUserData = true, force = true)
                 AppWebDav.syncReadConfig()
                 count
             }

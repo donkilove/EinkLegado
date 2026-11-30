@@ -46,4 +46,19 @@ object SyncState {
             file.writeText(GSON.toJson(mapOf("lastHash" to hash)))
         }
     }
+
+    /** 上次**成功**同步完成的时间戳，0 表示从未成功过。用于 [SyncThrottle]。 */
+    var lastSuccessAt: Long = 0L
+        private set
+
+    /**
+     * 记录一次成功同步。
+     *
+     * 只应该在真正完成（上传或下载成功）后调用。失败时记时间戳会让
+     * [SyncThrottle] 在接下来一分钟内拒绝重试，把一次临时失败放大成
+     * 「一分钟内同步不了」。
+     */
+    fun markSuccess(now: Long = System.currentTimeMillis()) {
+        lastSuccessAt = now
+    }
 }

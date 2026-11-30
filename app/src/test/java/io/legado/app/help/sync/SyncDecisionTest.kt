@@ -109,9 +109,12 @@ class SyncDecisionTest {
     }
 
     @Test
-    fun `两边都改动且本地书源为空云端有书源时跳过上传`() {
+    fun `两边都改动且本地书源为空云端有书源时改为拉取云端`() {
+        // 曾经的 SkipToProtectSources 在这里**什么都不做**，导致设备永久卡住：
+        // 本地没书源 → 不上传；也不下载 → 本地永远没书源 → 永远不上传。
+        // 保护只该管住上传方向，下载必须照常，设备才能自愈。
         assertEquals(
-            SyncDecision.SkipToProtectSources,
+            SyncDecision.ReplaceLocal,
             decide(localHash = "h1", remoteHash = "h2", lastHash = "h0", local = empty, remote = withSource)
         )
     }
@@ -136,8 +139,9 @@ class SyncDecisionTest {
     // ---------------------------------------------------------------- 边界：首次同步
 
     @Test
-    fun `首次同步 lastHash 为 null 时走双改分支`() {
-        // 从没同步过，没有任何一端可以认定为「未改动」
+    fun `首次同步且本机有书源时以本地为准上传`() {
+        // 本机已有书源 → 这是「用了一阵子才配 WebDAV」的老设备。
+        // 若拉取云端，用户自己的书源会凭空消失，因此走「本地为准上传」。
         assertEquals(
             SyncDecision.UploadLocalBothChanged,
             decide(localHash = "h1", remoteHash = "h2", lastHash = null, local = withSource, remote = withSource)
@@ -145,19 +149,19 @@ class SyncDecisionTest {
     }
 
     @Test
-    fun `首次同步且本地书源为空云端有书源时跳过上传`() {
+    fun `首次同步且本地书源为空云端有书源时以云端为准`() {
         assertEquals(
-            SyncDecision.SkipToProtectSources,
+            SyncDecision.ReplaceLocal,
             decide(localHash = "h1", remoteHash = "h2", lastHash = null, local = empty, remote = withSource)
         )
     }
 
     @Test
-    fun `首次同步且两端内容相同会上传本地`() {
-        // 已知的多余上传：lastHash 为 null 使「本地未改」判定不成立，
-        // 即使两端数据一致也会走双改分支。不丢数据，但多一次上传。
+    fun `首次同步且两端内容相同仍以云端为准`() {
+        // 两端都空（本机无用户内容）时以云端为准。下载是幂等的，diff 为空，
+        // 不会产生多余的写库动作，代价远小于「新设备拿不到数据」。
         assertEquals(
-            SyncDecision.UploadLocalBothChanged,
+            SyncDecision.ReplaceLocal,
             decide(localHash = "same", remoteHash = "same", lastHash = null, local = empty, remote = empty)
         )
     }
@@ -174,9 +178,11 @@ class SyncDecisionTest {
     }
 
     @Test
-    fun `旧版指纹且本地书源为空时走保护分支`() {
+    fun `旧版指纹且本地书源为空时改为拉取云端`() {
+        // 旧版指纹 = 「同步过，但格式变了」，不是新设备。它落到双改分支是因为
+        // 旧指纹与新版必然不等，而不是因为从未同步。保护仍只管上传方向。
         assertEquals(
-            SyncDecision.SkipToProtectSources,
+            SyncDecision.ReplaceLocal,
             decide(localHash = "v2:abc", remoteHash = "v2:def", lastHash = "123456789", local = empty, remote = withSource)
         )
     }

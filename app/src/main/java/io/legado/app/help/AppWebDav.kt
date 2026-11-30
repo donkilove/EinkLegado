@@ -16,11 +16,13 @@ import io.legado.app.help.sync.SyncData
 import io.legado.app.help.sync.SyncDecision
 import io.legado.app.help.sync.SyncFingerprint
 import io.legado.app.help.sync.SyncState
+import io.legado.app.help.sync.SyncThrottle
 import io.legado.app.help.sync.UserDataSync
 import io.legado.app.utils.postEvent
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.constant.EventBus
 import io.legado.app.lib.webdav.Authorization
+import io.legado.app.lib.webdav.ObjectNotFoundException
 import io.legado.app.lib.webdav.WebDav
 import io.legado.app.lib.webdav.WebDavException
 import io.legado.app.lib.webdav.WebDavFile
@@ -289,20 +291,39 @@ object AppWebDav {
 
     /**
      * 全量同步：下载聚合文件并与本地逐本比较，取更靠后的进度写回本地记录。
+     *
+     * @param withUserData 是否同时同步分组/书签/书源/书籍等用户数据
+     * @param force 用户主动触发时传 true，绕过节流
      * @return 实际更新的书籍数量，0 表示无变化或同步失败
      */
-    suspend fun downloadAllBookProgress(withUserData: Boolean = false): Int {
+    suspend fun downloadAllBookProgress(
+        withUserData: Boolean = false,
+        force: Boolean = false
+    ): Int {
         if (!AppConfig.syncBookProgress) return 0
         if (!NetworkUtils.isAvailable()) return 0
         authorization ?: return 0
+        // 节流：启动、切到书架、下拉刷新会连着触发同一批请求。
+        // 实测一次冷启动发出 14 个请求（含 4 次必然 404 的 bookProgress.json），
+        // 在慢速网盘上每次 PROPFIND 都是几百毫秒，叠加起来就是「卡一会儿」。
+        if (!SyncThrottle.shouldSync(SyncState.lastSuccessAt, System.currentTimeMillis(), force)) {
+            return 0
+        }
         return try {
             // 先把离线期间积压的进度补传上去，再拉取云端
             flushPendingProgress()
-            migrateOldProgressIfNeeded()
             // 云端还没有进度文件时 bundle 为 null，这是「首次同步到空服务器」的正常情况。
             // 此处不能直接 return：那会把下面的 syncUserData() 一起跳过，
             // 导致分组/书签/书源/阅读时长在空服务器上永远同步不出去。
+            //
+            // 只拉一次：迁移判断需要「聚合文件是否存在」，此前它内部又拉了一次
+            // （`migrateOldProgressIfNeeded` 里的 `fetchProgressBundle(force = true)`），
+            // 同一个文件因此被下载两遍。空服务器上这两次必然都是 404，
+            // 白白多一个往返——实测日志里同一条「拉取聚合进度失败」出现两次。
             val bundle = fetchProgressBundle(force = true)
+            // 传入「已经拉过了」而不是「拉到了」，否则 bundle 为 null 时
+            // 迁移逻辑会以为没人拉过，再拉一遍。
+            migrateOldProgressIfNeeded(aggregateFetched = true, aggregateExists = bundle != null)
             var updated = 0
             if (bundle != null) {
                 appDb.bookDao.all.forEach { book ->
@@ -314,6 +335,9 @@ object AppWebDav {
                 }
             }
             if (withUserData) syncUserData()
+            // 只有整条链路跑完没有抛异常才记「成功」。
+            // 否则一次网络抖动会让接下来一分钟内的重试全部被节流掉。
+            SyncState.markSuccess()
             updated
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive()
@@ -343,14 +367,45 @@ object AppWebDav {
                 AppLog.put("syncUserData 检测到旧版指纹，本次按「本地为准」处理")
             }
 
+            // 区分三种情况：
+            //   a) ObjectNotFoundException —— 云端确实没有这个文件，是真正的「无数据」
+            //   b) 下载成功但内容不是合法 JSON / 解析失败 —— 云端**有**文件但读不出来
+            //   c) 其它异常（网络、401、5xx）—— 可能有数据但没读到
+            //
+            // 既有实现把 a/b/c 全折叠成 remote == null，于是 b 和 c 都会走到
+            // 「云端无数据 → 上传本地」，用本机数据覆盖掉别的设备刚写入的内容。
+            // 更糟的是随后 SyncState.save 会把指纹记成「已同步」，
+            // 对面设备下一轮又被判成「本地改动」再覆盖一次。
+            var remoteUnreadable = false
             val remote = kotlin.runCatching {
                 val bytes = WebDav(syncDataUrl, authorization).download()
                 val json = String(bytes)
-                if (json.isJson()) GSON.fromJsonObject<SyncData>(json).getOrNull() else null
-            }.getOrNull()
+                if (json.isJson()) {
+                    GSON.fromJsonObject<SyncData>(json).getOrNull()
+                } else {
+                    // 文件在，但不是 JSON：绝不能当成「云端空」
+                    remoteUnreadable = true
+                    null
+                }
+            }.getOrElse { e ->
+                if (e !is ObjectNotFoundException) remoteUnreadable = true
+                null
+            }
+            if (remoteUnreadable) {
+                AppLog.put("syncUserData 云端载荷存在但读不出来，本次同步跳过（不覆盖云端）")
+            }
 
             val remoteHash = remote?.let { UserDataSync.fingerprint(it) } ?: ""
-            when (val decision = SyncDecision.decide(localHash, remoteHash, lastHash, local, remote)) {
+            val decision = SyncDecision.decide(
+                localHash, remoteHash, lastHash, local, remote, remoteUnreadable
+            )
+            when (decision) {
+                SyncDecision.SkipUnreadableRemote -> {
+                    // 什么都不做，尤其**不能** SyncState.save ——
+                    // 记下指纹会让下一轮误以为「已同步」，从而跳过真正的同步。
+                    UserDataSync.Result()
+                }
+
                 SyncDecision.UploadLocal -> {
                     uploadSyncData(local, authorization)
                     SyncState.save(localHash)
@@ -362,7 +417,8 @@ object AppWebDav {
                     val changed = UserDataSync.replaceLocal(remote!!)
                     SyncState.save(remoteHash)
                     AppLog.put(
-                        "syncUserData 云端为准：分组 ${changed.groups} 书签 ${changed.bookmarks} 书源 ${changed.sources}"
+                        "syncUserData 云端为准：分组 ${changed.groups} 书签 ${changed.bookmarks} " +
+                                "书源 ${changed.sources} 书籍 ${changed.books} 阅读记录 ${changed.readRecords}"
                     )
                     changed
                 }
@@ -378,11 +434,6 @@ object AppWebDav {
                     uploadSyncData(local, authorization)
                     SyncState.save(localHash)
                     AppLog.put("syncUserData 两边均有改动，以本地为准上传")
-                    UserDataSync.Result()
-                }
-
-                SyncDecision.SkipToProtectSources -> {
-                    AppLog.put("syncUserData 本地书源为空，跳过上传以保护云端书源")
                     UserDataSync.Result()
                 }
             }
@@ -476,10 +527,19 @@ object AppWebDav {
     /**
      * 首次升级迁移：把「每本书一个 json」的旧格式合并进聚合文件。
      * 迁移后旧文件保留不删，后续只读写聚合文件。
+     *
+     * @param aggregateFetched 调用方是否**已经拉过**聚合文件（无论是否存在）。
+     *   为 true 时本函数不再下载，避免同一个请求发两遍。
+     * @param aggregateExists 聚合文件是否已存在。存在即说明早已迁移过，直接跳过。
      */
-    private suspend fun migrateOldProgressIfNeeded() {
+    private suspend fun migrateOldProgressIfNeeded(
+        aggregateFetched: Boolean,
+        aggregateExists: Boolean
+    ) {
         val authorization = authorization ?: return
-        if (fetchProgressBundle(force = true) != null) return
+        if (aggregateExists) return
+        // 调用方没拉过时才自己拉（目前只有 [ensureProgressBundle] 的旧调用路径会走到）
+        if (!aggregateFetched && fetchProgressBundle(force = true) != null) return
         val files = kotlin.runCatching {
             WebDav(bookProgressUrl, authorization).listFiles()
         }.getOrNull() ?: return
