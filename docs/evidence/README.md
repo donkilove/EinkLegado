@@ -102,3 +102,4 @@
 | [webdav-sync-v5-check.txt](webdav-sync-v5-check.txt) | webdav-sync-v5 | 提示只看单一计数导致误报「已是最新」的根因、SyncOutcome 设计、实测与三个环境坑 |
 | [webdav-sync-v5-synced.png](webdav-sync-v5-synced.png) | webdav-sync-v5 | 只有书签变化时提示「Synced 1 items」（修复前误报已是最新） |
 | [webdav-sync-v5-uptodate.png](webdav-sync-v5-uptodate.png) | webdav-sync-v5 | 确实无变化时提示「Already up to date」 |
+| [webdav-sync-v5-addendum.txt](webdav-sync-v5-addendum.txt) | webdav-sync-v5 | 分组空列表保护（既有缺陷）与合并指纹（新增缺陷）的根因、修法与实测 |

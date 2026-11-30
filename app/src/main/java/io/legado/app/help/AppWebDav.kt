@@ -430,7 +430,15 @@ object AppWebDav {
 
                 SyncDecision.ReplaceLocal -> {
                     val changed = UserDataSync.replaceLocal(remote!!)
-                    SyncState.save(remoteHash)
+                    // 存合并后的本机真实状态指纹，而不是云端指纹。
+                    //
+                    // 分组与书源各有「空列表保护」：云端为空时本机资产不被清空，
+                    // 于是本机实际状态与 remote 不完全一致。若存 remoteHash，
+                    // 下一轮比较时本机多出 7 个内置分组，指纹与 lastHash 不匹配，
+                    // 就会被误判成「本地改动过」→「两边都改过」→ 把本机的内置分组上传，
+                    // 进而覆盖其它设备的分组设置。这是实测中「连续点同步报两边都改过」的根因。
+                    val mergedHash = UserDataSync.fingerprint(UserDataSync.export())
+                    SyncState.save(mergedHash)
                     AppLog.put(
                         "syncUserData 云端为准：分组 ${changed.groups} 书签 ${changed.bookmarks} " +
                                 "书源 ${changed.sources} 书籍 ${changed.books} 阅读记录 ${changed.readRecords}"

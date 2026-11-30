@@ -242,11 +242,46 @@ class UserDataSyncDaoTest {
     }
 
     @Test
-    fun `被删除的分组确实从库中消失`() {
-        db.bookGroupDao.insert(group(42, "要删的组"))
+    fun `云端分组非空时被删除的分组确实从库中消失`() {
+        db.bookGroupDao.insert(group(42, "要删的组"), group(43, "保留的组"))
+
+        // 云端只保留 43：42 必须被删掉，删除传播靠这条
+        UserDataSync.replaceLocal(SyncData(groups = listOf(group(43, "保留的组"))))
+
+        assertNull(db.bookGroupDao.getByID(42))
+        assertEquals("保留的组", db.bookGroupDao.getByID(43)?.groupName)
+    }
+
+    @Test
+    fun `云端分组为空时本地分组不被清空`() {
+        // 2026-11-30 实测回归：云端一份 `{"groups":[]}` 的极简载荷曾把本机
+        // 7 个内置分组全部删光，书架直接不可用。
+        // 分组与书源一样有「空列表保护」——一次异常的云端载荷不该清空本机资产。
+        db.bookGroupDao.insert(group(42, "要保护的组"))
 
         UserDataSync.replaceLocal(SyncData(groups = emptyList()))
 
-        assertNull(db.bookGroupDao.getByID(42))
+        assertEquals("要保护的组", db.bookGroupDao.getByID(42)?.groupName)
+    }
+
+    @Test
+    fun `ReplaceLocal 后导出的指纹等于合并后的本机状态`() {
+        // 若 SyncState 存的是云端指纹而非本机合并后的指纹，
+        // 下轮同步会发现本机与 lastHash 不符，误判成「本地改动」→「两边都改过」→
+        // 把本机的内置分组上传覆盖其它设备的设置。
+        //
+        // 这里只验证 replaceLocal 返回后，重新 export() 再 fingerprint()
+        // 和直接 fingerprint(remote) 在有空列表保护时**不相等**，
+        // 确认"不能存 remoteHash"的前提成立。
+        db.bookGroupDao.insert(group(42, "内置分组"))
+        val remote = SyncData(groups = emptyList(), bookmarks = emptyList(), sources = emptyList())
+
+        UserDataSync.replaceLocal(remote)
+
+        val mergedHash = UserDataSync.fingerprint(UserDataSync.export())
+        val remoteHash = UserDataSync.fingerprint(remote)
+        // 因分组保护，本机仍有 group(42)，所以合并指纹与云端指纹必然不同
+        assertTrue("合并指纹必须与云端指纹不同，否则存哪个都一样（但本意是存合并后的）",
+            mergedHash != remoteHash)
     }
 }
