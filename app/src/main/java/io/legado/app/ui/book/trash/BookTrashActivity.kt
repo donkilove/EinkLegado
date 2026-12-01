@@ -42,10 +42,16 @@ class BookTrashActivity : VMBaseActivity<ActivityBookTrashBinding, BookTrashView
     private val adapter by lazy { BookTrashAdapter(this, this) }
 
     private val pager by lazy {
-        EinkPager<BookTrash>(binding.recyclerView, binding.pageBar, getString(R.string.trash_count))
+        EinkPager<BookTrash>(
+            binding.recyclerView,
+            binding.pageBar,
+            getString(R.string.trash_count),
+            uniformItemHeight = true,
+            cacheKey = "book_trash"
+        )
             .apply {
                 onItemsChanged = { items ->
-                    adapter.setItems(items, adapter.diffItemCallBack)
+                    adapter.setItems(items)
                     binding.tvEmpty.visibility =
                         if (items.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
                 }

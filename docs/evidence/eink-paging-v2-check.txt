@@ -1,0 +1,64 @@
+# eink-paging-v2 验证记录（2026-12-01）
+
+对应规格：docs/specs/eink-paging-v2.md
+
+## 1. 静态检查：postDelayed 彻底清零
+
+命令：
+Select-String -Path app/src/main/java/io/legado/app/ui/widget/EinkPager.kt, app/src/main/java/io/legado/app/ui/widget/PreferencePager.kt -Pattern 'postDelayed'
+
+结果：
+- EinkPager.kt：0 处匹配
+- PreferencePager.kt：仅第 18 行 KDoc 注释提及「彻底移除 `postDelayed(80L)` 轮询」，代码调用 0 处。
+
+## 2. 单元测试与 Robolectric 渲染拦截测试
+
+命令：
+$env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot'
+$env:GRADLE_USER_HOME = 'D:\gradle-home'
+.\gradlew.bat :app:testAppDebugUnitTest :app:assembleAppDebug --console=plain
+
+结果：
+- BUILD SUCCESSFUL in 59s
+- 全量单元测试：193 passed, 0 failed（含新增 PageFitCalculatorTest、PageCapacityCacheTest、EinkPagerRobolectricTest 与更新后的 PaginatorTest）
+- 重点验证：
+  - Paginator：MIN_PAGE_SIZE=1、setAll 默认保页码（仅越界钳回末页）、setAll(keepUniform=true) 保留已校准步长、isPageMeasured/probeSlice。
+  - PageFitCalculator：paddingTop 不再双扣、离线精确扣除 PageBar 高度、行底边精确公式 `firstRowBottom + (k-1)*itemStep <= limit`、仅 1 行时标记 `stepReliable = false` 防污染缓存、实际 childBottoms 越界封顶。
+  - PageCapacityCache：按 (cacheKey, width, fullHeight, columns) 缓存 (capacityWithoutPageBar, capacityWithPageBar, itemStep)、LRU 淘汰与 invalidate 失效机制。
+  - EinkPagerRobolectricTest：OnPreDrawListener 溢出帧返回 false 阻止溢出项上屏（0 闪屏）、缓存命中快路径 0 帧拦截、1 本书分组绝不污染共享缓存、旧缓存/调字号溢出时快路径绘制前单次校验当场自愈。
+
+## 3. Debug APK 构建与真机（PKT110 / WWZHIBUKSKCM5LGA）实测
+
+构建产物：app/build/outputs/apk/app/debug/legado_app_3.26.120116.apk
+安装结果：adb install -r -> Success
+
+真机实测与截屏核验：
+1. 书架第 1 页（docs/evidence/eink-paging-v2-1-shelf-p1.png）：
+   - 「全部」共 10 本书，首页精准渲染 5 本（《启示路》至《龙族VI》），底部显示「第 1 / 2 页（共 10 本）」。
+   - 第 5 本完整可见、底部留白清晰，无任何裁切，无第 2 页书籍一闪而过现象。
+2. 书架第 2 页（docs/evidence/eink-paging-v2-2-shelf-p2.png）：
+   - 左滑翻页瞬时到达第 2 页，展示剩余 5 本（《这个地下城长蘑菇了》至《蛊真人》），底部显示「第 2 / 2 页（共 10 本）」，无闪屏、无裁切。
+3. 设置页（docs/evidence/eink-paging-v2-3-settings.png）：
+   - 「其它设置」一屏完整渲染全部 6 项，无 PreferencePager 的 fit=1 误判，无崩溃。
+4. 运行稳定性：
+   - logcat 检查 0 条 FATAL EXCEPTION / ANR。
+
+## 4. 调试与用户实测期间定位并根治的三处真机竞态/精度问题
+
+1. LinearLayout 子视图布局顺序竞态：
+   - LinearLayout 先布局 RecyclerView 再布局 PageBar，触发 rv.OnLayoutChangeListener 时 pageBar.height 尚未更新（仍为 0）。
+   - 修复：OnLayoutChangeListener 中在 awaitingMeasure/awaitingVerify 阶段跳过重测，且 computeFullHeight() 与 PageFitCalculator/PreferencePager 统一以 `pageBar.isVisible && pageBar.height > 0` 判定翻页栏是否已真正占用高度。
+2. 8px 底部微裁切：
+   - PageBar 隐藏且 tvInfo.text 为空时离线测量高度略小于实际显示高度，且等高模式未对照实际 childBottoms 封顶。
+   - 修复：新增 PageBar.measureExpectedHeight(maxWidth)（使用示例页码文本与 MeasureSpec.EXACTLY 精确离屏测量），并在 PageFitCalculator 中以精确行底边公式 + 实测 childBottoms 上限双保险校验。
+3. 「已经读完」单本书分组污染共享缓存（用户真机截屏复现）：
+   - 根因：「已经读完」分组仅 1 本书（childCount == 1），测不到相邻行之间的 24px ItemDecoration 间距，用单行高度 322px 替代真实步进 346px 算出了错误的 `capWithBar = 6` 并写入全局 `"bookshelf"` 缓存；随后切到「全部」（10 本书）直接命中脏缓存跳过重测，导致第 6 本底部被裁切 90px。
+   - 修复（双保险）：
+     (a) `PageFitCalculator` 仅在至少渲染 2 行（`childBottoms.size > columns`）时标记 `stepReliable = true`，单行结果绝不写入 `PageCapacityCache`；
+     (b) `EinkPager` 快路径命中缓存后附带单次绘制前校验（`awaitingVerify`）：未溢出且步进一致时 0 帧拦截直接放行；一旦发现溢出或步进变化（如调字号/边距）立刻作废缓存并当场自愈，0 像素裁切上屏。
+   - 真机复测：强杀进程后冷启动直入「已经读完」再切「全部」与翻至第 2 页，均精准显示 5 + 5 本、完整无裁切。
+
+## 5. 文档门禁
+
+命令：pwsh -NoProfile -File tools/check-docs.ps1
+结果：退出码 0（I1 归类完备 / I2 索引与实体双向一致 / I3 编号唯一；检查 .md 63 个，文件 2122 个）。

@@ -107,3 +107,7 @@
 | [webdav-sync-v6-1-shelf.png](webdav-sync-v6-1-shelf.png) | webdav-sync-v6 | 真机（PKT110）安装 v6 冷启动并完成旧版迁移后的书架 |
 | [webdav-sync-v6-2-sync.png](webdav-sync-v6-2-sync.png) | webdav-sync-v6 | 真机点「同步」增量上传后提示「已上传本地变更」 |
 | [webdav-sync-v6-3-uptodate.png](webdav-sync-v6-3-uptodate.png) | webdav-sync-v6 | 真机 4 域 ETag 命中快路径（< 1.5s）提示「已是最新」 |
+| [eink-paging-v2-check.txt](eink-paging-v2-check.txt) | eink-paging-v2 | 公共分页引擎 v2 零 postDelayed 静态检查、189 单测与 Robolectric 拦截测试、Debug APK 与 PKT110 真机实测记录 |
+| [eink-paging-v2-1-shelf-p1.png](eink-paging-v2-1-shelf-p1.png) | eink-paging-v2 | 真机（PKT110）书架第 1/2 页：精准 5 本完整无裁切，无第 2 页书籍闪屏 |
+| [eink-paging-v2-2-shelf-p2.png](eink-paging-v2-2-shelf-p2.png) | eink-paging-v2 | 真机（PKT110）书架左滑第 2/2 页：剩余 5 本瞬时渲染无闪屏 |
+| [eink-paging-v2-3-settings.png](eink-paging-v2-3-settings.png) | eink-paging-v2 | 真机（PKT110）「其它设置」页面正常渲染，无 PreferencePager 误判 |

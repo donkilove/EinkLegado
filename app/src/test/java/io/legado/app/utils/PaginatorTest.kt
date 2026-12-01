@@ -74,17 +74,32 @@ class PaginatorTest {
     // ---------------------------------------------------------------- 换数据
 
     @Test
-    fun `setAll 会丢弃已测量的页边界并回到第一页`() {
+    fun `setAll 默认保留当前页码并在总数缩短时安全钳回末页`() {
+        val p = Paginator<Int>()
+        p.setAll((1..30).toList())
+        p.moveTo(2)
+        assertEquals(2, p.page)
+
+        // 后台刷新同量数据：保住第 2 页，不再把用户踢回第 1 页
+        p.setAll((1..30).toList())
+        assertEquals(2, p.page)
+
+        // 数据缩到只剩 5 条：自动钳回第 0 页
+        p.setAll((1..5).toList())
+        assertEquals(0, p.page)
+    }
+
+    @Test
+    fun `setAll 显式传 resetPage 时丢弃已测量边界并回到第一页`() {
         val p = Paginator<Int>()
         p.setAll((1..30).toList())
         p.commitPageSize(3)
         p.moveTo(2)
         assertEquals(2, p.page)
 
-        p.setAll((1..30).toList())
+        p.setAll((1..30).toList(), resetPage = true)
 
         assertEquals(0, p.page)
-        // 边界已重置：首屏回到默认的 8 条，而不是沿用刚才测出的 3 条
         assertEquals((1..8).toList(), p.slice())
     }
 
@@ -117,13 +132,15 @@ class PaginatorTest {
     }
 
     @Test
-    fun `commitPageSize 有下限 3 条`() {
+    fun `commitPageSize 下限为 1 条不强塞溢出`() {
         val p = Paginator<Int>()
         p.setAll((1..30).toList())
 
         p.commitPageSize(1)
+        assertEquals(1, p.slice().size)
 
-        assertEquals("单页条数不应低于 3", 3, p.slice().size)
+        p.commitPageSize(0)
+        assertEquals("单页条数下限应为 1", 1, p.slice().size)
     }
 
     @Test
@@ -191,13 +208,13 @@ class PaginatorTest {
     }
 
     @Test
-    fun `setUniformPageSize 同样有下限 3 条`() {
+    fun `setUniformPageSize 下限同样为 1 条`() {
         val p = Paginator<Int>()
         p.setAll((1..20).toList())
 
         p.setUniformPageSize(0)
 
-        assertEquals(3, p.slice().size)
+        assertEquals(1, p.slice().size)
     }
 
     // ---------------------------------------------------------------- 移动边界

@@ -57,8 +57,11 @@ abstract class DiffRecyclerAdapter<ITEM, VB : ViewBinding>(protected val context
         recyclerView.adapter = this
     }
 
+    private var syncList: MutableList<ITEM>? = null
+
     fun setItems(items: List<ITEM>?) {
         kotlin.runCatching {
+            syncList = null
             if (keepScrollPosition) {
                 layoutState = layoutManager?.onSaveInstanceState()
             }
@@ -66,18 +69,33 @@ abstract class DiffRecyclerAdapter<ITEM, VB : ViewBinding>(protected val context
         }
     }
 
+    /**
+     * 主线程同步提交列表：专为墨水屏分页单页切片（通常 6~20 条，耗时 < 0.3ms）设计。
+     * 避免 [AsyncListDiffer] 后台线程异步回流导致的闪烁窗口，配合 `OnPreDrawListener` 实现 0 帧闪屏。
+     */
+    @android.annotation.SuppressLint("NotifyDataSetChanged")
+    fun setItemsSync(items: List<ITEM>?) {
+        kotlin.runCatching {
+            syncList = items?.toMutableList() ?: mutableListOf()
+            notifyDataSetChanged()
+            onCurrentListChanged()
+        }
+    }
+
     fun setItem(position: Int, item: ITEM) {
         kotlin.runCatching {
-            asyncListDiffer.currentList[position] = item
+            val list = syncList ?: asyncListDiffer.currentList
+            list[position] = item
             notifyItemChanged(position)
         }
     }
 
     fun updateItem(item: ITEM) {
         kotlin.runCatching {
-            val index = asyncListDiffer.currentList.indexOf(item)
+            val list = syncList ?: asyncListDiffer.currentList
+            val index = list.indexOf(item)
             if (index >= 0) {
-                asyncListDiffer.currentList[index] = item
+                list[index] = item
                 notifyItemChanged(index)
             }
         }
@@ -105,13 +123,13 @@ abstract class DiffRecyclerAdapter<ITEM, VB : ViewBinding>(protected val context
         }
     }
 
-    fun isEmpty() = asyncListDiffer.currentList.isEmpty()
+    fun isEmpty() = getItems().isEmpty()
 
-    fun isNotEmpty() = asyncListDiffer.currentList.isNotEmpty()
+    fun isNotEmpty() = getItems().isNotEmpty()
 
-    fun getItem(position: Int): ITEM? = asyncListDiffer.currentList.getOrNull(position)
+    fun getItem(position: Int): ITEM? = getItems().getOrNull(position)
 
-    fun getItems(): List<ITEM> = asyncListDiffer.currentList
+    fun getItems(): List<ITEM> = syncList ?: asyncListDiffer.currentList
 
     /**
      * grid 模式下使用

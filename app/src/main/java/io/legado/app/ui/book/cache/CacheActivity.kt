@@ -87,9 +87,10 @@ class CacheActivity : VMBaseActivity<ActivityCacheBookBinding, CacheViewModel>()
             binding.recyclerView,
             binding.pageBar,
             "本",
-            uniformItemHeight = true
+            uniformItemHeight = true,
+            cacheKey = "cache_list"
         ).apply {
-            onItemsChanged = { items -> adapter.setItems(items) }
+            onItemsChanged = { items -> adapter.setItemsSync(items) }
         }
     }
 

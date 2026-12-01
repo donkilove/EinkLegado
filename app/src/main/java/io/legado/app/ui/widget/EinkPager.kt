@@ -1,110 +1,128 @@
 package io.legado.app.ui.widget
 
+import android.content.Context
 import android.view.View
+import android.view.ViewTreeObserver
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import io.legado.app.utils.PageCapacityCache
+import io.legado.app.utils.PageFitCalculator
 import io.legado.app.utils.Paginator
 
 /**
- * 墨水屏列表分页器（公共组件）。
+ * 墨水屏列表分页器 v2（零闪屏、零定时器、瞬时翻页）。
  *
- * 电子纸上滚动会持续刷新并累积残影，所以长列表统一改成「翻页」。
- * 这里把三件容易写错、之前各页面各写一遍的事收拢到一处：
- *
- * 1. **自适应每页条数**：列表项高度并不一致（同一条规则可能一行摘要也可能两行），
- *    固定条数必然出问题——按矮的定会溢出，按高的定会空一大块。
- *    因此每页渲染完成后测量本页实际放得下几条，回填给 [Paginator]，
- *    让每一页的边界都由自己的内容决定。
- * 2. **分页后禁止滚动**：列表已按页切好，再允许上下滑会出现「翻页了还能滑」的半空列表。
- *    注意 `isNestedScrollingEnabled = false` 只关掉把滚动交给父容器，
- *    要挡住 RecyclerView 自身滚动必须让 LayoutManager 声明不可滚动。
- * 3. **翻页**：左右滑动，边界判断统一在这里。
- *
- * 调用方只负责把数据交给 [setAll]，并在 [onItemsChanged] 里刷新 adapter。
+ * 与 v1 的本质区别：
+ * 1. **绘制前拦截（`OnPreDrawListener`）**：彻底删除 120ms/180ms 定时轮询。
+ *    排版完成、尚未向墨水屏绘制任何像素前就完成精准裁切并 `return false` 取消溢出帧，
+ *    本该在下一页的条目 0 像素上屏，彻底消灭墨水屏残影。
+ * 2. **离线预扣 `PageBar` 高度**：不再提前把翻页栏闪显出来，单页列表永不闪现底栏。
+ * 3. **等高容量缓存（[PageCapacityCache]）**：书架、目录、缓存、回收站按 `(cacheKey, width, fullHeight)`
+ *    缓存容积；切换分组、刷新列表、翻页命中缓存时 0 拦截、首帧直接出图。
+ * 4. **保住页码 & 生命周期安全**：默认刷新数据不把用户踢回第 1 页；视图 detach 自动摘除所有监听。
  */
 class EinkPager<T>(
     private val recyclerView: RecyclerView,
     private val pageBar: PageBar,
     private val itemName: String = "条",
-    /** 列表列数。>1 时（网格模式）每页必须是整行，条数按列数取整。 */
     private val columns: Int = 1,
-    /**
-     * 列表项高度是否一致。
-     *
-     * - false（默认）：逐页测量各自能放几条，适合项高不一的列表（如替换净化规则的摘要可能 1 或 2 行）
-     * - true：只测一次，所有页统一条数，适合单行列表（目录、缓存）。
-     *   此时页边界稳定，「第几页」含义确定，按下标跳页才准确；
-     *   若项高其实不一致，请保持 false，否则会出现某页溢出。
-     */
-    private val uniformItemHeight: Boolean = false
+    private val uniformItemHeight: Boolean = false,
+    private val cacheKey: String? = null
 ) {
 
     companion object {
-        /**
-         * 未测量页的预估条数：先给一个偏大的值，让列表渲染到溢出屏幕，
-         * 这样按子项底边统计才能得到真实容量。测量完会被实际值取代。
-         */
-        private const val INITIAL_PAGE_SIZE = 40
+        /** 未测页用于排版测量的最大探测条数（不会绘制到屏幕，绘制前会被拦截裁切） */
+        private const val PROBE_LIMIT = 40
 
-        private const val MAX_MEASURE_ATTEMPTS = 20
-        private const val MEASURE_RETRY_DELAY_MS = 50L
-
-        /** 连续测量轮数：取多轮最大值，规避首轮布局未稳定导致条数偏小 */
-        private const val MEASURE_ROUNDS = 3
-        private const val MEASURE_ROUND_DELAY_MS = 180L
-
-        /** 数据落地并完成一次布局需要的时间 */
-        private const val LAYOUT_SETTLE_DELAY_MS = 120L
+        /** 单次测量周期最多连续拦截的帧数（防极端布局下死锁不绘制） */
+        private const val MAX_SUPPRESSED_FRAMES = 2
     }
 
-    private val paginator = Paginator<T>(INITIAL_PAGE_SIZE)
-    private var measureAttempts = 0
-    private var measuring = false
+    private val paginator = Paginator<T>(PROBE_LIMIT)
 
-    /** 统一条数模式（[uniformItemHeight]）下是否已完成一次测量 */
-    private var uniformMeasured = false
+    /** 等高模式最近一次实测的容量对（无翻页栏 / 有翻页栏） */
+    private var cachedUniformEntry: PageCapacityCache.Entry? = null
+    private var lastMeasuredWidth = 0
+    private var lastMeasuredFullHeight = 0
 
-    /** 多轮测量中的最大值 */
-    private var bestFit = 0
+    /** 当前是否等待在 OnPreDraw 中完成一次裁切测量 */
+    private var awaitingMeasure = false
+    /** 命中等高缓存快路径后的单次绘制前校验：正常 0 帧拦截，若发生溢出或步进变化（如调字号/边距）则当场自愈 */
+    private var awaitingVerify = false
+    private var pendingResetPage = false
+    private var suppressedFrames = 0
+    private var calibratedNotified = false
 
-    /** 当前页数据变化通知，调用方在这里刷新 adapter */
+    /** 最近一次交给 adapter 的切片长度，用于判断裁切后是否需要拦截重绘 */
+    private var lastDeliveredSize = -1
+    private var lastDeliveredStart = -1
+
+    /** 兜底观测异步 Adapter 数据落地 */
+    private var observedAdapter: RecyclerView.Adapter<*>? = null
+    private val adapterObserver = object : RecyclerView.AdapterDataObserver() {
+        override fun onChanged() = onAdapterDataArrived()
+        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) = onAdapterDataArrived()
+        override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) = onAdapterDataArrived()
+    }
+
+    /** 当前页数据变化通知，调用方在这里刷新 adapter（推荐同步提交） */
     var onItemsChanged: ((List<T>) -> Unit)? = null
 
     /**
-     * 首次完成每页条数测量后回调。
-     *
-     * 测量过程会把页码重置到第一页，需要「打开后定位到某个条目」的页面
-     * （如目录定位到当前阅读章节）要等这个回调之后再做，否则会被测量结果覆盖。
+     * 首次完成每页条数校准后回调（如目录页定位到当前阅读章）。
+     * 若回调内触发了跳页，本次预绘制会一并拦截并在同一切换周期内直接画出目标页。
      */
     var onCalibrated: (() -> Unit)? = null
 
     val total: Int get() = paginator.total
 
-    init {
-        disableScrolling()
-        recyclerView.itemAnimator = null
-        // 已经有左右滑动翻页，底栏的上一页/下一页按钮是重复入口
-        pageBar.showButtons = false
-        pageBar.onPageChange = { delta -> moveBy(delta) }
-        // 视图尺寸变化后重新测量：切主题重建、旋转、分页条显隐都会改变可用高度，
-        // 沿用旧条数会让这一页放不下（墨水屏不能滚，放不下就点不到）。
-        recyclerView.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            val h = bottom - top
-            if (h > 0 && h != oldBottom - oldTop && h != lastMeasuredHeight) {
-                measureCurrentPage()
+    val layoutManager: LinearLayoutManager?
+        get() = recyclerView.layoutManager as? LinearLayoutManager
+
+    private val preDrawListener = ViewTreeObserver.OnPreDrawListener {
+        handlePreDraw()
+    }
+
+    private var preDrawAttached = false
+
+    private val layoutChangeListener = View.OnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+        // 正在等待本轮 OnPreDraw 测量或快路径校验时，绝不因 LinearLayout 先排 RecyclerView 再排 PageBar 的半途尺寸变化打断
+        if (awaitingMeasure || awaitingVerify) return@OnLayoutChangeListener
+        val w = right - left
+        val h = bottom - top
+        val oldW = oldRight - oldLeft
+        val oldH = oldBottom - oldTop
+        if (w <= 0 || h <= 0 || paginator.total == 0) return@OnLayoutChangeListener
+        val fullH = computeFullHeight(h)
+        if (w != oldW || fullH != lastMeasuredFullHeight || w != lastMeasuredWidth) {
+            if (h != oldH || w != oldW) {
+                onContainerSizeChanged(w, fullH)
             }
         }
     }
 
-    /** 上次成功测量时的列表可用高度，用于判断是否需要重测 */
-    private var lastMeasuredHeight = 0
+    private val attachStateListener = object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(v: View) {
+            if (awaitingMeasure || awaitingVerify) attachPreDrawListener()
+        }
 
-    /**
-     * 真正禁止列表滚动。
-     *
-     * `isNestedScrollingEnabled = false` 只影响嵌套滚动，RecyclerView 自身照样能滚；
-     * 必须让 LayoutManager 声明不可滚动才能挡住。
-     */
+        override fun onViewDetachedFromWindow(v: View) {
+            detachPreDrawListener()
+            detachAdapterObserver()
+        }
+    }
+
+    init {
+        disableScrolling()
+        recyclerView.itemAnimator = null
+        pageBar.showButtons = false
+        pageBar.hide()
+        pageBar.onPageChange = { delta -> moveBy(delta) }
+        recyclerView.addOnLayoutChangeListener(layoutChangeListener)
+        recyclerView.addOnAttachStateChangeListener(attachStateListener)
+    }
+
     private fun disableScrolling() {
         val existing = recyclerView.layoutManager
         if (existing is LinearLayoutManager && existing !is UnscrollableLayoutManager) {
@@ -118,193 +136,366 @@ class EinkPager<T>(
         recyclerView.overScrollMode = View.OVER_SCROLL_NEVER
     }
 
-    /**
-     * 声明自身不可滚动的 LinearLayoutManager。
-     */
     private class UnscrollableLayoutManager(
-        context: android.content.Context,
+        context: Context,
         orientation: Int,
         reverseLayout: Boolean
     ) : LinearLayoutManager(context, orientation, reverseLayout) {
-
         override fun canScrollVertically(): Boolean = false
-
         override fun canScrollHorizontally(): Boolean = false
     }
 
     /**
-     * 全量数据变化。
+     * 全量数据更新。
+     *
+     * 默认保留当前页码（后台刷新书架/同步更新时不会把用户踢回第 1 页），
+     * 仅在总数减少超出页数时安全钳回末页。
      */
     fun setAll(items: List<T>) {
-        // LayoutManager 可能在 EinkPager 构造之后才被页面设置，这里再兜一次
-        disableScrolling()
-        // 数据变了，统一条数模式需要重新测一次（列表可能整体换了，项高未必还一样）
-        uniformMeasured = false
-        // 复位测量状态。测量是「postDelayed 多轮」的异步流程，若中途视图被销毁
-        // （切主题触发 recreate、切分组重建 Fragment），后续几轮就再也不会执行，
-        // measuring 会永远停在 true，之后每次 setAll 都被 measureCurrentPage 的
-        // 早退挡掉——表现为翻页条消失、列表既不分页也不能滚。
-        measuring = false
-        measureAttempts = 0
-        bestFit = 0
-        val slice = paginator.setAll(items)
-        onItemsChanged?.invoke(slice)
-        updatePageBar()
-        measureCurrentPage()
+        applySetAll(items, resetPage = false)
     }
 
     /**
-     * 数据变了且项高也可能变（搜索、排序、分组）时调用。
-     * 现在每页都会自行测量，这里与 [setAll] 等价，保留名字表达调用方意图。
+     * 数据集合语义变化（搜索词变化、切换排序/筛选）时调用，显式回到第 1 页。
      */
     fun setAllAndRecalibrate(items: List<T>) {
-        setAll(items)
+        applySetAll(items, resetPage = true)
+    }
+
+    private fun applySetAll(items: List<T>, resetPage: Boolean) {
+        disableScrolling()
+        ensureAdapterObserver()
+
+        if (items.isEmpty()) {
+            disarmMeasure()
+            paginator.setAll(emptyList(), resetPage = true, keepUniform = false)
+            deliverSlice(emptyList(), start = 0)
+            updatePageBar()
+            return
+        }
+
+        // 等高模式快路径：命中同尺寸缓存直接以精准条数首帧出图；附带单次绘制前校验，正常 0 帧拦截，溢出/改字号时当场自愈
+        if (uniformItemHeight) {
+            val w = recyclerView.width
+            val h = recyclerView.height
+            if (w > 0 && h > 0) {
+                val fullH = computeFullHeight(h)
+                val cached = resolveCachedEntry(w, fullH)
+                if (cached != null) {
+                    cachedUniformEntry = cached
+                    lastMeasuredWidth = w
+                    lastMeasuredFullHeight = fullH
+                    val perPage = cached.perPageFor(items.size)
+                    paginator.setAll(items, resetPage = resetPage, keepUniform = true)
+                    paginator.setUniformPageSize(perPage, resetPage = resetPage)
+                    pendingResetPage = resetPage
+                    deliverCurrentSlice()
+                    updatePageBar()
+                    armVerify()
+                    notifyCalibratedIfNeeded()
+                    return
+                }
+            }
+        }
+
+        // 尚未缓存或变高模式：准备探测切片，并挂绘制前拦截器（0 像素溢出上屏）
+        paginator.setAll(items, resetPage = resetPage, keepUniform = false)
+        pendingResetPage = resetPage
+        val probe = paginator.probeSlice(PROBE_LIMIT)
+        deliverSlice(probe, start = paginator.pageStart(paginator.page))
+        armMeasure()
     }
 
     fun moveBy(delta: Int): Boolean {
-        val slice = paginator.moveBy(delta) ?: return false
-        onItemsChanged?.invoke(slice)
-        updatePageBar()
-        recyclerView.scrollToPosition(0)
-        measureCurrentPage()
+        if (paginator.moveBy(delta) == null) return false
+        onPageNavigated()
         return true
     }
 
     fun moveTo(target: Int): Boolean {
         if (target !in 0 until paginator.pageCount) return false
-        onItemsChanged?.invoke(paginator.moveTo(target))
-        updatePageBar()
-        recyclerView.scrollToPosition(0)
-        measureCurrentPage()
+        paginator.moveTo(target)
+        onPageNavigated()
         return true
     }
 
-    /**
-     * 左右滑动翻页：-1 上一页，1 下一页。已在边界时返回 false。
-     */
+    private fun onPageNavigated() {
+        recyclerView.scrollToPosition(0)
+        if (paginator.isPageMeasured(paginator.page)) {
+            disarmMeasure()
+            deliverCurrentSlice()
+            updatePageBar()
+            return
+        }
+        // 变高模式首次访问新页：挂绘制前拦截器，先算准再画，零闪屏
+        pendingResetPage = false
+        val probe = paginator.probeSlice(PROBE_LIMIT)
+        deliverSlice(probe, start = paginator.pageStart(paginator.page))
+        armMeasure()
+    }
+
     fun onSwipe(direction: Int): Boolean = moveBy(direction)
 
-    /** 当前实际使用的 LayoutManager（分页器会把原本可滚动的换成不可滚动的那个） */
-    val layoutManager: LinearLayoutManager?
-        get() = recyclerView.layoutManager as? LinearLayoutManager
-
-    /**
-     * 跳到第 [itemIndex] 条数据所在的页。
-     * 每页条数各不相同，不能再用「下标 / 每页条数」换算。
-     */
     fun jumpToItem(itemIndex: Int): Boolean {
         val target = paginator.pageOfItem(itemIndex)
         return moveTo(target)
     }
 
-    /** 第 [itemIndex] 条数据在当前页内的位置 */
     fun indexInPage(itemIndex: Int): Int =
         (itemIndex - paginator.pageStart(paginator.page)).coerceAtLeast(0)
 
-    /**
-     * 测量当前页实际能完整放下几条，回填给分页器。
-     * 条数有变化时重新切片并刷新，从而让每页都恰好填满。
-     */
-    private fun measureCurrentPage() {
-        if (measuring) return
-        measuring = true
-        measureAttempts = 0
-        bestFit = 0
-        // 翻页栏在只有一页时是隐藏的，此时 RecyclerView 更高。
-        // 按那个高度算出的条数，等翻页栏显示后就会放不下（书架的网格模式曾因此裁掉半行）。
-        pageBar.visibility = View.VISIBLE
-        scheduleMeasureRound(LAYOUT_SETTLE_DELAY_MS)
+    // =========================================================================
+    // 核心：OnPreDrawListener 零闪屏裁切
+    // =========================================================================
+
+    private fun armMeasure() {
+        awaitingMeasure = true
+        awaitingVerify = false
+        suppressedFrames = 0
+        attachPreDrawListener()
     }
 
-    private fun scheduleMeasureRound(delay: Long) {
-        recyclerView.postDelayed({ doMeasureRound() }, delay)
+    private fun armVerify() {
+        awaitingMeasure = false
+        awaitingVerify = true
+        suppressedFrames = 0
+        attachPreDrawListener()
     }
 
-    /**
-     * 单轮测量，多轮取最大值。
-     *
-     * 首轮常常在布局稳定前就跑完（RecyclerView 高度或子项数量还没定稿），
-     * 会得到明显偏小的条数——目录列表曾因此只算出 3 条，导致每页条数与页码和内容对不上。
-     */
-    private fun doMeasureRound() {
-        val visibleHeight = recyclerView.height -
-            recyclerView.paddingTop - recyclerView.paddingBottom
-        var fit = 0
-        if (visibleHeight > 0 && recyclerView.childCount > 0) {
-            for (i in 0 until recyclerView.childCount) {
-                if (recyclerView.getChildAt(i).bottom > visibleHeight) break
-                fit++
-            }
-        }
-        if (fit > bestFit) bestFit = fit
-        measureAttempts++
-        if (measureAttempts < MEASURE_ROUNDS) {
-            scheduleMeasureRound(MEASURE_ROUND_DELAY_MS)
-            return
-        }
-        if (bestFit <= 0) {
-            // 还没布局好（切主题重建、切分组重建后常见）：
-            // 此时 RecyclerView 高度或子项都还是 0，测不出条数。
-            // 不能就此放弃——放弃后分页条不会出现，列表既不分页也不能滚，
-            // 用户看到的就是「回到书架后没有分页」。
-            // 继续重试，直到布局就绪或达到上限。
-            if (measureAttempts < MAX_MEASURE_ATTEMPTS) {
-                bestFit = 0
-                scheduleMeasureRound(MEASURE_RETRY_DELAY_MS)
-                return
-            }
-            measuring = false
-            return
-        }
-        commitMeasured(bestFit)
+    private fun disarmMeasure() {
+        awaitingMeasure = false
+        awaitingVerify = false
+        suppressedFrames = 0
+        detachPreDrawListener()
     }
 
-    private fun commitMeasured(fitCount: Int) {
-        measureAttempts = 0
-        lastMeasuredHeight =
-            recyclerView.height - recyclerView.paddingTop - recyclerView.paddingBottom
-        // 网格模式下每页必须是整行，按列数向下取整
-        val perPage = if (columns > 1) {
-            (fitCount / columns).coerceAtLeast(1) * columns
-        } else {
-            fitCount
+    private fun attachPreDrawListener() {
+        if (preDrawAttached) return
+        val vto = recyclerView.viewTreeObserver
+        if (vto.isAlive) {
+            vto.addOnPreDrawListener(preDrawListener)
+            preDrawAttached = true
         }
+    }
+
+    private fun detachPreDrawListener() {
+        if (!preDrawAttached) return
+        val vto = recyclerView.viewTreeObserver
+        if (vto.isAlive) {
+            vto.removeOnPreDrawListener(preDrawListener)
+        }
+        preDrawAttached = false
+    }
+
+    private fun onContainerSizeChanged(newWidth: Int, newFullHeight: Int) {
         if (uniformItemHeight) {
-            // 项高一致：一次测量后所有页统一，页边界因此稳定。
-            // 已测量过就不再重设，否则每次翻页都会把页码重置回第一页。
-            if (uniformMeasured) {
-                measuring = false
+            val cached = resolveCachedEntry(newWidth, newFullHeight)
+            if (cached != null) {
+                cachedUniformEntry = cached
+                lastMeasuredWidth = newWidth
+                lastMeasuredFullHeight = newFullHeight
+                val perPage = cached.perPageFor(paginator.total)
+                paginator.setUniformPageSize(perPage, resetPage = false)
+                pendingResetPage = false
+                deliverCurrentSlice()
+                updatePageBar()
+                armVerify()
+                notifyCalibratedIfNeeded()
                 return
             }
-            uniformMeasured = true
-            paginator.setUniformPageSize(perPage)
-            onItemsChanged?.invoke(paginator.slice())
-            updatePageBar()
-            measuring = false
-            onCalibrated?.invoke()
-            return
         }
-        val changed = paginator.commitPageSize(perPage)
-        // 用实测条数作为后续未测量页的估算基准，否则那些页仍按初始的 40 条估，
-        // 页数会随翻页一页页往上跳（1/2、2/3、3/4…），看起来像算错了
-        paginator.setDefaultPageSize(perPage)
-        if (changed) {
-            // 本页条数变了，页边界随之变化，重新切片
-            onItemsChanged?.invoke(paginator.slice())
-            updatePageBar()
-            recyclerView.postDelayed({
-                measuring = false
-                measureAttempts = 0
-                bestFit = 0
-                // 重新切片后可能又有一轮布局，再确认一次（commitPageSize 幂等，不会死循环）
-                scheduleMeasureRound(0)
-            }, LAYOUT_SETTLE_DELAY_MS)
-        } else {
-            measuring = false
+        // 容器尺寸变了且无缓存：重新测量当前页（保住页码）
+        pendingResetPage = false
+        val probe = paginator.probeSlice(PROBE_LIMIT)
+        deliverSlice(probe, start = paginator.pageStart(paginator.page))
+        armMeasure()
+    }
+
+    private fun handlePreDraw(): Boolean {
+        if (!awaitingMeasure && !awaitingVerify) {
+            detachPreDrawListener()
+            return true
         }
+        if (suppressedFrames >= MAX_SUPPRESSED_FRAMES) {
+            disarmMeasure()
+            return true
+        }
+        val w = recyclerView.width
+        val h = recyclerView.height
+        if (w <= 0 || h <= 0) {
+            return true
+        }
+        val childCount = recyclerView.childCount
+        if (childCount <= 0) {
+            // 异步 Adapter 可能尚未回流，等待 AdapterDataObserver 触发下一次布局，不误提交 0/1
+            return true
+        }
+
+        // 快路径单次校验：未溢出且行步进未变 -> 0 帧拦截直接放行；否则当场作废旧缓存并转入精准重算，零像素溢出上屏
+        if (awaitingVerify) {
+            val bottomLimit = h - recyclerView.paddingBottom
+            val lastBottom = recyclerView.getChildAt(childCount - 1).bottom
+            val overflow = lastBottom > bottomLimit
+            val cached = cachedUniformEntry
+            val cols = columns.coerceAtLeast(1)
+            val stepMismatch = if (cached != null && cached.itemStep > 0 && childCount > cols) {
+                val actualStep = recyclerView.getChildAt(cols).bottom - recyclerView.getChildAt(0).bottom
+                actualStep > 0 && actualStep != cached.itemStep
+            } else {
+                false
+            }
+            if (!overflow && !stepMismatch) {
+                disarmMeasure()
+                return true
+            }
+            val fullH = computeFullHeight(h)
+            cacheKey?.let { PageCapacityCache.invalidate(it, w, fullH, columns) }
+            cachedUniformEntry = null
+            awaitingVerify = false
+            awaitingMeasure = true
+            suppressedFrames = 0
+        }
+
+        val childBottoms = IntArray(childCount) { recyclerView.getChildAt(it).bottom }
+        val firstChildTop = recyclerView.getChildAt(0).top
+        val barHeight = measurePageBarHeight()
+        val barTakingSpace = pageBar.isVisible && pageBar.height > 0
+        val pageStart = paginator.pageStart(paginator.page)
+
+        val fit = PageFitCalculator.calculate(
+            childBottoms = childBottoms,
+            firstChildTop = firstChildTop,
+            containerHeight = h,
+            paddingTop = recyclerView.paddingTop,
+            paddingBottom = recyclerView.paddingBottom,
+            pageBarVisible = barTakingSpace,
+            pageBarHeight = barHeight,
+            pageStart = pageStart,
+            totalItems = paginator.total,
+            columns = columns,
+            uniformItemHeight = uniformItemHeight
+        ) ?: return true
+
+        val fullH = computeFullHeight(h)
+        lastMeasuredWidth = w
+        lastMeasuredFullHeight = fullH
+
+        if (uniformItemHeight) {
+            // 仅当测到至少 2 行的真实步进（含 ItemDecoration 间距）时才写入缓存，绝不让 1 条目分组污染全局缓存
+            if (fit.stepReliable) {
+                val entry = PageCapacityCache.Entry(
+                    capacityWithoutPageBar = fit.capacityWithoutPageBar,
+                    capacityWithPageBar = fit.capacityWithPageBar,
+                    itemStep = fit.itemStep
+                )
+                cachedUniformEntry = entry
+                cacheKey?.let { PageCapacityCache.put(it, w, fullH, columns, entry) }
+            }
+
+            paginator.setUniformPageSize(fit.perPage, resetPage = pendingResetPage)
+            val targetSlice = paginator.slice()
+            val targetStart = paginator.pageStart(paginator.page)
+            val barNeedsToggle = pageBar.isVisible != fit.needsPageBar
+            val sliceChanged = targetSlice.size != lastDeliveredSize || targetStart != lastDeliveredStart
+
+            updatePageBar()
+
+            if (sliceChanged || barNeedsToggle) {
+                deliverSlice(targetSlice, targetStart)
+                suppressedFrames++
+                // 取消本次溢出帧绘制：本该在下一页的书 0 像素上屏！
+                return false
+            }
+
+            disarmMeasure()
+            val beforeNotifyStart = lastDeliveredStart
+            val beforeNotifySize = lastDeliveredSize
+            notifyCalibratedIfNeeded()
+            // 若 onCalibrated 内触发了跳页（如目录定位到第 150 章），一并拦掉第 1 页，直接画目标页
+            if (lastDeliveredStart != beforeNotifyStart || lastDeliveredSize != beforeNotifySize) {
+                return false
+            }
+            return true
+        }
+
+        // 变高模式：逐页精准提交
+        val changed = paginator.commitPageSize(fit.perPage)
+        paginator.setDefaultPageSize(fit.perPage)
+        val targetSlice = paginator.slice()
+        val targetStart = paginator.pageStart(paginator.page)
+        val barNeedsToggle = pageBar.isVisible != (paginator.pageCount > 1)
+        val sliceChanged = changed || targetSlice.size != lastDeliveredSize || targetStart != lastDeliveredStart
+
+        updatePageBar()
+
+        if (sliceChanged || barNeedsToggle) {
+            deliverSlice(targetSlice, targetStart)
+            suppressedFrames++
+            return false
+        }
+
+        disarmMeasure()
+        notifyCalibratedIfNeeded()
+        return true
+    }
+
+    private fun resolveCachedEntry(width: Int, fullHeight: Int): PageCapacityCache.Entry? {
+        if (cachedUniformEntry != null && width == lastMeasuredWidth && fullHeight == lastMeasuredFullHeight) {
+            return cachedUniformEntry
+        }
+        val key = cacheKey ?: return null
+        return PageCapacityCache.get(key, width, fullHeight, columns)
+    }
+
+    private fun computeFullHeight(currentHeight: Int): Int {
+        // 只有 PageBar 已经完成布局（height > 0）时，recyclerView 才真正被它压缩了高度
+        val deducted = if (pageBar.isVisible && pageBar.height > 0) pageBar.height else 0
+        return currentHeight + deducted
+    }
+
+    private fun measurePageBarHeight(): Int =
+        pageBar.measureExpectedHeight(recyclerView.width)
+
+    private fun deliverCurrentSlice() {
+        deliverSlice(paginator.slice(), paginator.pageStart(paginator.page))
+    }
+
+    private fun deliverSlice(slice: List<T>, start: Int) {
+        lastDeliveredSize = slice.size
+        lastDeliveredStart = start
+        onItemsChanged?.invoke(slice)
+    }
+
+    private fun notifyCalibratedIfNeeded() {
+        if (calibratedNotified) return
+        calibratedNotified = true
+        onCalibrated?.invoke()
     }
 
     private fun updatePageBar() {
         pageBar.update(paginator.page, paginator.pageCount, paginator.total, itemName)
+    }
+
+    private fun ensureAdapterObserver() {
+        val current = recyclerView.adapter
+        if (current === observedAdapter) return
+        detachAdapterObserver()
+        if (current != null) {
+            runCatching { current.registerAdapterDataObserver(adapterObserver) }
+            observedAdapter = current
+        }
+    }
+
+    private fun detachAdapterObserver() {
+        observedAdapter?.let { old ->
+            runCatching { old.unregisterAdapterDataObserver(adapterObserver) }
+        }
+        observedAdapter = null
+    }
+
+    private fun onAdapterDataArrived() {
+        if (awaitingMeasure || awaitingVerify) {
+            attachPreDrawListener()
+        }
     }
 }

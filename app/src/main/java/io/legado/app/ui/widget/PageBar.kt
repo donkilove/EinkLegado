@@ -62,6 +62,7 @@ class PageBar @JvmOverloads constructor(
             textSize = 14f
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
+            setPadding(0, dp(6), 0, dp(6))
             setTextColor(textColor)
         }
         tvNext = createButton("下一页", textColor, disabledColor)
@@ -124,5 +125,30 @@ class PageBar @JvmOverloads constructor(
     /** 用于隐藏整条翻页栏（例如空列表） */
     fun hide() {
         isVisible = false
+    }
+
+    /**
+     * 离线精准测量翻页栏显示后的真实高度（即使当前为 GONE 或文案为空）。
+     * 避免先闪显翻页栏，又避免空文案导致测量高度偏小几个像素。
+     */
+    fun measureExpectedHeight(maxWidth: Int): Int {
+        if (isVisible && height > 0 && !tvInfo.text.isNullOrEmpty()) return height
+        val prevText = tvInfo.text
+        if (prevText.isNullOrEmpty()) {
+            tvInfo.text = "第 1 / 2 页（共 10 项）"
+        }
+        val lpHeight = layoutParams?.height ?: LayoutParams.WRAP_CONTENT
+        val hSpec = if (lpHeight > 0) {
+            MeasureSpec.makeMeasureSpec(lpHeight, MeasureSpec.EXACTLY)
+        } else {
+            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        }
+        val wSpec = MeasureSpec.makeMeasureSpec(maxWidth.coerceAtLeast(1), MeasureSpec.EXACTLY)
+        measure(wSpec, hSpec)
+        val measured = measuredHeight
+        if (prevText.isNullOrEmpty()) {
+            tvInfo.text = prevText
+        }
+        return measured
     }
 }

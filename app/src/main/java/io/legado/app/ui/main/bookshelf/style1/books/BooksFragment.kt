@@ -112,13 +112,15 @@ class BooksFragment() : BaseFragment(R.layout.fragment_books),
     fun onSwipePage(direction: Int): Boolean = pager?.onSwipe(direction) ?: false
 
     private fun initRecyclerView() {
-        // 每次视图重建都新建分页器，绑定到当前这棵视图树
+        // 每次视图重建都新建分页器，绑定到当前这棵视图树；书架固定单列等高，启用容量缓存与同步提交
         pager = EinkPager<io.legado.app.data.entities.Book>(
             binding.rvBookshelf,
             binding.pageBar,
-            "本"
+            "本",
+            uniformItemHeight = true,
+            cacheKey = "bookshelf"
         ).apply {
-            onItemsChanged = { items -> booksAdapter.setItems(items) }
+            onItemsChanged = { items -> booksAdapter.setItemsSync(items) }
         }
         binding.rvBookshelf.setEdgeEffectColor(primaryColor)
         upFastScrollerBar()

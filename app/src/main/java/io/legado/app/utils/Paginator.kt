@@ -1,35 +1,35 @@
 package io.legado.app.utils
 
 /**
- * 列表分页助手（支持每页条数各不相同）。
+ * 列表分页助手（支持等高统一条数与变高逐页条数）。
  *
- * 电子纸上滚动会持续刷新并累积残影，长列表改为「每页 N 项 + 翻页」。
- * 但列表项高度并不一致（同一条规则可能一行摘要也可能两行），
- * 用一个固定的「每页条数」必然出问题：
- * - 按最矮的项定条数：较高的页会溢出，而滚动已禁用，溢出的条目既看不到也划不到
- * - 按最高的项定条数：较矮的页会空出一大块
- *
- * 所以这里按页记录实际条数：每页渲染完由调用方回填真实能放下的条数（[commitPageSize]），
- * 还没渲染过的页先用 [defaultPageSize] 估。页边界因此随内容自然变化，既不溢出也不留大片空白。
- *
- * 本类只做切片，不持有业务含义。
+ * v2 改进：
+ * - [MIN_PAGE_SIZE] 由 3 降为 1，大字号或横屏只能放下 1~2 项时不再强塞溢出；
+ * - [setAll] 默认保留当前页码（仅数据缩短超界时钳回末页），后台刷新列表不再把用户踢回第 1 页；
+ * - 新增 [isPageMeasured]，配合 [io.legado.app.ui.widget.EinkPager] 在翻回已测页时 0 测量瞬时出图。
  */
 class Paginator<T>(defaultPageSize: Int = DEFAULT_PAGE_SIZE) {
 
     companion object {
-        /** 未测量的页使用的初始条数 */
+        /** 未测量的页使用的初始预估条数 */
         private const val DEFAULT_PAGE_SIZE = 8
 
-        /** 单页最少条数，避免项特别高时每页只剩一两条 */
-        private const val MIN_PAGE_SIZE = 3
+        /** 单页最少条数：1 条，避免高条目场景强行溢出屏幕 */
+        const val MIN_PAGE_SIZE = 1
     }
 
-    private var defaultPageSize: Int = defaultPageSize
+    private var defaultPageSize: Int = defaultPageSize.coerceAtLeast(MIN_PAGE_SIZE)
 
     private var all: List<T> = emptyList()
 
-    /** 已渲染过的页各自的实际条数；未测量的页用 [defaultPageSize] */
-    private val measuredSizes = mutableListOf<Int>()
+    /**
+     * 已测量过的页各自的实际条数；`null` 表示该页尚未测量，使用 [defaultPageSize] 估算。
+     */
+    private val measuredSizes = mutableListOf<Int?>()
+
+    /** 是否已通过 [setUniformPageSize] 锁定统一每页条数 */
+    var isUniformCalibrated: Boolean = false
+        private set
 
     var page: Int = 0
         private set
@@ -39,8 +39,15 @@ class Paginator<T>(defaultPageSize: Int = DEFAULT_PAGE_SIZE) {
     private fun sizeOf(pageIndex: Int): Int =
         measuredSizes.getOrNull(pageIndex) ?: defaultPageSize
 
+    /** 第 [pageIndex] 页是否已经完成真实测量（或处于统一等高已校准状态） */
+    fun isPageMeasured(pageIndex: Int): Boolean =
+        isUniformCalibrated || measuredSizes.getOrNull(pageIndex) != null
+
     /** 第 pageIndex 页的起始下标（按累计已定页码求和） */
     private fun startOf(pageIndex: Int): Int {
+        if (isUniformCalibrated) {
+            return (pageIndex * defaultPageSize).coerceAtMost(all.size)
+        }
         var start = 0
         for (i in 0 until pageIndex) {
             if (start >= all.size) return start
@@ -52,6 +59,10 @@ class Paginator<T>(defaultPageSize: Int = DEFAULT_PAGE_SIZE) {
     val pageCount: Int
         get() {
             if (all.isEmpty()) return 1
+            if (isUniformCalibrated) {
+                val per = defaultPageSize.coerceAtLeast(1)
+                return (all.size + per - 1) / per
+            }
             var idx = 0
             var count = 1
             while (true) {
@@ -61,27 +72,41 @@ class Paginator<T>(defaultPageSize: Int = DEFAULT_PAGE_SIZE) {
             }
         }
 
-    /** 全量数据变化：丢弃已测量的页边界，回到第一页 */
-    fun setAll(items: List<T>): List<T> {
+    /**
+     * 全量数据更新。
+     *
+     * @param items 新全量列表
+     * @param resetPage true 时强制回到第 0 页（切换搜索词/筛选条件/排序时使用）；
+     *   false（默认）时保留当前页码并在总数变少时安全钳到末页（后台刷新书架不再踢回第 1 页）。
+     * @param keepUniform true 且已处于等高校准状态时保留统一条数，避免无谓重测。
+     */
+    fun setAll(
+        items: List<T>,
+        resetPage: Boolean = false,
+        keepUniform: Boolean = false
+    ): List<T> {
         all = items
-        measuredSizes.clear()
-        page = 0
+        if (!keepUniform) {
+            measuredSizes.clear()
+            isUniformCalibrated = false
+        }
+        page = if (resetPage) 0 else page.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
         return slice()
     }
 
     /**
-     * 回填当前页实际放得下的条数。渲染完成、测量出结果后调用。
-     * 与已有值相同则什么都不做，避免反复重排。
+     * 回填当前页实际放得下的条数。渲染前测量出结果后调用。
+     * 与已有已测值相同则返回 false，避免重复刷新。
      */
     fun commitPageSize(actual: Int): Boolean {
         val value = actual.coerceAtLeast(MIN_PAGE_SIZE)
         while (measuredSizes.size <= page) {
-            measuredSizes.add(defaultPageSize)
+            measuredSizes.add(null)
         }
-        if (measuredSizes[page] == value) return false
+        val prev = measuredSizes[page]
+        if (prev == value) return false
         measuredSizes[page] = value
-        // 收紧后页数可能变少，把页码收回范围内
-        page = page.coerceIn(0, pageCount - 1)
+        page = page.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
         return true
     }
 
@@ -91,21 +116,19 @@ class Paginator<T>(defaultPageSize: Int = DEFAULT_PAGE_SIZE) {
     }
 
     /**
-     * 所有页统一用 [size] 条，并丢弃已测量的各页边界。
+     * 所有页统一用 [size] 条，并丢弃各页零散测量值。
      *
-     * 列表项高度一致时（目录、缓存这类单行列表）用这个：页边界稳定，
-     * 「第几页」才是个确定的含义，按下标跳页/定位才不会错位。
-     * 反过来，项高不一致的列表（如同一规则有 1 或 2 行摘要）必须逐页测量，
-     * 否则总会有页溢出或留大片空白。
+     * @param resetPage true 时回到第 0 页；false 时尽量保留当前页码（钳入有效范围）。
      */
-    fun setUniformPageSize(size: Int) {
+    fun setUniformPageSize(size: Int, resetPage: Boolean = true) {
         defaultPageSize = size.coerceAtLeast(MIN_PAGE_SIZE)
         measuredSizes.clear()
-        page = 0
+        isUniformCalibrated = true
+        page = if (resetPage) 0 else page.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
     }
 
     fun moveTo(target: Int): List<T> {
-        page = target.coerceIn(0, pageCount - 1)
+        page = target.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
         return slice()
     }
 
@@ -118,10 +141,13 @@ class Paginator<T>(defaultPageSize: Int = DEFAULT_PAGE_SIZE) {
 
     /**
      * 找出第 [itemIndex] 条数据所在页。
-     * 每页条数各不相同，无法用「下标 / 每页条数」直接算，只能按累计边界逐个走。
      */
     fun pageOfItem(itemIndex: Int): Int {
-        if (itemIndex <= 0) return 0
+        if (itemIndex <= 0 || all.isEmpty()) return 0
+        if (isUniformCalibrated) {
+            val per = defaultPageSize.coerceAtLeast(1)
+            return (itemIndex / per).coerceIn(0, (pageCount - 1).coerceAtLeast(0))
+        }
         var start = 0
         var p = 0
         val count = pageCount
@@ -136,6 +162,15 @@ class Paginator<T>(defaultPageSize: Int = DEFAULT_PAGE_SIZE) {
 
     /** 第 [pageIndex] 页的起始下标 */
     fun pageStart(pageIndex: Int): Int = startOf(pageIndex)
+
+    /** 取从当前页起始下标开始的探测切片（用于未测页绘制前测量） */
+    fun probeSlice(maxProbe: Int): List<T> {
+        if (all.isEmpty()) return emptyList()
+        val start = startOf(page)
+        if (start >= all.size) return emptyList()
+        val end = minOf(start + maxProbe.coerceAtLeast(1), all.size)
+        return all.subList(start, end)
+    }
 
     fun slice(): List<T> {
         if (all.isEmpty()) return emptyList()

@@ -44,9 +44,10 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
             binding.recyclerView,
             binding.pageBar,
             "章",
-            uniformItemHeight = true
+            uniformItemHeight = true,
+            cacheKey = "chapter_list"
         ).apply {
-            onItemsChanged = { items -> adapter.setItems(items) }
+            onItemsChanged = { items -> adapter.setItemsSync(items) }
             // 测量会把页码重置到第一页，定位当前章必须等它完成，否则会被覆盖
             onCalibrated = { jumpToCurrentChapter() }
         }
