@@ -1,5 +1,6 @@
 package io.legado.app.help.sync
 
+import androidx.annotation.Keep
 import io.legado.app.data.entities.BookTrash
 
 /**
@@ -12,6 +13,7 @@ import io.legado.app.data.entities.BookTrash
  * `deletedAt` 必须同步，否则各设备各自从「收到通知的时刻」起算 30 天，
  * 保留期会因同步延迟而互相错开。
  */
+@Keep
 data class BookTrashSync(
     val name: String = "",
     val author: String = "",

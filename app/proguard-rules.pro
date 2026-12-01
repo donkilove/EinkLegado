@@ -61,6 +61,9 @@
 -keep class * extends io.legado.app.help.JsExtensions{*;}
 # 数据类
 -keep class **.data.entities.**{*;}
+# WebDAV 同步载荷与本机快照（Gson 反射序列化，禁止混淆字段名或裁掉默认字段）
+-keep class io.legado.app.help.sync.**{*;}
+-keep class * extends com.google.gson.reflect.TypeToken
 # hutool-core hutool-crypto
 -keep class
 !cn.hutool.core.util.RuntimeUtil,

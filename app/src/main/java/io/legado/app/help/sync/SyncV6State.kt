@@ -1,8 +1,8 @@
 package io.legado.app.help.sync
 
+import androidx.annotation.Keep
 import io.legado.app.data.entities.BookProgress
 import io.legado.app.utils.GSON
-import io.legado.app.utils.fromJsonObject
 import java.io.File
 import java.util.UUID
 
@@ -16,6 +16,7 @@ import java.util.UUID
  */
 class SyncV6State(private val dir: File) {
 
+    @Keep
     data class Snapshot(
         var dirsEnsuredForRoot: String? = null,
         var lastUploadedDeviceHash: String? = null,
@@ -41,7 +42,7 @@ class SyncV6State(private val dir: File) {
             if (stateFile.exists()) {
                 val text = stateFile.readText()
                 if (text.isNotBlank()) {
-                    GSON.fromJsonObject<Snapshot>(text).getOrNull()
+                    GSON.fromJson(text, Snapshot::class.java)
                 } else {
                     null
                 }

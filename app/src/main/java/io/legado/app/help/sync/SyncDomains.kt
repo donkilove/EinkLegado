@@ -1,5 +1,6 @@
 package io.legado.app.help.sync
 
+import androidx.annotation.Keep
 import io.legado.app.data.entities.BookGroup
 import io.legado.app.data.entities.BookProgress
 import io.legado.app.data.entities.BookSource
@@ -30,6 +31,7 @@ enum class SyncDomain(val fileName: String) {
 }
 
 /** 单设备高频载荷：只写自己的进度与阅读时长，永不与其他设备产生写冲突 */
+@Keep
 data class DevicePayload(
     val version: Int = 6,
     val deviceId: String = "",
@@ -49,6 +51,7 @@ data class DevicePayload(
 }
 
 /** 域 1：书架元数据（不含阅读进度）+ 回收站 + 分组 + 书签 */
+@Keep
 data class ShelfDomain(
     val version: Int = 6,
     val books: List<ShelfBookMeta> = emptyList(),
@@ -82,6 +85,7 @@ data class ShelfDomain(
 }
 
 /** 域 2：书源 + RSS 源 + RSS 收藏（体积最大、变更最少，未改动时 0 流量跳过） */
+@Keep
 data class SourcesDomain(
     val version: Int = 6,
     val sources: List<BookSource> = emptyList(),
@@ -107,6 +111,7 @@ data class SourcesDomain(
 }
 
 /** 域 3：替换规则、字典、TTS、TXT 目录规则、服务器、搜索历史、键盘辅助 */
+@Keep
 data class RulesDomain(
     val version: Int = 6,
     val replaceRules: List<ReplaceRule> = emptyList(),
@@ -153,6 +158,7 @@ data class RulesDomain(
 }
 
 /** 域 4：阅读排版配置（纳入三方合并，不再依赖跨设备不可靠的文件修改时间） */
+@Keep
 data class ConfigDomain(
     val version: Int = 6,
     val readConfigJson: String? = null
@@ -188,6 +194,7 @@ object SyncDomainCanon {
 /**
  * 供旧版 `syncData.json` 只读迁移使用的兼容解析模型。
  */
+@Keep
 data class LegacySyncData(
     val version: Int = 3,
     val groups: List<BookGroup> = emptyList(),
@@ -207,6 +214,7 @@ data class LegacySyncData(
     val readRecords: List<ReadRecord>? = null
 )
 
+@Keep
 data class LegacyProgressBundle(
     val version: Int = 2,
     val books: Map<String, BookProgress> = emptyMap()

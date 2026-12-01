@@ -1,5 +1,6 @@
 package io.legado.app.help.sync
 
+import androidx.annotation.Keep
 import io.legado.app.constant.BookType
 import io.legado.app.data.entities.Book
 import io.legado.app.utils.GSON
@@ -13,6 +14,7 @@ import io.legado.app.utils.GSON
  * 2. **WebDAV 书重建使用唯一虚拟占位 `bookUrl`**（`webdav-pending://<hash>`），
  *    彻底修复旧版所有 WebDAV 书共用空串 `""` 导致 `@PrimaryKey bookUrl` 撞车、只活下来最后 1 本的致命缺陷。
  */
+@Keep
 data class ShelfBookMeta(
     val name: String = "",
     val author: String = "",

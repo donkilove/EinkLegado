@@ -4,7 +4,6 @@ import io.legado.app.data.entities.BookProgress
 import io.legado.app.lib.webdav.ObjectNotFoundException
 import io.legado.app.lib.webdav.WebDavException
 import io.legado.app.utils.GSON
-import io.legado.app.utils.fromJsonObject
 import io.legado.app.utils.isJson
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -973,7 +972,7 @@ class SyncV6Engine(
 
     private fun parseDevicePayload(text: String): DevicePayload? {
         if (!text.isJson()) return null
-        val parsed = GSON.fromJsonObject<DevicePayload>(text).getOrNull() ?: return null
+        val parsed = runCatching { GSON.fromJson(text, DevicePayload::class.java) }.getOrNull() ?: return null
         if (parsed.version <= 0) return null
         // 防止 Gson 遇到缺失字段塞入 null
         @Suppress("SENSELESS_COMPARISON")
@@ -983,6 +982,6 @@ class SyncV6Engine(
 
     private inline fun <reified T> parseJsonStrict(text: String?): T? {
         if (text == null || !text.isJson()) return null
-        return GSON.fromJsonObject<T>(text).getOrNull()
+        return runCatching { GSON.fromJson(text, T::class.java) }.getOrNull()
     }
 }

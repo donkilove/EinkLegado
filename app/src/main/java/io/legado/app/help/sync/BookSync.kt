@@ -1,5 +1,6 @@
 package io.legado.app.help.sync
 
+import androidx.annotation.Keep
 import io.legado.app.constant.BookType
 import io.legado.app.data.entities.Book
 
@@ -25,6 +26,7 @@ import io.legado.app.data.entities.Book
  *
  * 身份是 `name + author`，与 `books` 表的唯一索引一致。
  */
+@Keep
 data class BookSync(
     val name: String = "",
     val author: String = "",
