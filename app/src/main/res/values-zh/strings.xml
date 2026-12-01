@@ -1287,5 +1287,19 @@
     <string name="sync_now_rate_limited">网盘请求过于频繁，请稍后再试</string>
     <string name="web_dav_sync_setting">同步设置</string>
     <string name="web_dav_sync_setting_s">阅读进度、阅读时长、本地书上传与按需下载</string>
+    <string name="about_brand_title">EinkLegado</string>
+    <string name="about_tagline">面向墨水屏的开源阅读器，源自 Legado\n无动画翻页 · 纯净黑白 · WebDAV v6 同步</string>
+    <string name="about_section_principles">设计理念</string>
+    <string name="about_principle_1_title">极简翻页，告别残影</string>
+    <string name="about_principle_1_desc">去除滚动翻页、过渡动画与水波纹；书架、目录、书源与设置页全部自动测高按页切换。</string>
+    <string name="about_principle_2_title">WebDAV v6 多端同步</string>
+    <string name="about_principle_2_desc">阅读进度按设备独占写入、以最后操作为准；书架、书源、规则与排版分域三方合并，坚果云低请求快同步。</string>
+    <string name="about_principle_3_title">本地优先，数据归你</string>
+    <string name="about_principle_3_desc">不设服务端、不收集用户信息，所有数据仅保存在本机与你自己的 WebDAV 网盘。</string>
+    <string name="about_section_project">项目与版本</string>
+    <string name="about_section_legal">诊断与合规</string>
+    <string name="about_repo_title">开源仓库</string>
+    <string name="about_releases_summary">前往 GitHub Releases 获取最新版</string>
+    <string name="about_changelog_summary">查看墨水屏版主要改动</string>
 
 </resources>
