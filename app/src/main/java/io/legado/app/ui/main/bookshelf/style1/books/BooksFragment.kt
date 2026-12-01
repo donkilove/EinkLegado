@@ -126,15 +126,12 @@ class BooksFragment() : BaseFragment(R.layout.fragment_books),
         binding.refreshLayout.setOnRefreshListener {
             binding.refreshLayout.isRefreshing = false
             activityViewModel.upToc(booksAdapter.getItems(), onlyUpdateRead)
-            // 同步 v2：下拉刷新同时对读书籍的云端进度
+            // 同步 v6：下拉刷新触发全量同步（进度 + 用户数据 + 排版配置）
             viewLifecycleOwner.lifecycleScope.launch {
                 val outcome = withContext(IO) {
-                    val result = AppWebDav.downloadAllBookProgress(withUserData = true, force = true)
-                    AppWebDav.syncReadConfig()
-                    result
+                    AppWebDav.downloadAllBookProgress(withUserData = true, force = true)
                 }
-                // 与「同步」按钮共用同一套提示判断，避免这里漏掉用户数据的变化
-                if (outcome.hasChanges || !outcome.completed) {
+                if (outcome.hasActivity || !outcome.completed) {
                     toastOnUi(AppWebDav.formatMessage(requireContext(), outcome))
                 }
             }

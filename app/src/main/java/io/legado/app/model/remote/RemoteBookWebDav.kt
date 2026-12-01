@@ -23,9 +23,13 @@ class RemoteBookWebDav(
     val serverID: Long? = null
 ) : RemoteBookManager() {
 
-    init {
-        runBlocking {
-            WebDav(rootBookUrl, authorization).makeAsDir()
+    @Volatile
+    private var dirEnsured = false
+
+    private suspend fun ensureDir() {
+        if (dirEnsured) return
+        if (WebDav(rootBookUrl, authorization).makeAsDir()) {
+            dirEnsured = true
         }
     }
 
@@ -68,6 +72,7 @@ class RemoteBookWebDav(
 
     override suspend fun upload(book: Book) {
         if (!NetworkUtils.isAvailable()) throw NoStackTraceException("网络不可用")
+        ensureDir()
         val localBookUri = Uri.parse(book.bookUrl)
         val putUrl = "$rootBookUrl${book.originName}"
         val webDav = WebDav(putUrl, authorization)

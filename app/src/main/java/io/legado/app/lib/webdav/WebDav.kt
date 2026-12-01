@@ -64,9 +64,36 @@ open class WebDav(
                     <a:getcontentlength/>
                     <a:creationdate/>
                     <a:getlastmodified/>
+                    <a:getetag/>
                     %s
                 </a:prop>
             </a:propfind>"""
+
+        /**
+         * 将非 2xx HTTP 响应分类为具体异常。
+         *
+         * 关键修正：所有 HTTP 404 统一抛 [ObjectNotFoundException]，不再只认 Nextcloud/SabreDAV
+         * 私有 XML 的 `<s:exception>ObjectNotFound</s:exception>`——否则坚果云/Alist/Nginx/Caddy
+         * 在空目录首次同步时都会被误判成「云端损坏」。
+         */
+        @Throws(WebDavException::class)
+        fun throwForHttpError(code: Int, message: String, body: String, url: String): Nothing {
+            if (code == 404) {
+                throw ObjectNotFoundException("$url\n404:${message.ifBlank { "Not Found" }}")
+            }
+            if (body.isNotBlank()) {
+                val document = Jsoup.parse(body)
+                val exception = document.getElementsByTag("s:exception").firstOrNull()?.text()
+                val xmlMsg = document.getElementsByTag("s:message").firstOrNull()?.text()
+                if (exception == "ObjectNotFound") {
+                    throw ObjectNotFoundException(xmlMsg ?: "$url doesn't exist. code:$code")
+                }
+                if (message.isBlank()) {
+                    throw WebDavException(xmlMsg ?: "未知错误 code:$code", code)
+                }
+            }
+            throw WebDavException("$url\n$code:$message", code)
+        }
 
         @Language("xml")
         private const val EXISTS =
@@ -216,6 +243,8 @@ open class WebDav(
                                 .toInstant().toEpochMilli()
                         }
                 }.getOrNull() ?: 0
+                val etag = element.findNS("getetag", ns)
+                    .firstOrNull()?.text().orEmpty().trim()
                 var fullURL = NetworkUtils.getAbsoluteURL(baseUrl, hrefDecode)
                 if (WebDavFile.isDir(contentType, resourceType) && !fullURL.endsWith("/")) {
                     fullURL += "/"
@@ -228,7 +257,8 @@ open class WebDav(
                     size = size,
                     contentType = contentType,
                     resourceType = resourceType,
-                    lastModify = lastModify
+                    lastModify = lastModify,
+                    etag = etag
                 )
                 list.add(webDavFile)
             } catch (e: MalformedURLException) {
@@ -347,14 +377,27 @@ open class WebDav(
         }.onFailure {
             currentCoroutineContext().ensureActive()
             AppLog.put("WebDav上传失败\n${it.localizedMessage}", it)
+            if (it is WebDavException) throw it
             throw WebDavException("WebDav上传失败\n${it.localizedMessage}")
         }
     }
 
     @Throws(WebDavException::class)
     suspend fun upload(byteArray: ByteArray, contentType: String = DEFAULT_CONTENT_TYPE) {
+        uploadReturningEtag(byteArray, contentType)
+    }
+
+    /**
+     * 上传字节数组并返回服务端响应的 ETag（若服务端未返回则为 null）。
+     * 坚果云/Nextcloud 在 PUT 成功时直接返回新 ETag，可省去一次额外 PROPFIND。
+     */
+    @Throws(WebDavException::class)
+    suspend fun uploadReturningEtag(
+        byteArray: ByteArray,
+        contentType: String = DEFAULT_CONTENT_TYPE
+    ): String? {
         // 务必注意RequestBody不要嵌套，不然上传时内容可能会被追加多余的文件信息
-        kotlin.runCatching {
+        return kotlin.runCatching {
             withContext(IO) {
                 val fileBody = byteArray.toRequestBody(contentType.toMediaType())
                 val url = httpUrl ?: throw NoStackTraceException("url不能为空")
@@ -363,13 +406,15 @@ open class WebDav(
                     put(fileBody)
                 }.use {
                     checkResult(it)
+                    it.header("ETag")?.trim()?.takeIf { tag -> tag.isNotEmpty() }
                 }
             }
         }.onFailure {
             currentCoroutineContext().ensureActive()
             AppLog.put("WebDav上传失败\n${it.localizedMessage}", it)
+            if (it is WebDavException) throw it
             throw WebDavException("WebDav上传失败\n${it.localizedMessage}")
-        }
+        }.getOrThrow()
     }
 
     @Throws(WebDavException::class)
@@ -389,6 +434,7 @@ open class WebDav(
         }.onFailure {
             currentCoroutineContext().ensureActive()
             AppLog.put("WebDav上传失败\n${it.localizedMessage}", it)
+            if (it is WebDavException) throw it
             throw WebDavException("WebDav上传失败\n${it.localizedMessage}")
         }
     }
@@ -439,18 +485,7 @@ open class WebDav(
                 }
             }
 
-            if (response.message.isNotBlank() || body.isBlank()) {
-                throw WebDavException("${url}\n${response.code}:${response.message}")
-            }
-            val document = Jsoup.parse(body)
-            val exception = document.getElementsByTag("s:exception").firstOrNull()?.text()
-            val message = document.getElementsByTag("s:message").firstOrNull()?.text()
-            if (exception == "ObjectNotFound") {
-                throw ObjectNotFoundException(
-                    message ?: "$path doesn't exist. code:${response.code}"
-                )
-            }
-            throw WebDavException(message ?: "未知错误 code:${response.code}")
+            throwForHttpError(response.code, response.message, body, url.toString())
         }
     }
 

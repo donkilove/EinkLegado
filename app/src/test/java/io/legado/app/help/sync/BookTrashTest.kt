@@ -203,15 +203,41 @@ class BookTrashTest {
 
     // ---------------------------------------------------------------- 跨设备传播
 
+    private fun applyShelfMerge(
+        baseBooks: List<ShelfBookMeta>?,
+        baseTrash: List<BookTrashSync>?,
+        remoteBooks: List<ShelfBookMeta>?,
+        remoteTrash: List<BookTrashSync>?
+    ) {
+        val adapter = RoomLocalSyncAdapter(db = db, deviceIdProvider = { "test" })
+        val localShelf = adapter.exportShelf()
+        val booksRes = ShelfSync.merge(
+            baseBooks = baseBooks,
+            baseTrash = baseTrash,
+            localBooks = localShelf.books,
+            localTrash = localShelf.bookTrash,
+            remoteBooks = remoteBooks,
+            remoteTrash = remoteTrash
+        )
+        adapter.applyShelfDiff(
+            booksRes,
+            ThreeWayResult(emptyList(), emptyList(), emptyList(), false, false),
+            ThreeWayResult(emptyList(), emptyList(), emptyList(), false, false)
+        )
+    }
+
     @Test
     fun `云端回收站有条目时 本地同名书跟着移入回收站`() {
         val b = book(name = "被删的书", author = "作者")
         db.bookDao.insert(b)
+        val meta = ShelfBookMeta.from(b)
 
-        val remote = SyncData(
-            bookTrash = listOf(BookTrashSync(name = "被删的书", author = "作者", deletedAt = 1000L))
+        applyShelfMerge(
+            baseBooks = listOf(meta),
+            baseTrash = emptyList(),
+            remoteBooks = emptyList(),
+            remoteTrash = listOf(BookTrashSync(name = "被删的书", author = "作者", deletedAt = 1000L))
         )
-        UserDataSync.replaceLocal(remote)
 
         assertNull("本地书架应当已移除", db.bookDao.getBook(b.bookUrl))
         val trash = db.bookTrashDao.all.single()
@@ -224,8 +250,13 @@ class BookTrashTest {
         val b = book(name = "还在的书", author = "作者")
         db.bookDao.insert(b)
 
-        // v2 载荷没有 bookTrash 字段
-        UserDataSync.replaceLocal(SyncData())
+        // 云端载荷不携带 books 与 bookTrash（均为 null）
+        applyShelfMerge(
+            baseBooks = null,
+            baseTrash = null,
+            remoteBooks = null,
+            remoteTrash = null
+        )
 
         assertNotNull("字段缺失表示载荷不携带该类目，不能当成「云端确认为空」", db.bookDao.getBook(b.bookUrl))
         assertTrue(db.bookTrashDao.all.isEmpty())
@@ -236,11 +267,14 @@ class BookTrashTest {
         val b = book(name = "书", author = "作者")
         db.bookDao.insert(b)
         BookTrashHelper.moveToTrash(b, 500L)
+        val trashItem = BookTrashSync(name = "书", author = "作者", deletedAt = 500L)
 
-        val remote = SyncData(
-            bookTrash = listOf(BookTrashSync(name = "书", author = "作者", deletedAt = 500L))
+        applyShelfMerge(
+            baseBooks = emptyList(),
+            baseTrash = listOf(trashItem),
+            remoteBooks = emptyList(),
+            remoteTrash = listOf(trashItem)
         )
-        UserDataSync.replaceLocal(remote)
 
         assertEquals(1, db.bookTrashDao.all.size)
         assertEquals(500L, db.bookTrashDao.all.single().deletedAt)

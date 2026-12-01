@@ -69,6 +69,14 @@ object BookTrashHelper {
     }
 
     /**
+     * 同步传播来的彻底删除：云端文件已由发起删除的设备清理，本机只清本地副本与数据库行。
+     */
+    fun purgeLocalOnly(trash: BookTrash) {
+        deleteLocalFile(trash)
+        appDb.bookTrashDao.delete(trash)
+    }
+
+    /**
      * 清理超过保留期的条目（30 天）。
      *
      * 与手动彻底删除走同一套清理动作：保留期满即视为用户放弃这本书，
@@ -108,7 +116,7 @@ object BookTrashHelper {
             trash.origin.startsWith(BookType.webDavTag)
         if (!isLocalFile) return
         val bookUrl = trash.bookUrl
-        if (bookUrl.isBlank()) return
+        if (bookUrl.isBlank() || ShelfBookMeta.isPlaceholderUrl(bookUrl)) return
         kotlin.runCatching {
             if (bookUrl.isContentScheme()) {
                 android.provider.DocumentsContract.deleteDocument(

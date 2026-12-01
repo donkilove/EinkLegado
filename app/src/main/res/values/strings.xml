@@ -1389,6 +1389,9 @@
     <string name="sync_now_disabled">Reading progress sync is off</string>
     <string name="sync_now_throttled">Just synced, try again in a minute</string>
     <string name="sync_now_remote_unreadable">Cloud data unreadable, skipped to protect it</string>
+    <string name="sync_now_uploaded">Local changes uploaded</string>
+    <string name="sync_now_auth_failed">WebDAV authentication failed, check account or password</string>
+    <string name="sync_now_rate_limited">WebDAV rate limited, try again shortly</string>
     <string name="web_dav_sync_setting">Sync settings</string>
     <string name="web_dav_sync_setting_s">Progress, reading time, local book upload and on-demand download</string>
 

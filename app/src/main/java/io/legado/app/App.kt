@@ -161,10 +161,9 @@ class App : Application() {
                     AppLog.put("回收站清理：移除 $purged 条超过 30 天的记录")
                 }
             }
-            //同步阅读记录
+            //同步阅读记录与用户数据（含排版配置）
             if (AppConfig.syncBookProgress) {
                 val outcome = AppWebDav.downloadAllBookProgress(withUserData = true)
-                AppWebDav.syncReadConfig()
                 // 启动时只在「确实同步到了东西」时提示，避免每次开 App 都弹一句
                 if (outcome.completed && outcome.hasChanges) {
                     appCtx.toastOnUi(AppWebDav.formatMessage(appCtx, outcome))

@@ -1282,6 +1282,9 @@
     <string name="sync_now_disabled">阅读进度同步已关闭</string>
     <string name="sync_now_throttled">刚同步过，请一分钟后再试</string>
     <string name="sync_now_remote_unreadable">云端数据读不出来，已跳过以保护云端</string>
+    <string name="sync_now_uploaded">已上传本地变更</string>
+    <string name="sync_now_auth_failed">WebDAV 认证失败，请检查账号或应用密码</string>
+    <string name="sync_now_rate_limited">网盘请求过于频繁，请稍后再试</string>
     <string name="web_dav_sync_setting">同步设置</string>
     <string name="web_dav_sync_setting_s">阅读进度、阅读时长、本地书上传与按需下载</string>
 

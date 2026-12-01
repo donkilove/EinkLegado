@@ -517,22 +517,26 @@ object ReadManga : CoroutineScope by MainScope() {
         }.onError {
             AppLog.put("拉取阅读进度失败", it)
         }.onSuccess { progress ->
-            if (progress == null || progress.durChapterIndex < book.durChapterIndex ||
-                (progress.durChapterIndex == book.durChapterIndex
-                        && progress.durChapterPos < book.durChapterPos)
-            ) {
-                // 服务器没有进度或者进度比服务器快，上传现有进度
-                Coroutine.async {
-                    AppWebDav.uploadBookProgress(BookProgress(book), uploadSuccessAction)
-                    book.update()
-                }
-            } else if (progress.durChapterIndex > book.durChapterIndex ||
-                progress.durChapterPos > book.durChapterPos
-            ) {
-                // 进度比服务器慢，执行传入动作
-                newProgressAction?.invoke(progress)
+            val cmp = if (progress == null) {
+                io.legado.app.help.sync.ProgressMerge.Comparison.LOCAL_NEWER
             } else {
-                syncSuccessAction?.invoke()
+                io.legado.app.help.sync.ProgressMerge.compare(BookProgress(book), progress)
+            }
+            when (cmp) {
+                io.legado.app.help.sync.ProgressMerge.Comparison.LOCAL_NEWER -> {
+                    Coroutine.async {
+                        AppWebDav.uploadBookProgress(BookProgress(book), uploadSuccessAction)
+                        book.update()
+                    }
+                }
+
+                io.legado.app.help.sync.ProgressMerge.Comparison.REMOTE_NEWER -> {
+                    newProgressAction?.invoke(progress!!)
+                }
+
+                io.legado.app.help.sync.ProgressMerge.Comparison.EQUAL -> {
+                    syncSuccessAction?.invoke()
+                }
             }
         }
     }

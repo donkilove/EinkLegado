@@ -90,6 +90,26 @@ class SyncOutcomeTest {
     }
 
     @Test
+    fun `仅上传本地变更时提示已上传而不是已是最新`() {
+        val outcome = SyncOutcome(uploadedItems = 1, completed = true)
+        assertFalse(outcome.hasChanges)
+        assertTrue(outcome.hasActivity)
+        assertEquals(SyncOutcome.MessageKind.Uploaded, outcome.messageKind())
+    }
+
+    @Test
+    fun `认证失败与限流各自返回明确提示`() {
+        assertEquals(
+            SyncOutcome.MessageKind.AuthFailed,
+            SyncOutcome(completed = false, reason = SyncOutcome.Reason.AuthFailed).messageKind()
+        )
+        assertEquals(
+            SyncOutcome.MessageKind.RateLimited,
+            SyncOutcome(completed = false, reason = SyncOutcome.Reason.RateLimited).messageKind()
+        )
+    }
+
+    @Test
     fun `默认构造视为未完成`() {
         // 默认值必须偏向「未完成」：宁可多提示一次失败，
         // 也不能因为忘记赋值而把一次什么都没做当成「已是最新」

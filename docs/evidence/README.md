@@ -103,3 +103,7 @@
 | [webdav-sync-v5-synced.png](webdav-sync-v5-synced.png) | webdav-sync-v5 | 只有书签变化时提示「Synced 1 items」（修复前误报已是最新） |
 | [webdav-sync-v5-uptodate.png](webdav-sync-v5-uptodate.png) | webdav-sync-v5 | 确实无变化时提示「Already up to date」 |
 | [webdav-sync-v5-addendum.txt](webdav-sync-v5-addendum.txt) | webdav-sync-v5 | 分组空列表保护（既有缺陷）与合并指纹（新增缺陷）的根因、修法与实测 |
+| [webdav-sync-v6-check.txt](webdav-sync-v6-check.txt) | webdav-sync-v6 | v6 分层分域 + 逐条三方合并架构的单测（176 用例全绿）、Debug APK 构建、真实手机+坚果云实测与门禁结果 |
+| [webdav-sync-v6-1-shelf.png](webdav-sync-v6-1-shelf.png) | webdav-sync-v6 | 真机（PKT110）安装 v6 冷启动并完成旧版迁移后的书架 |
+| [webdav-sync-v6-2-sync.png](webdav-sync-v6-2-sync.png) | webdav-sync-v6 | 真机点「同步」增量上传后提示「已上传本地变更」 |
+| [webdav-sync-v6-3-uptodate.png](webdav-sync-v6-3-uptodate.png) | webdav-sync-v6 | 真机 4 域 ETag 命中快路径（< 1.5s）提示「已是最新」 |

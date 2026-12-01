@@ -1,0 +1,54 @@
+== webdav-sync-v6：分层分域 + 逐条三方合并架构验证 ==
+
+环境：Windows 11，项目 D:\EinkLegado
+日期：2026-12-01
+JDK：Microsoft OpenJDK 17.0.21.102-hotspot，GRADLE_USER_HOME=D:\gradle-home
+规格：docs/specs/webdav-sync-v6.md
+
+--------------------------------------------------
+[1] 单元测试与 Debug APK 构建
+--------------------------------------------------
+命令：
+  $env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot'
+  $env:GRADLE_USER_HOME = 'D:\gradle-home'
+  .\gradlew.bat :app:testAppDebugUnitTest :app:assembleAppDebug --console=plain
+
+结果：BUILD SUCCESSFUL in 1m 32s
+用例统计：suites=18 tests=176 fail=0 skip=0
+APK 产物：app/build/outputs/apk/app/debug/legado_app_3.26.120114.apk (33,098,460 bytes)
+
+新增 / 更新的关键测试集：
+- WebDavErrorClassificationTest（标准 HTTP 404 / SabreDAV 404 / 401 / 403 / 429 / 503）
+- ProgressMergeTest（最后操作胜出、支持重读回退、未读默认书保护、多设备合并）
+- ThreeWayMergeTest（双端并发新增、修改同步、替换规则 isEnabled/order、删除传播、冲突保活、首次并集、空保护）
+- ShelfSyncTest（多本 WebDAV 书唯一占位 bookUrl、进度与书架哈希解耦、回收站删/恢复/彻底删除、纯本地书保护）
+- SyncV6EngineTest（空服务器首同步、AC-5 自伤冲突回归、双端离线并发合并、坚果云低请求数统计、损坏/401/429 透传、旧版迁移）
+- SyncV6DaoTest（Robolectric 真实 SQLite：3 本 WebDAV 书无主键碰撞、替换规则就地更新无重复、分组重命名、书源编辑、回收站移入与恢复）
+- SyncOutcomeTest / SyncFingerprintTest / BookTrashTest（对齐 v6 接口与行为）
+
+--------------------------------------------------
+[2] 真机实测（PKT110 + 真实坚果云）
+--------------------------------------------------
+设备：WWZHIBUKSKCM5LGA（PKT110），包名 io.legado.app.debug
+服务端：真实坚果云（https://dav.jianguoyun.com/dav/legado/）
+
+实测结果：
+1. 覆盖安装成功（adb install -r → Success），无崩溃、无 ANR。
+2. 首次冷启动自动检测到旧版 syncData.json / bookProgress.json，平滑迁移至 sync_v6/：
+   - base_shelf.json   (27,659 bytes)：books=10, groups=16, trash=0, bookmarks=0
+   - base_sources.json (282,602 bytes)：sources=1, rssSources=18（已与书架彻底解耦）
+   - base_rules.json   (66,593 bytes)：replaceRules=20
+   - base_config.json  (8,015 bytes)
+   - devices/<deviceId>.json 已上传并记录 lastUploadedDeviceHash
+3. 书架点击「同步」（有目录刷新导致书架元数据更新时）：
+   - 仅增量上传变化的 shelf.json，界面清晰提示「已上传本地变更」（见 webdav-sync-v6-2-sync.png）
+4. 再次点击「同步」（无变更快路径）：
+   - 坚果云 4 个域 ETag 全部命中缓存（SHELF/SOURCES/RULES/CONFIG），0 GET / 0 PUT，
+     < 1.5 秒完成并提示「已是最新」（见 webdav-sync-v6-3-uptodate.png）
+5. logcat 全程零 FATAL EXCEPTION / 零 ANR / 零 WebDAV 报错。
+
+--------------------------------------------------
+[3] 文档门禁
+--------------------------------------------------
+命令：pwsh -NoProfile -File tools/check-docs.ps1
+结果：I1 / I2 / I3 全部通过（退出码 0）

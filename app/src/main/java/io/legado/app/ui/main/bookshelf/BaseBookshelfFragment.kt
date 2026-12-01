@@ -147,14 +147,10 @@ abstract class BaseBookshelfFragment(layoutId: Int) : VMBaseFragment<BookshelfVi
         }
         viewLifecycleOwner.lifecycleScope.launch {
             val outcome = withContext(IO) {
-                val result = AppWebDav.downloadAllBookProgress(withUserData = true, force = true)
-                AppWebDav.syncReadConfig()
-                result
+                AppWebDav.downloadAllBookProgress(withUserData = true, force = true)
             }
             waitDialog.dismiss()
             syncing = false
-            // 提示必须看完整结果，不能只看「变化的书籍数」：
-            // 此前书源/分组/阅读记录同步回来时那个数字仍是 0，界面却提示「已是最新」。
             requireContext().toastOnUi(AppWebDav.formatMessage(requireContext(), outcome))
         }
     }

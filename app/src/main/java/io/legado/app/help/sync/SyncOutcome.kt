@@ -1,29 +1,25 @@
 package io.legado.app.help.sync
 
 /**
- * 一次全量同步的结果。
+ * 一次同步的完整结果（v6）。
  *
- * 为什么需要这个类型：此前 `downloadAllBookProgress` 只返回一个 `Int`
- * （变化的书籍数），而 `syncUserData()` 的返回值被直接丢弃。于是书架上的
- * 「同步」按钮只看得见**书籍进度**的变化——书源、分组、书签、阅读记录
- * 同步回来再多，那个数字仍是 0，界面就提示「已是最新」。
- *
- * 用户的实际感受是「点了同步说已是最新，但数据明明没同步回来」。
- * 判定「有没有变化」必须覆盖所有参与同步的类目，不能只看一项。
+ * 原则：**未完成时绝不说「已是最新」**。
+ * 区分：
+ * - 拉取/合并了远端变化（[progressBooks] / [userDataItems]）
+ * - 本机向云端推送了更新（[uploadedItems]）
+ * - 真正双向一致无任何变更（UpToDate）
+ * - 各类失败（未配置 / 断网 / 开关关闭 / 节流 / 认证失败 / 限流 / 云端损坏 / 异常）
  */
 data class SyncOutcome(
     /** 阅读进度发生变化的书籍数 */
     val progressBooks: Int = 0,
-    /** 用户数据（分组/书签/书源/书籍/阅读记录等）的变化条数 */
+    /** 用户数据（书架/回收站/分组/书签/书源/规则/阅读记录/排版）在本机发生变化的条数 */
     val userDataItems: Int = 0,
-    /**
-     * 本次是否真的连上了云端并完成了一次同步。
-     *
-     * 为 false 时不能说「已是最新」——那会让用户以为同步成功，
-     * 实际可能是断网、未配置、被节流跳过、或云端载荷读不出来。
-     */
+    /** 本次向云端推送更新的域/设备文件数 */
+    val uploadedItems: Int = 0,
+    /** 本次是否真的连上了云端并完整结束 */
     val completed: Boolean = false,
-    /** 未完成时的原因，用于给出可操作的提示而不是一句「已是最新」 */
+    /** 未完成时的具体原因 */
     val reason: Reason = Reason.None
 ) {
 
@@ -37,21 +33,22 @@ data class SyncOutcome(
         Disabled,
         /** 被节流跳过（距上次成功同步过近且非用户主动触发） */
         Throttled,
+        /** WebDAV 认证失败（401 / 403） */
+        AuthFailed,
+        /** 网盘限流或服务繁忙（如坚果云 429 / 503） */
+        RateLimited,
         /** 云端载荷存在但读不出来，本次主动跳过以保护云端 */
         RemoteUnreadable,
         /** 同步过程中抛异常 */
         Failed
     }
 
-    /** 是否有任何变化 */
+    /** 本机数据是否发生了变化（用于启动/切页静默同步决定是否弹提示） */
     val hasChanges: Boolean get() = progressBooks > 0 || userDataItems > 0
 
-    /**
-     * 给用户看的提示该选哪一句话。
-     *
-     * 抽成纯函数是为了能单测：这段判断直接决定用户看到什么，
-     * 而「显示已是最新」与「实际什么都没同步」的错配正是本次要修的缺陷。
-     */
+    /** 是否有拉取或上传动作（用于手动点「同步」时区分「已同步」与「已是最新」） */
+    val hasActivity: Boolean get() = hasChanges || uploadedItems > 0
+
     fun messageKind(): MessageKind = when {
         !completed -> when (reason) {
             Reason.None, Reason.Failed -> MessageKind.Failed
@@ -59,18 +56,24 @@ data class SyncOutcome(
             Reason.NetworkUnavailable -> MessageKind.NetworkUnavailable
             Reason.Disabled -> MessageKind.Disabled
             Reason.Throttled -> MessageKind.Throttled
+            Reason.AuthFailed -> MessageKind.AuthFailed
+            Reason.RateLimited -> MessageKind.RateLimited
             Reason.RemoteUnreadable -> MessageKind.RemoteUnreadable
         }
 
         hasChanges -> MessageKind.Synced
+        uploadedItems > 0 -> MessageKind.Uploaded
         else -> MessageKind.UpToDate
     }
 
     enum class MessageKind {
-        /** 同步成功且有变化 */
+        /** 同步成功且本机拿到变化 */
         Synced,
 
-        /** 同步成功但确实没有变化 */
+        /** 同步成功且已将本地改动上传至云端 */
+        Uploaded,
+
+        /** 同步成功且两端完全一致无变化 */
         UpToDate,
 
         /** 未配置 WebDAV */
@@ -84,6 +87,12 @@ data class SyncOutcome(
 
         /** 距上次同步过近，本次跳过 */
         Throttled,
+
+        /** WebDAV 认证失败 */
+        AuthFailed,
+
+        /** 网盘限流/服务繁忙 */
+        RateLimited,
 
         /** 云端载荷读不出来 */
         RemoteUnreadable,
