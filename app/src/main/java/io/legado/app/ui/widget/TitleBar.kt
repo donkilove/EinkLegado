@@ -283,112 +283,123 @@ class TitleBar @JvmOverloads constructor(
     }
 
     /**
-     * 墨水屏：接管 Toolbar 的溢出菜单。
+     * 墨水屏：接管 Toolbar 的溢出菜单按钮（⋮）与所有带子菜单的操作图标按钮（如排序 AZ、分组等）。
      *
-     * 实测结论：这个展开动画由系统的窗口过渡实现，受「开发者选项-动画时长缩放」控制，
-     * 把它关到 0 后菜单才真正瞬现。也就是说主题里的 windowAnimationStyle /
-     * popupAnimationStyle、以及反射改 PopupWindow 的 animationStyle 都碰不到它。
-     * 因此这里不再使用任何弹出窗口，改成在页面内叠加一层普通 View 来显示菜单。
+     * 系统 Toolbar 的溢出菜单与 SubMenu 均通过系统 PopupWindow 弹出，带有缩放/展开过渡动画，
+     * 样式里的 windowAnimationStyle/popupAnimationStyle 无法消除。
+     * 统一替换为同窗口 [EinkPopupMenu] 覆盖层，实现 0ms 瞬现瞬隐。
      */
+    @android.annotation.SuppressLint("RestrictedApi")
     private fun setupEInkOverflow(retry: Int = 0) {
         if (!AppConfig.isEInkMode) return
         post {
             runCatching {
-                val presenterField = Toolbar::class.java.getDeclaredField("mMenuPresenter")
-                presenterField.isAccessible = true
-                val presenter = presenterField.get(toolbar) ?: return@post
-                val buttonField = presenter.javaClass.getDeclaredField("mOverflowButton")
-                buttonField.isAccessible = true
-                val overflowButton = buttonField.get(presenter) as? View
-                if (overflowButton == null) {
-                    // 菜单项可能还没 inflate：阅读界面的菜单由 Activity 的
-                    // onCreateOptionsMenu 提供，晚于 TitleBar 的 onAttachedToWindow。
-                    // 此时 mOverflowButton 还不存在，隔一小段时间重试几次。
+                val actionMenuView = toolbar.children
+                    .filterIsInstance<androidx.appcompat.widget.ActionMenuView>()
+                    .firstOrNull()
+
+                if (actionMenuView == null || actionMenuView.childCount == 0) {
                     if (retry < OVERFLOW_RETRY_MAX) {
                         postDelayed({ setupEInkOverflow(retry + 1) }, OVERFLOW_RETRY_DELAY)
                     }
                     return@post
                 }
-                overflowButton.setOnClickListener {
-                    showEInkMenu()
+
+                var overflowFound = false
+                actionMenuView.children.forEach { child ->
+                    val lp = child.layoutParams as? androidx.appcompat.widget.ActionMenuView.LayoutParams
+                    if (lp?.isOverflowButton == true) {
+                        overflowFound = true
+                        child.setOnTouchListener(null)
+                        child.setOnClickListener {
+                            showEInkOverflowMenu(child)
+                        }
+                    } else if (child is androidx.appcompat.view.menu.ActionMenuItemView) {
+                        val itemData = child.itemData
+                        if (itemData != null && itemData.hasSubMenu()) {
+                            child.setOnTouchListener(null)
+                            child.setOnClickListener {
+                                showEInkSubMenu(child, itemData)
+                            }
+                        }
+                    }
+                }
+
+                if (!overflowFound && retry < OVERFLOW_RETRY_MAX) {
+                    postDelayed({ setupEInkOverflow(retry + 1) }, OVERFLOW_RETRY_DELAY)
                 }
             }
         }
     }
 
     /**
-     * 菜单项发生变化后重新接管溢出按钮。
-     *
-     * Toolbar 重建溢出按钮时会丢掉我们替换的点击监听（菜单项增减都会触发），
-     * 因此由宿主在 onCreateOptionsMenu / onPrepareOptionsMenu 之后调用一次。
+     * 菜单项发生变化后重新接管溢出按钮与子菜单操作按钮。
      */
     fun refreshEInkOverflow() {
         setupEInkOverflow()
     }
 
-    private fun showEInkMenu() {
+    @android.annotation.SuppressLint("RestrictedApi")
+    private fun collectShownActionItems(): Set<android.view.MenuItem> {
+        val result = hashSetOf<android.view.MenuItem>()
+        val actionMenuView = toolbar.children
+            .filterIsInstance<androidx.appcompat.widget.ActionMenuView>()
+            .firstOrNull() ?: return result
+        actionMenuView.children.forEach { child ->
+            if (child is androidx.appcompat.view.menu.ActionMenuItemView) {
+                child.itemData?.let { result.add(it) }
+            }
+        }
+        return result
+    }
+
+    private fun prepareHostMenuIfNeeded() {
+        if (!attachToActivity) return
         val act = activity ?: return
-        val root = act.findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
-        if (root.findViewWithTag<View>(EINK_MENU_TAG) != null) return
-        val density = resources.displayMetrics.density
-        fun dp(v: Int) = (v * density).toInt()
+        runCatching {
+            act.onPrepareOptionsMenu(toolbar.menu)
+            act.onMenuOpened(android.view.Window.FEATURE_OPTIONS_PANEL, toolbar.menu)
+        }
+    }
 
-        val card = android.widget.LinearLayout(context).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_popup_menu)
-            setPadding(0, dp(4), 0, dp(4))
+    @android.annotation.SuppressLint("RestrictedApi")
+    private fun dispatchMenuItem(menu: Menu, item: android.view.MenuItem) {
+        val builder = menu as? androidx.appcompat.view.menu.MenuBuilder
+        if (builder != null) {
+            builder.performItemAction(item, 0)
+        } else {
+            menu.performIdentifierAction(item.itemId, 0)
         }
-        toolbar.menu.children.filter { it.isVisible }.forEach { item ->
-            val row = android.widget.LinearLayout(context).apply {
-                orientation = android.widget.LinearLayout.HORIZONTAL
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding(dp(16), dp(12), dp(28), dp(12))
-                isClickable = true
-                setOnClickListener {
-                    root.removeView(root.findViewWithTag<View>(EINK_MENU_TAG))
-                    toolbar.menu.performIdentifierAction(item.itemId, 0)
-                }
-            }
-            item.icon?.let { icon ->
-                val iv = androidx.appcompat.widget.AppCompatImageView(context).apply {
-                    setImageDrawable(icon)
-                    imageTintList = ColorStateList.valueOf(context.primaryTextColor)
-                }
-                row.addView(
-                    iv,
-                    android.widget.LinearLayout.LayoutParams(dp(22), dp(22)).apply {
-                        marginEnd = dp(14)
-                    }
-                )
-            }
-            row.addView(android.widget.TextView(context).apply {
-                text = item.title
-                setTextColor(context.primaryTextColor)
-                textSize = 16f
-            })
-            card.addView(row)
-        }
+    }
 
-        val overlay = android.widget.FrameLayout(context).apply {
-            tag = EINK_MENU_TAG
-            setBackgroundColor(0x22000000)
-            isClickable = true
-            setOnClickListener { root.removeView(this) }
-        }
-        // 菜单贴右上角，位于标题栏下方
-        val topOffset = dp(52)
-        overlay.addView(
-            card,
-            android.widget.FrameLayout.LayoutParams(
-                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
-                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                gravity = android.view.Gravity.TOP or android.view.Gravity.END
-                topMargin = topOffset
-                marginEnd = dp(8)
+    private fun showEInkSubMenu(anchor: View, parentItem: android.view.MenuItem) {
+        prepareHostMenuIfNeeded()
+        val subMenu = parentItem.subMenu ?: return
+        EinkPopupMenu.show(anchor, subMenu) { subItem ->
+            if (subItem.hasSubMenu()) {
+                showEInkSubMenu(anchor, subItem)
+            } else {
+                dispatchMenuItem(subMenu, subItem)
             }
-        )
-        root.addView(overlay)
+            true
+        }
+    }
+
+    private fun showEInkOverflowMenu(anchor: View) {
+        prepareHostMenuIfNeeded()
+        val shownActions = collectShownActionItems()
+        EinkPopupMenu.show(
+            anchor = anchor,
+            menu = toolbar.menu,
+            itemFilter = { item -> item !in shownActions }
+        ) { item ->
+            if (item.hasSubMenu()) {
+                showEInkSubMenu(anchor, item)
+            } else {
+                dispatchMenuItem(toolbar.menu, item)
+            }
+            true
+        }
     }
 
     private companion object {

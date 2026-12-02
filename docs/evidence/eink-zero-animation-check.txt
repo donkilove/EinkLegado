@@ -1,0 +1,39 @@
+# eink-zero-animation 验证记录（2026-12-02）
+
+对应规格：docs/specs/eink-zero-animation.md
+
+## 1. 静态清零核查（AC-1）
+
+检查项与结果：
+- `windowAnimations = 0`（全仓库 .kt）：0 处匹配（全部 7 处已修正为 `R.style.Style_NoAnimation`）
+- `sDurationScale`（全仓库 .kt）：0 处匹配（已移除 Android 9+ 失效的私有反射）
+- `overrideActivityTransition(..., 0, 0)`（全仓库 .kt）：0 处匹配（全部改为 `UPSIDE_DOWN_CAKE` + `R.anim.anim_none`）
+- `AndroidManifest.xml`：`<application>` 主题已设为 `@style/AppTheme.EInk`，并声明 `android:enableOnBackInvokedCallback="false"`
+- `anim_none.xml`：显式 0ms `<alpha fromAlpha="1.0" toAlpha="1.0" duration="0" />`
+- `Style.NoAnimation`：继承 `@android:style/Animation.Activity`，覆盖全部 window/activity/task 动画项
+
+## 2. 单元测试与 Robolectric 回归测试（AC-2 / AC-3 / AC-4 / AC-5）
+
+命令：
+$env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot'
+$env:GRADLE_USER_HOME = 'D:\gradle-home'
+.\gradlew.bat :app:testAppDebugUnitTest :app:assembleAppDebug --console=plain
+
+结果：
+- BUILD SUCCESSFUL in 46s
+- 全量单元测试：208 passed, 0 failed（新增 `EinkZeroAnimationRobolectricTest` 在 API 33 与 API 34 双版本上跑通 10 条用例，覆盖 Activity 启停兼容、`FLAG_ACTIVITY_NO_ANIMATION` 自动注入、`AlertDialog` `Style.NoAnimation`、`RefreshProgressBar` 零循环 `invalidate()`、`NoAnimTabLayout`/`NoAnimSwitchCompat`/`NoAnimCheckBox`/`NoAnimRadioButton` 瞬切、`EinkPopupMenu` 同窗口 Overlay 瞬现与关闭）
+
+## 3. 真机实测（PKT110 / WWZHIBUKSKCM5LGA）
+
+构建产物：app/build/outputs/apk/app/debug/legado_app_3.26.120214.apk
+安装结果：adb install -r -> Success
+
+实测路径：
+- 冷启动主界面 → 切换书架顶部分组 Tab（正在阅读 ↔ 全部，由 `NoAnimTabLayout` 接管）→ 底栏切换（书架 → 搜索 → 我的）→ 进入设置 → 主题设置连续拨动夜间模式开关（`NoAnimSwitchCompat`）→ 返回书架截屏（docs/evidence/eink-zero-animation-1-shelf.png）。
+- 进入「书源管理」(`BookSourceActivity`)，逐一点击右上角全部三个按钮（排序 `AZ`、`分组`、`⋮` 更多选项）：三者全部通过 `TitleBar` + `ActionMenuView.LayoutParams.isOverflowButton` 零反射接管为 0ms `EinkPopupMenu` 页内覆盖层（见 docs/evidence/eink-zero-animation-2-toolbar-menu.png 与 docs/evidence/eink-zero-animation-3-overflow-menu.png）。
+- logcat 核查：`FATAL EXCEPTION` / `AndroidRuntime` = 0 条。
+
+## 4. 文档门禁
+
+命令：pwsh -NoProfile -File tools/check-docs.ps1
+结果：退出码 0。

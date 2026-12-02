@@ -10,6 +10,7 @@ import android.util.AttributeSet
 import android.view.View
 
 import io.legado.app.R
+import io.legado.app.help.config.AppConfig
 
 @Suppress("unused", "MemberVisibilityCanBePrivate")
 class RefreshProgressBar @JvmOverloads constructor(
@@ -101,6 +102,16 @@ class RefreshProgressBar @JvmOverloads constructor(
             canvas.drawRect(fontRectF, paint)
         }
 
+        if (AppConfig.isEInkMode) {
+            // 墨水屏：禁止 60/120fps 循环 invalidate() 刷屏；自动加载时仅画一条静态细线提示状态
+            if (this.isAutoLoading) {
+                paint.color = secondColor
+                secondRect.set(0, 0, measuredWidth, measuredHeight)
+                canvas.drawRect(secondRect, paint)
+            }
+            return
+        }
+
         if (this.isAutoLoading) {
             if (secondDurProgress >= secondMaxProgress) {
                 a = -1
@@ -173,6 +184,10 @@ class RefreshProgressBar @JvmOverloads constructor(
         }
         if (secondDur1 > secondMaxProgress) {
             secondDur1 = secondMaxProgress
+        }
+        if (AppConfig.isEInkMode) {
+            setSecondDurProgress(secondDur1)
+            return
         }
         this.secondFinalProgress = secondDur1
         if (Looper.myLooper() == Looper.getMainLooper()) {

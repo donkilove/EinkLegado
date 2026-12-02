@@ -41,13 +41,20 @@ abstract class BaseDialogFragment(
     override fun onStart() {
         super.onStart()
         if (adaptationSoftKeyboard) {
-            dialog?.window?.setBackgroundDrawableResource(R.color.transparent)
+            dialog?.window?.let {
+                it.setBackgroundDrawableResource(R.color.transparent)
+                if (AppConfig.isEInkMode) {
+                    val attr = it.attributes
+                    attr.windowAnimations = R.style.Style_NoAnimation
+                    it.attributes = attr
+                }
+            }
         } else if (AppConfig.isEInkMode) {
             dialog?.window?.let {
                 it.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
                 val attr = it.attributes
                 attr.dimAmount = 0.0f
-                attr.windowAnimations = 0
+                attr.windowAnimations = R.style.Style_NoAnimation
                 it.attributes = attr
                 it.decorView.setBackgroundKeepPadding(R.color.transparent)
             }

@@ -147,7 +147,7 @@ internal class AndroidAlertBuilder(override val ctx: Context) : AlertBuilder<Ale
             dialog.window?.run {
                 val attr = attributes
                 attr.dimAmount = 0f
-                attr.windowAnimations = 0
+                attr.windowAnimations = R.style.Style_NoAnimation
                 attributes = attr
                 setBackgroundDrawableResource(R.drawable.bg_eink_border_dialog)
             }
@@ -156,16 +156,8 @@ internal class AndroidAlertBuilder(override val ctx: Context) : AlertBuilder<Ale
     }
 
     override fun show(): AlertDialog {
-        val dialog = builder.show().applyTint()
-        if (AppConfig.isEInkMode) {
-            dialog.window?.run {
-                val attr = attributes
-                attr.dimAmount = 0f
-                attr.windowAnimations = 0
-                attributes = attr
-                setBackgroundDrawableResource(R.drawable.bg_eink_border_dialog)
-            }
-        }
-        return dialog
+        val dialog = build()
+        dialog.show()
+        return dialog.applyTint()
     }
 }

@@ -388,18 +388,20 @@ class ReadBookActivity : BaseReadBookActivity(),
     override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.book_read, menu)
         menu.iconItemOnLongClick(R.id.menu_change_source) {
-            PopupMenu(this, it).apply {
-                inflate(R.menu.book_read_change_source)
-                this.menu.applyOpenTint(this@ReadBookActivity)
-                setOnMenuItemClickListener(this@ReadBookActivity)
-            }.show()
+            io.legado.app.ui.widget.EinkPopupMenu.show(
+                anchor = it,
+                menuRes = R.menu.book_read_change_source,
+                onPrepare = { m -> m.applyOpenTint(this@ReadBookActivity) },
+                onItemClick = { item -> onMenuItemClick(item) }
+            )
         }
         menu.iconItemOnLongClick(R.id.menu_refresh) {
-            PopupMenu(this, it).apply {
-                inflate(R.menu.book_read_refresh)
-                this.menu.applyOpenTint(this@ReadBookActivity)
-                setOnMenuItemClickListener(this@ReadBookActivity)
-            }.show()
+            io.legado.app.ui.widget.EinkPopupMenu.show(
+                anchor = it,
+                menuRes = R.menu.book_read_refresh,
+                onPrepare = { m -> m.applyOpenTint(this@ReadBookActivity) },
+                onItemClick = { item -> onMenuItemClick(item) }
+            )
         }
         binding.readMenu.refreshMenuColorFilter()
         // 菜单项已就绪，重新接管溢出按钮（此前的接管早于菜单 inflate，会失效）

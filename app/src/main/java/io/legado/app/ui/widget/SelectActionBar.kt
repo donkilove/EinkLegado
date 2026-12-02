@@ -36,6 +36,7 @@ class SelectActionBar @JvmOverloads constructor(
 
     private var callBack: CallBack? = null
     private var selMenu: PopupMenu? = null
+    private var menuClickListener: PopupMenu.OnMenuItemClickListener? = null
     private val binding = ViewSelectActionBarBinding
         .inflate(LayoutInflater.from(context), this, true)
 
@@ -56,7 +57,12 @@ class SelectActionBar @JvmOverloads constructor(
             }
             binding.btnRevertSelection.setOnClickListener { callBack?.revertSelection() }
             binding.btnSelectActionMain.setOnClickListener { callBack?.onClickSelectBarMainAction() }
-            binding.ivMenuMore.setOnClickListener { selMenu?.show() }
+            binding.ivMenuMore.setOnClickListener {
+                val popup = selMenu ?: return@setOnClickListener
+                EinkPopupMenu.show(binding.ivMenuMore, popup.menu, popup) { item ->
+                    menuClickListener?.onMenuItemClick(item) ?: false
+                }
+            }
             applyNavigationBarPadding()
         }
     }
@@ -83,6 +89,7 @@ class SelectActionBar @JvmOverloads constructor(
     }
 
     fun setOnMenuItemClickListener(listener: PopupMenu.OnMenuItemClickListener) {
+        menuClickListener = listener
         selMenu?.setOnMenuItemClickListener(listener)
     }
 

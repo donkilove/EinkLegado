@@ -1,7 +1,9 @@
 package io.legado.app.base
 
 import android.annotation.SuppressLint
+import android.app.ActivityOptions
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
@@ -24,6 +26,10 @@ import io.legado.app.help.config.ThemeConfig
 import io.legado.app.lib.theme.ThemeStore
 import io.legado.app.lib.theme.backgroundColor
 import io.legado.app.lib.theme.primaryColor
+import io.legado.app.ui.widget.NoAnimCheckBox
+import io.legado.app.ui.widget.NoAnimRadioButton
+import io.legado.app.ui.widget.NoAnimSwitchCompat
+import io.legado.app.ui.widget.NoAnimTabLayout
 import io.legado.app.ui.widget.TitleBar
 import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.applyBackgroundTint
@@ -73,7 +79,31 @@ abstract class BaseActivity<VB : ViewBinding>(
         if (AppConst.menuViewNames.contains(name) && parent?.parent is FrameLayout) {
             (parent.parent as View).setBackgroundColor(backgroundColor)
         }
+        if (AppConfig.isEInkMode) {
+            when (name) {
+                "com.google.android.material.tabs.TabLayout" ->
+                    return NoAnimTabLayout(context, attrs)
+                "androidx.appcompat.widget.SwitchCompat" ->
+                    return NoAnimSwitchCompat(context, attrs)
+                "CheckBox", "androidx.appcompat.widget.AppCompatCheckBox" ->
+                    return NoAnimCheckBox(context, attrs)
+                "RadioButton", "androidx.appcompat.widget.AppCompatRadioButton" ->
+                    return NoAnimRadioButton(context, attrs)
+            }
+        }
         return super.onCreateView(parent, name, context, attrs)
+    }
+
+    override fun startActivity(intent: Intent, options: Bundle?) {
+        if (AppConfig.isEInkMode && options == null) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            val noAnimOptions = ActivityOptions.makeCustomAnimation(
+                this, R.anim.anim_none, R.anim.anim_none
+            ).toBundle()
+            super.startActivity(intent, noAnimOptions)
+        } else {
+            super.startActivity(intent, options)
+        }
     }
 
     @SuppressLint("ObsoleteSdkInt")
@@ -134,15 +164,16 @@ abstract class BaseActivity<VB : ViewBinding>(
     }
 
     /**
-     * 关闭本 Activity 的进入/退出转场。Android 13+ 用新 API，旧版本回落到 overridePendingTransition。
+     * 关闭本 Activity 的进入/退出转场。Android 14 (API 34)+ 用 overrideActivityTransition，
+     * 旧版本回落到 overridePendingTransition；显式传 R.anim.anim_none 避免 OEM 把 0 当成默认滑入动画。
      */
     private fun overrideActivityTransitionCompat() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
-            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, R.anim.anim_none, R.anim.anim_none)
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, R.anim.anim_none, R.anim.anim_none)
         } else {
             @Suppress("DEPRECATION")
-            overridePendingTransition(0, 0)
+            overridePendingTransition(R.anim.anim_none, R.anim.anim_none)
         }
     }
 
@@ -166,6 +197,13 @@ abstract class BaseActivity<VB : ViewBinding>(
     final override fun onCreateOptionsMenu(menu: Menu): Boolean {
         val bool = onCompatCreateOptionsMenu(menu)
         menu.applyTint(this, toolBarTheme)
+        findViewById<TitleBar>(R.id.title_bar)?.refreshEInkOverflow()
+        return bool
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        val bool = super.onPrepareOptionsMenu(menu)
+        findViewById<TitleBar>(R.id.title_bar)?.refreshEInkOverflow()
         return bool
     }
 
@@ -269,12 +307,12 @@ abstract class BaseActivity<VB : ViewBinding>(
     override fun finish() {
         currentFocus?.hideSoftInput()
         super.finish()
-        // 墨水屏：关闭退出转场
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        // 墨水屏：关闭退出转场（overrideActivityTransition 始于 API 34 UPSIDE_DOWN_CAKE）
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, R.anim.anim_none, R.anim.anim_none)
         } else {
             @Suppress("DEPRECATION")
-            overridePendingTransition(0, 0)
+            overridePendingTransition(R.anim.anim_none, R.anim.anim_none)
         }
     }
 }

@@ -188,9 +188,7 @@ class ChangeBookSourceAdapter(
 
     private fun showMenu(view: View, searchBook: SearchBook?) {
         searchBook ?: return
-        val popupMenu = PopupMenu(context, view)
-        popupMenu.inflate(R.menu.change_source_item)
-        popupMenu.setOnMenuItemClickListener {
+        io.legado.app.ui.widget.EinkPopupMenu.show(view, R.menu.change_source_item) {
             when (it.itemId) {
                 R.id.menu_top_source -> {
                     callBack.topSource(searchBook)
@@ -219,7 +217,6 @@ class ChangeBookSourceAdapter(
             }
             true
         }
-        popupMenu.show()
     }
 
     interface CallBack {

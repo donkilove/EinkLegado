@@ -143,11 +143,12 @@ class CacheActivity : VMBaseActivity<ActivityCacheBookBinding, CacheViewModel>()
     override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.book_cache, menu)
         menu.iconItemOnLongClick(R.id.menu_download) {
-            PopupMenu(this, it).apply {
-                inflate(R.menu.book_cache_download)
-                this.menu.applyOpenTint(this@CacheActivity)
-                setOnMenuItemClickListener(this@CacheActivity)
-            }.show()
+            io.legado.app.ui.widget.EinkPopupMenu.show(
+                anchor = it,
+                menuRes = R.menu.book_cache_download,
+                onPrepare = { m -> m.applyOpenTint(this@CacheActivity) },
+                onItemClick = { item -> onMenuItemClick(item) }
+            )
         }
         return super.onCompatCreateOptionsMenu(menu)
     }

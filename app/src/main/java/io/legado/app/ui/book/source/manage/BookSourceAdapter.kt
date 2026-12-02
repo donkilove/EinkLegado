@@ -163,46 +163,47 @@ class BookSourceAdapter(
 
     private fun showMenu(view: View, position: Int) {
         val source = getItem(position) ?: return
-        val popupMenu = PopupMenu(context, view)
-        popupMenu.inflate(R.menu.book_source_item)
-        popupMenu.menu.findItem(R.id.menu_top).isVisible = callBack.sort == BookSourceSort.Default
-        popupMenu.menu.findItem(R.id.menu_bottom).isVisible =
-            callBack.sort == BookSourceSort.Default
-        val qyMenu = popupMenu.menu.findItem(R.id.menu_enable_explore)
-        if (!source.hasExploreUrl) {
-            qyMenu.isVisible = false
-        } else {
-            if (source.enabledExplore) {
-                qyMenu.setTitle(R.string.disable_explore)
-            } else {
-                qyMenu.setTitle(R.string.enable_explore)
-            }
-        }
-        val loginMenu = popupMenu.menu.findItem(R.id.menu_login)
-        loginMenu.isVisible = source.hasLoginUrl
-        popupMenu.setOnMenuItemClickListener { menuItem ->
-            when (menuItem.itemId) {
-                R.id.menu_top -> callBack.toTop(source)
-                R.id.menu_bottom -> callBack.toBottom(source)
-                R.id.menu_login -> context.startActivity<SourceLoginActivity> {
-                    putExtra("type", "bookSource")
-                    putExtra("key", source.bookSourceUrl)
+        io.legado.app.ui.widget.EinkPopupMenu.show(
+            anchor = view,
+            menuRes = R.menu.book_source_item,
+            onPrepare = { menu ->
+                menu.findItem(R.id.menu_top)?.isVisible = callBack.sort == BookSourceSort.Default
+                menu.findItem(R.id.menu_bottom)?.isVisible = callBack.sort == BookSourceSort.Default
+                val qyMenu = menu.findItem(R.id.menu_enable_explore)
+                if (!source.hasExploreUrl) {
+                    qyMenu?.isVisible = false
+                } else {
+                    if (source.enabledExplore) {
+                        qyMenu?.setTitle(R.string.disable_explore)
+                    } else {
+                        qyMenu?.setTitle(R.string.enable_explore)
+                    }
                 }
+                menu.findItem(R.id.menu_login)?.isVisible = source.hasLoginUrl
+            },
+            onItemClick = { menuItem ->
+                when (menuItem.itemId) {
+                    R.id.menu_top -> callBack.toTop(source)
+                    R.id.menu_bottom -> callBack.toBottom(source)
+                    R.id.menu_login -> context.startActivity<SourceLoginActivity> {
+                        putExtra("type", "bookSource")
+                        putExtra("key", source.bookSourceUrl)
+                    }
 
-                R.id.menu_search -> callBack.searchBook(source)
-                R.id.menu_debug_source -> callBack.debug(source)
-                R.id.menu_del -> {
-                    callBack.del(source)
-                    selected.remove(source)
-                }
+                    R.id.menu_search -> callBack.searchBook(source)
+                    R.id.menu_debug_source -> callBack.debug(source)
+                    R.id.menu_del -> {
+                        callBack.del(source)
+                        selected.remove(source)
+                    }
 
-                R.id.menu_enable_explore -> {
-                    callBack.enableExplore(!source.enabledExplore, source)
+                    R.id.menu_enable_explore -> {
+                        callBack.enableExplore(!source.enabledExplore, source)
+                    }
                 }
+                true
             }
-            true
-        }
-        popupMenu.show()
+        )
     }
 
     private fun upShowExplore(iv: ImageView, source: BookSourcePart) {

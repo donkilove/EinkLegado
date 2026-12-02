@@ -478,13 +478,27 @@ class ReadMenu @JvmOverloads constructor(
         }
         //书源操作
         tvSourceAction.onClick {
-            sourceMenu.menu.findItem(R.id.menu_login).isVisible =
-                !ReadBook.bookSource?.loginUrl.isNullOrEmpty()
-            sourceMenu.menu.findItem(R.id.menu_chapter_pay).isVisible =
-                !ReadBook.bookSource?.loginUrl.isNullOrEmpty()
-                        && ReadBook.curTextChapter?.isVip == true
-                        && ReadBook.curTextChapter?.isPay != true
-            sourceMenu.show()
+            io.legado.app.ui.widget.EinkPopupMenu.show(
+                anchor = binding.tvSourceAction,
+                menuRes = R.menu.book_read_source,
+                onPrepare = { menu ->
+                    menu.findItem(R.id.menu_login)?.isVisible =
+                        !ReadBook.bookSource?.loginUrl.isNullOrEmpty()
+                    menu.findItem(R.id.menu_chapter_pay)?.isVisible =
+                        !ReadBook.bookSource?.loginUrl.isNullOrEmpty()
+                                && ReadBook.curTextChapter?.isVip == true
+                                && ReadBook.curTextChapter?.isPay != true
+                },
+                onItemClick = {
+                    when (it.itemId) {
+                        R.id.menu_login -> callBack.showLogin()
+                        R.id.menu_chapter_pay -> callBack.payAction()
+                        R.id.menu_edit_source -> callBack.openSourceEditActivity()
+                        R.id.menu_disable_source -> callBack.disableSource()
+                    }
+                    true
+                }
+            )
         }
         //亮度跟随
         ivBrightnessAuto.setOnClickListener {

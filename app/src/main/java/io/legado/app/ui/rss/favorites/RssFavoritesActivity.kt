@@ -100,7 +100,7 @@ class RssFavoritesActivity : BaseActivity<ActivityRssFavoritesBinding>() {
 
     override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
         if (item.groupId == R.id.menu_group) {
-            binding.viewPager.setCurrentItem(item.order)
+            binding.viewPager.setCurrentItem(item.order, false)
         } else {
             when (item.itemId) {
                 R.id.menu_del_group -> deleteGroup()

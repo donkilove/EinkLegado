@@ -3,6 +3,7 @@ package io.legado.app.lib.theme.view
 import android.content.Context
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatCheckBox
+import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.utils.applyTint
 
@@ -13,6 +14,13 @@ class ThemeCheckBox(context: Context, attrs: AttributeSet) : AppCompatCheckBox(c
     init {
         if (!isInEditMode) {
             applyTint(context.accentColor)
+        }
+    }
+
+    override fun setChecked(checked: Boolean) {
+        super.setChecked(checked)
+        if (AppConfig.isEInkMode) {
+            jumpDrawablesToCurrentState()
         }
     }
 

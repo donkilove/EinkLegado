@@ -49,6 +49,10 @@ class ThemeBottomNavigationVIew(context: Context, attrs: AttributeSet) :
             isItemHorizontalTranslationEnabled = false
             itemBackground = Color.TRANSPARENT.toDrawable()
         }
+        if (AppConfig.isEInkMode) {
+            isItemActiveIndicatorEnabled = false
+            itemRippleColor = ColorStateList.valueOf(Color.TRANSPARENT)
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(this, null)
     }

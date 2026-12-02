@@ -132,9 +132,7 @@ class TxtTocRuleAdapter(context: Context, private val callBack: CallBack) :
 
     private fun showMenu(view: View, position: Int) {
         val source = getItem(position) ?: return
-        val popupMenu = PopupMenu(context, view)
-        popupMenu.inflate(R.menu.txt_toc_rule_item)
-        popupMenu.setOnMenuItemClickListener { menuItem ->
+        io.legado.app.ui.widget.EinkPopupMenu.show(view, R.menu.txt_toc_rule_item) { menuItem ->
             when (menuItem.itemId) {
                 R.id.menu_top -> callBack.toTop(source)
                 R.id.menu_bottom -> callBack.toBottom(source)
@@ -145,7 +143,6 @@ class TxtTocRuleAdapter(context: Context, private val callBack: CallBack) :
             }
             true
         }
-        popupMenu.show()
     }
 
     fun selectAll() {

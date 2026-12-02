@@ -12,6 +12,10 @@ class UpLinearLayoutManager(val context: Context) : LinearLayoutManager(context)
     }
 
     fun smoothScrollToPosition(position: Int, offset: Int) {
+        if (io.legado.app.help.config.AppConfig.isEInkMode) {
+            scrollToPositionWithOffset(position, offset)
+            return
+        }
         val scroller = UpLinearSmoothScroller(context)
         scroller.targetPosition = position
         scroller.offset = offset

@@ -64,6 +64,7 @@ abstract class BaseFragment(@LayoutRes layoutID: Int) : Fragment(layoutID) {
                 true
             }
         }
+        view?.findViewById<TitleBar>(R.id.title_bar)?.refreshEInkOverflow()
     }
 
     open fun observeLiveBus() {

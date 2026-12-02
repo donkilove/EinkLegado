@@ -86,7 +86,11 @@ fun Fragment.getCompatColorStateList(@ColorRes id: Int): ColorStateList? =
 inline fun <reified T : Activity> Fragment.startActivity(
     configIntent: Intent.() -> Unit = {}
 ) {
-    startActivity(Intent(requireContext(), T::class.java).apply(configIntent))
+    val intent = Intent(requireContext(), T::class.java).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        configIntent()
+    }
+    startActivity(intent)
 }
 
 fun Fragment.startActivityForBook(

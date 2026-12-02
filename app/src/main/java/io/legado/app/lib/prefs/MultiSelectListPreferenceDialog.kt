@@ -53,7 +53,7 @@ class MultiSelectListPreferenceDialog : MultiSelectListPreferenceDialogFragmentC
                 it.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
                 val attr = it.attributes
                 attr.dimAmount = 0.0f
-                attr.windowAnimations = 0
+                attr.windowAnimations = R.style.Style_NoAnimation
                 it.attributes = attr
                 it.setBackgroundDrawableResource(R.color.transparent)
                 when (attr.gravity) {

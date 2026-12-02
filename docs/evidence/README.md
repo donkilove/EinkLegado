@@ -115,3 +115,8 @@
 | [search-tab-and-back.verify.md](search-tab-and-back.verify.md) | search-tab-and-back | AC-1~AC-6 验证结论对照表 |
 | [search-tab-and-back-1-tab.png](search-tab-and-back-1-tab.png) | search-tab-and-back | 真机（PKT110）点底栏「搜索」进入 SearchFragment：底栏常驻且搜索图标高亮，无多余返回箭头 |
 | [search-tab-and-back-2-back-to-shelf.png](search-tab-and-back-2-back-to-shelf.png) | search-tab-and-back | 真机（PKT110）在搜索 Tab 按系统返回键一次直接回到书架 Tab |
+| [eink-zero-animation-check.txt](eink-zero-animation-check.txt) | eink-zero-animation | 全链路去动画静态清零检查、208 单测（API 33+34）与 PKT110 真机冒烟验证记录 |
+| [eink-zero-animation.verify.md](eink-zero-animation.verify.md) | eink-zero-animation | AC-1~AC-5 验收标准与验证结果对照 |
+| [eink-zero-animation-1-shelf.png](eink-zero-animation-1-shelf.png) | eink-zero-animation | 真机（PKT110）全链路去动画后书架、NoAnimTabLayout 与三底栏正常渲染（0 崩溃） |
+| [eink-zero-animation-2-toolbar-menu.png](eink-zero-animation-2-toolbar-menu.png) | eink-zero-animation | 真机（PKT110）书源管理右上角排序 AZ 子菜单已接管为 0ms 页内覆盖层 |
+| [eink-zero-animation-3-overflow-menu.png](eink-zero-animation-3-overflow-menu.png) | eink-zero-animation | 真机（PKT110）书源管理右上角 ⋮ 溢出菜单已通过 ActionMenuView 零反射接管为 0ms 页内覆盖层 |

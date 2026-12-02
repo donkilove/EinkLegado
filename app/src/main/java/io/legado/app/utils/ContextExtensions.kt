@@ -57,6 +57,7 @@ import kotlin.system.exitProcess
 inline fun <reified A : Activity> Context.startActivity(configIntent: Intent.() -> Unit = {}) {
     val intent = Intent(this, A::class.java)
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
     intent.apply(configIntent)
     startActivity(intent)
 }
