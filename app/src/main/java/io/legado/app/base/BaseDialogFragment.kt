@@ -44,7 +44,9 @@ abstract class BaseDialogFragment(
             dialog?.window?.let {
                 it.setBackgroundDrawableResource(R.color.transparent)
                 if (AppConfig.isEInkMode) {
+                    it.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
                     val attr = it.attributes
+                    attr.dimAmount = 0.0f
                     attr.windowAnimations = R.style.Style_NoAnimation
                     it.attributes = attr
                 }

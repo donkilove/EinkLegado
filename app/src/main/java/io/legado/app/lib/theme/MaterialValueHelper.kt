@@ -145,7 +145,13 @@ val Context.elevation: Float
 val Context.filletBackground: GradientDrawable
     get() {
         val background = GradientDrawable()
-        background.cornerRadius = 3f.dpToPx()
-        background.setColor(backgroundColor)
+        if (AppConfig.isEInkMode) {
+            background.cornerRadius = 4f.dpToPx()
+            background.setColor(backgroundColor)
+            background.setStroke(1.dpToPx().coerceAtLeast(1), primaryTextColor)
+        } else {
+            background.cornerRadius = 3f.dpToPx()
+            background.setColor(backgroundColor)
+        }
         return background
     }

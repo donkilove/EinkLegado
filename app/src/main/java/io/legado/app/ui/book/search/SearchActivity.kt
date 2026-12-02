@@ -25,6 +25,9 @@ class SearchActivity : BaseActivity<ActivityBookSearchBinding>() {
     private val searchFragment: SearchFragment?
         get() = supportFragmentManager.findFragmentById(R.id.search_fragment_container) as? SearchFragment
 
+    override fun onHorizontalSwipe(direction: Int): Boolean =
+        searchFragment?.onSwipePage(direction) ?: false
+
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         if (savedInstanceState == null) {
             val fragment = SearchFragment.newStandalone(

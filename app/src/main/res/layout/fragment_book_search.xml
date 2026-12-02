@@ -27,7 +27,7 @@
         android:id="@+id/content_view"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/page_bar"
         app:layout_constraintTop_toBottomOf="@id/refresh_progress_bar">
 
         <androidx.recyclerview.widget.RecyclerView
@@ -38,6 +38,13 @@
             tools:listitem="@layout/item_search" />
 
     </io.legado.app.ui.widget.dynamiclayout.DynamicFrameLayout>
+
+    <io.legado.app.ui.widget.PageBar
+        android:id="@+id/page_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
     <LinearLayout
         android:id="@+id/ll_input_help"
@@ -104,7 +111,8 @@
         android:src="@drawable/ic_stop_black_24dp"
         android:visibility="invisible"
         app:fabSize="mini"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintRight_toRightOf="parent" />
+        app:layout_constraintBottom_toTopOf="@id/page_bar"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_goneMarginBottom="16dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

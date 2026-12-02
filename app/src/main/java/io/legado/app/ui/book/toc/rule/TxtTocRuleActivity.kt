@@ -56,7 +56,9 @@ class TxtTocRuleActivity : VMBaseActivity<ActivityTxtTocRuleBinding, TxtTocRuleV
         EinkPager<TxtTocRule>(
             binding.recyclerView,
             binding.pageBar,
-            "条规则"
+            "条规则",
+            uniformItemHeight = true,
+            cacheKey = "txt_toc_rule"
         ).apply {
             onItemsChanged = { items -> adapter.setItems(items, adapter.diffItemCallBack) }
         }

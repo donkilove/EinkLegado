@@ -5,9 +5,11 @@ import android.content.DialogInterface
 import android.graphics.drawable.Drawable
 import android.view.KeyEvent
 import android.view.View
+import android.view.WindowManager
 import androidx.appcompat.app.AlertDialog
 import io.legado.app.R
 import io.legado.app.help.config.AppConfig
+import io.legado.app.lib.theme.filletBackground
 import io.legado.app.utils.applyTint
 
 internal class AndroidAlertBuilder(override val ctx: Context) : AlertBuilder<AlertDialog> {
@@ -145,11 +147,12 @@ internal class AndroidAlertBuilder(override val ctx: Context) : AlertBuilder<Ale
         val dialog = builder.create()
         if (AppConfig.isEInkMode) {
             dialog.window?.run {
+                clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
                 val attr = attributes
                 attr.dimAmount = 0f
                 attr.windowAnimations = R.style.Style_NoAnimation
                 attributes = attr
-                setBackgroundDrawableResource(R.drawable.bg_eink_border_dialog)
+                setBackgroundDrawable(ctx.filletBackground)
             }
         }
         return dialog

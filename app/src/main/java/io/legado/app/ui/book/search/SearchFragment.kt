@@ -112,6 +112,7 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
     private lateinit var adapter: SearchAdapter
     private lateinit var bookAdapter: BookAdapter
     private lateinit var historyKeyAdapter: HistoryKeyAdapter
+    private var pager: io.legado.app.ui.widget.EinkPager<SearchBook>? = null
 
     private val searchView: SearchView
         get() = binding.titleBar.findViewById(R.id.search_view)
@@ -243,6 +244,7 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
                 view?.hideSoftInput()
                 query.trim().let { searchKey ->
                     isManualStopSearch = false
+                    pager?.setAllAndRecalibrate(emptyList())
                     viewModel.saveSearchKey(searchKey)
                     viewModel.searchKey = ""
                     viewModel.search(searchKey)
@@ -288,49 +290,20 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
         binding.recyclerView.adapter = adapter
         binding.recyclerView.itemAnimator = null
 
+        pager = io.legado.app.ui.widget.EinkPager<SearchBook>(
+            binding.recyclerView,
+            binding.pageBar,
+            "本"
+        ).apply {
+            onItemsChanged = { items -> adapter.setItemsSync(items) }
+        }
+        binding.pageBar.showButtons = true
+
         if (isStandalone) {
             binding.rvBookshelfSearch.applyNavigationBarMargin()
             binding.rvHistoryKey.applyNavigationBarMargin()
-            binding.recyclerView.applyNavigationBarPadding()
+            binding.pageBar.applyNavigationBarPadding()
         }
-
-        adapter.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
-            override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
-                super.onItemRangeInserted(positionStart, itemCount)
-                if (positionStart == 0) {
-                    binding.recyclerView.scrollToPosition(0)
-                }
-            }
-
-            override fun onItemRangeMoved(fromPosition: Int, toPosition: Int, itemCount: Int) {
-                super.onItemRangeMoved(fromPosition, toPosition, itemCount)
-                if (toPosition == 0) {
-                    binding.recyclerView.scrollToPosition(0)
-                }
-            }
-        })
-        binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                super.onScrolled(recyclerView, dx, dy)
-                if (!recyclerView.canScrollVertically(1)) {
-                    val layoutManager = recyclerView.layoutManager as LinearLayoutManager
-                    val lastPosition = layoutManager.findLastCompletelyVisibleItemPosition()
-                    if (lastPosition == RecyclerView.NO_POSITION) {
-                        return
-                    }
-                    val lastView = layoutManager.findViewByPosition(lastPosition)
-                    if (lastView == null) {
-                        scrollToBottom()
-                        return
-                    }
-                    val bottom =
-                        abs(lastView.bottom - recyclerView.height) - recyclerView.paddingBottom
-                    if (bottom <= 1) {
-                        scrollToBottom()
-                    }
-                }
-            }
-        })
     }
 
     private fun initOtherView() {
@@ -373,7 +346,7 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
             }
         }
         viewModel.searchBookLiveData.observe(viewLifecycleOwner) {
-            adapter.setItems(it)
+            pager?.setAll(it)
         }
         viewModel.upAdapterLiveData.observe(viewLifecycleOwner) {
             adapter.notifyItemRangeChanged(0, adapter.itemCount, bundleOf(it to null))
@@ -456,6 +429,19 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
         searchView.clearFocus()
         view?.hideSoftInput()
         return false
+    }
+
+    /**
+     * 墨水屏左右滑动翻页：仅在显示搜索结果列表时响应；到达末页再向后翻时自动触发加载更多。
+     */
+    fun onSwipePage(direction: Int): Boolean {
+        if (!isAdded || view == null || binding.llInputHelp.isVisible) return false
+        val p = pager ?: return false
+        val moved = p.onSwipe(direction)
+        if (!moved && direction > 0) {
+            scrollToBottom()
+        }
+        return moved
     }
 
     /**
@@ -600,6 +586,7 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
     override fun onDestroyView() {
         historyFlowJob?.cancel()
         booksFlowJob?.cancel()
+        pager = null
         binding.recyclerView.adapter = null
         binding.rvBookshelfSearch.adapter = null
         binding.rvHistoryKey.adapter = null

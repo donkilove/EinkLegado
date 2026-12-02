@@ -73,6 +73,8 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
     private val viewModel: ChangeBookSourceViewModel by viewModels()
     private val waitDialog by lazy { WaitDialog(requireContext()) }
     private val adapter by lazy { ChangeBookSourceAdapter(requireContext(), viewModel, this) }
+    private var pager: io.legado.app.ui.widget.EinkPager<SearchBook>? = null
+    private var allItems: List<SearchBook> = emptyList()
     private val editSourceResult =
         registerForActivityResult(StartActivityContract(BookSourceEditActivity::class.java)) {
             val origin = it.data?.getStringExtra("origin") ?: return@registerForActivityResult
@@ -145,19 +147,14 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
     private fun initRecyclerView() {
         binding.recyclerView.addItemDecoration(VerticalDivider(requireContext()))
         binding.recyclerView.adapter = adapter
-        adapter.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
-            override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
-                if (positionStart == 0) {
-                    binding.recyclerView.scrollToPosition(0)
-                }
-            }
-
-            override fun onItemRangeMoved(fromPosition: Int, toPosition: Int, itemCount: Int) {
-                if (toPosition == 0) {
-                    binding.recyclerView.scrollToPosition(0)
-                }
-            }
-        })
+        pager = io.legado.app.ui.widget.EinkPager<SearchBook>(
+            binding.recyclerView,
+            binding.pageBar,
+            "个源"
+        ).apply {
+            onItemsChanged = { items -> adapter.setItemsSync(items) }
+        }
+        binding.pageBar.showButtons = true
     }
 
     private fun initSearchView() {
@@ -209,10 +206,10 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
             scrollToDurSource()
         }
         binding.ivTop.setOnClickListener {
-            binding.recyclerView.scrollToPosition(0)
+            pager?.moveTo(0)
         }
         binding.ivBottom.setOnClickListener {
-            binding.recyclerView.scrollToPosition(adapter.itemCount - 1)
+            pager?.let { p -> p.moveTo((p.pageCount - 1).coerceAtLeast(0)) }
         }
     }
 
@@ -235,7 +232,8 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
         lifecycleScope.launch {
             lifecycle.currentStateFlow.first { it.isAtLeast(STARTED) }
             viewModel.searchDataFlow.conflate().collect {
-                adapter.setItems(it)
+                allItems = it
+                pager?.setAll(it)
                 delay(1000)
             }
         }
@@ -248,7 +246,7 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
                         binding.tvDur.text =
                             getString(
                                 R.string.change_source_progress,
-                                adapter.itemCount,
+                                allItems.size,
                                 count,
                                 viewModel.totalSourceCount,
                                 name
@@ -318,10 +316,9 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
     }
 
     private fun scrollToDurSource() {
-        adapter.getItems().forEachIndexed { index, searchBook ->
+        allItems.forEachIndexed { index, searchBook ->
             if (searchBook.bookUrl == oldBookUrl) {
-                (binding.recyclerView.layoutManager as LinearLayoutManager)
-                    .scrollToPositionWithOffset(index, 60.dpToPx())
+                pager?.jumpToItem(index)
                 return
             }
         }

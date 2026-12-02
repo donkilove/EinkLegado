@@ -62,20 +62,23 @@ class RssAdapter(
     }
 
     private fun showMenu(view: View, rssSource: RssSource) {
-        val popupMenu = PopupMenu(context, view)
-        popupMenu.inflate(R.menu.rss_main_item)
-        popupMenu.menu.findItem(R.id.menu_login).isVisible = !rssSource.loginUrl.isNullOrBlank()
-        popupMenu.setOnMenuItemClickListener {
-            when (it.itemId) {
-                R.id.menu_edit -> callBack.edit(rssSource)
-                R.id.menu_top -> callBack.toTop(rssSource)
-                R.id.menu_login -> callBack.login(rssSource)
-                R.id.menu_del -> callBack.del(rssSource)
-                R.id.menu_disable -> callBack.disable(rssSource)
+        io.legado.app.ui.widget.EinkPopupMenu.show(
+            anchor = view,
+            menuRes = R.menu.rss_main_item,
+            onPrepare = { menu ->
+                menu.findItem(R.id.menu_login)?.isVisible = !rssSource.loginUrl.isNullOrBlank()
+            },
+            onItemClick = {
+                when (it.itemId) {
+                    R.id.menu_edit -> callBack.edit(rssSource)
+                    R.id.menu_top -> callBack.toTop(rssSource)
+                    R.id.menu_login -> callBack.login(rssSource)
+                    R.id.menu_del -> callBack.del(rssSource)
+                    R.id.menu_disable -> callBack.disable(rssSource)
+                }
+                true
             }
-            true
-        }
-        popupMenu.show()
+        )
     }
 
     interface CallBack {

@@ -68,7 +68,13 @@ class ReplaceRuleActivity : VMBaseActivity<ActivityReplaceRuleBinding, ReplaceRu
 
     /** 墨水屏：分页、禁滚动、左右滑动翻页统一由 EinkPager 处理 */
     private val pager by lazy {
-        EinkPager<ReplaceRule>(binding.recyclerView, binding.pageBar, "条规则").apply {
+        EinkPager<ReplaceRule>(
+            binding.recyclerView,
+            binding.pageBar,
+            "条规则",
+            uniformItemHeight = true,
+            cacheKey = "replace_rule"
+        ).apply {
             onItemsChanged = { items -> adapter.setItems(items, adapter.diffItemCallBack) }
         }
     }

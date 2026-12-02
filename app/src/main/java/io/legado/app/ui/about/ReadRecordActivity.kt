@@ -36,6 +36,19 @@ import java.util.Locale
 class ReadRecordActivity : BaseActivity<ActivityReadRecordBinding>() {
 
     private val adapter by lazy { RecordAdapter(this) }
+    private val pager by lazy {
+        io.legado.app.ui.widget.EinkPager<ReadRecordShow>(
+            binding.recyclerView,
+            binding.pageBar,
+            "条记录",
+            uniformItemHeight = true,
+            cacheKey = "read_record"
+        ).apply {
+            onItemsChanged = { items -> adapter.setItems(items) }
+        }
+    }
+
+    override fun onHorizontalSwipe(direction: Int): Boolean = pager.onSwipe(direction)
     private var sortMode
         get() = LocalConfig.getInt("readRecordSort")
         set(value) {
@@ -108,7 +121,7 @@ class ReadRecordActivity : BaseActivity<ActivityReadRecordBinding>() {
             }
         }
         binding.recyclerView.adapter = adapter
-        binding.recyclerView.applyNavigationBarPadding()
+        binding.pageBar.applyNavigationBarPadding()
     }
 
     private fun initSearchView() {
@@ -150,7 +163,7 @@ class ReadRecordActivity : BaseActivity<ActivityReadRecordBinding>() {
                     }
                 }
             }
-            adapter.setItems(readRecords)
+            pager.setAllAndRecalibrate(readRecords)
         }
     }
 

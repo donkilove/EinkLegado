@@ -120,3 +120,8 @@
 | [eink-zero-animation-1-shelf.png](eink-zero-animation-1-shelf.png) | eink-zero-animation | 真机（PKT110）全链路去动画后书架、NoAnimTabLayout 与三底栏正常渲染（0 崩溃） |
 | [eink-zero-animation-2-toolbar-menu.png](eink-zero-animation-2-toolbar-menu.png) | eink-zero-animation | 真机（PKT110）书源管理右上角排序 AZ 子菜单已接管为 0ms 页内覆盖层 |
 | [eink-zero-animation-3-overflow-menu.png](eink-zero-animation-3-overflow-menu.png) | eink-zero-animation | 真机（PKT110）书源管理右上角 ⋮ 溢出菜单已通过 ActionMenuView 零反射接管为 0ms 页内覆盖层 |
+| [eink-paging-and-polish-check.txt](eink-paging-and-polish-check.txt) | eink-paging-and-polish | 剩余列表分页接入、4 管理页等高缓存、弹窗去灰黑框、PopupMenu 清零的静态核查、208 单测与 PKT110 真机验证原始记录 |
+| [eink-paging-and-polish.verify.md](eink-paging-and-polish.verify.md) | eink-paging-and-polish | AC-1~AC-4 验收标准与验证结果对照 |
+| [eink-paging-and-polish-1-readrecord.png](eink-paging-and-polish-1-readrecord.png) | eink-paging-and-polish | 真机（PKT110）阅读记录页接入 EinkPager v2 后正常渲染，单页自动隐藏翻页栏 |
+| [eink-paging-and-polish-2-dialog-border.png](eink-paging-and-polish-2-dialog-border.png) | eink-paging-and-polish | 真机（PKT110）删除确认 AlertDialog：彻底去除背景变灰，外围呈现锐利 1dp 纯黑实线边框 |
+| [eink-paging-and-polish-3-search-paged.png](eink-paging-and-polish-3-search-paged.png) | eink-paging-and-polish | 真机（PKT110）搜索结果分页第 1/58 页（共 229 本）：4 本完整无裁切，悬浮按钮位于翻页栏上方零遮挡 |

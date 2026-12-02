@@ -1,0 +1,46 @@
+# eink-paging-and-polish 验证原始记录
+日期：2026-12-02
+设备：PKT110（USB ADB，Android 真机）
+
+## 1. 静态核查
+### 1.1 `PopupMenu(` 业务残留清零
+命令：`git grep -n "PopupMenu(" app/src/main/java/`
+输出：
+- `app/src/main/java/io/legado/app/ui/widget/EinkPopupMenu.kt:41:        val popup = PopupMenu(anchor.context, anchor)`
+- `app/src/main/java/io/legado/app/ui/widget/SelectActionBar.kt:81:        selMenu = PopupMenu(context, binding.ivMenuMore)`
+结论：业务适配器 4 处（ExploreAdapter / RssAdapter / RssSourceAdapter / RuleSubAdapter）全部迁至 `EinkPopupMenu`，除内部解析容器与 SelectActionBar 容器外彻底清零；`ReadMenu.sourceMenu` 死代码已删除。
+
+### 1.2 弹窗边框与背景去灰核查
+- `bg_eink_border_dialog.xml` / `bg_eink_border_top.xml` / `bg_eink_border_bottom.xml`：统一 1dp `@color/primaryText` 实线边框。
+- `MaterialValueHelper.kt` (`Context.filletBackground`)：墨水屏模式下绘制 4dp 圆角 + 1dp `primaryTextColor` 实线边框，覆盖所有 `AlertDialog`、Preference 对话框与 `NumberPickerDialog`。
+- `styles.xml` (`AppTheme.EInk.Dialog.Alert` / `AppTheme.EInk.Dialog`)、`AndroidAlertBuilder.kt`、`DialogExtensions.kt`、`BaseDialogFragment.kt`：关闭 `android:backgroundDimEnabled` 并清除 `FLAG_DIM_BEHIND`，彻底消除弹窗背后的灰暗蒙层。
+
+### 1.3 分页接入与缓存配置核查
+- 新增 `EinkPager` v2 接入（3 处）：
+  - `SearchFragment.kt` + `fragment_book_search.xml`（`pageBar.showButtons = true`、流式增量结果保页码、`onSwipePage` 末页自动加载更多、`fb_start_stop` 约束在 `page_bar` 上方避免遮挡「下一页」）
+  - `ChangeBookSourceDialog.kt` + `dialog_book_change_source.xml`（`pageBar.showButtons = true`、顶/底/当前源定位适配 `pager.moveTo`/`jumpToItem`）
+  - `ReadRecordActivity.kt` + `activity_read_record.xml`（`uniformItemHeight = true, cacheKey = "read_record"` + 左右滑翻页）
+- 既有管理页补开等高缓存（4 处）：
+  - `BookSourceActivity.kt`（`cacheKey = "book_source"`）
+  - `ReplaceRuleActivity.kt`（`cacheKey = "replace_rule"`）
+  - `TxtTocRuleActivity.kt`（`cacheKey = "txt_toc_rule"`）
+  - `DictRuleActivity.kt`（`cacheKey = "dict_rule"`）
+
+## 2. 单元测试与 Debug APK 构建
+命令：`$env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot'; $env:GRADLE_USER_HOME = 'D:\gradle-home'; .\gradlew.bat :app:testAppDebugUnitTest :app:assembleAppDebug --console=plain`
+结果：
+- `BUILD SUCCESSFUL in 23s`（全量 208 单元测试通过，0 失败）
+- APK：`app/build/outputs/apk/app/debug/legado_app_3.26.120216.apk`
+
+## 3. PKT110 真机实测与缺陷拦截修复
+安装：`adb install -r app/build/outputs/apk/app/debug/legado_app_3.26.120216.apk` -> `Success`
+1. **阅读记录页（`eink-paging-and-polish-1-readrecord.png`）**：进入「我的 → 其它 → 阅读记录」，`EinkPager` 正常渲染，单页自动隐藏翻页栏，无崩溃。
+2. **弹窗黑框去灰（`eink-paging-and-polish-2-dialog-border.png`）**：
+   - 首轮真机截图发现 `AlertDialog.applyTint()` 覆写了 `context.filletBackground` 且 `FLAG_DIM_BEHIND` 未清除，导致背景变灰、黑框不可见。
+   - 修复 `MaterialValueHelper.filletBackground`、`DialogExtensions.applyTint()`、`AndroidAlertBuilder.build()`、`BaseDialogFragment.onStart()` 与 `styles.xml` 后重测：截图确认背景完全纯白无灰暗蒙层，弹窗外围显示锐利 1dp 纯黑实线边框（4dp 圆角），与 `EinkPopupMenu` 风格完全一致。
+3. **搜索结果分页与翻页（`eink-paging-and-polish-3-search-paged.png`）**：
+   - 首轮真机截图发现右下角 `fb_start_stop` 悬浮按钮覆盖在「下一页」按钮上方。
+   - 调整 `fragment_book_search.xml` 将 `page_bar` 提到外层 `ConstraintLayout` 并将 `fb_start_stop` 约束至 `layout_constraintBottom_toTopOf="@id/page_bar"` 后重测：
+     - `fb_start_stop`（bottom=2240）与「下一页」（top=2310）间距 70px，彻底无遮挡。
+     - 第 1 页完整显示 4 本书无裁切，底栏显示 `上一页 | 第 1 / 58 页（共 229 本） | 下一页`。
+     - 点击「下一页」瞬时切换至 `第 2 / 58 页（共 229 本）`，完整渲染后 4 本新书，logcat `AndroidRuntime:E` 0 崩溃。

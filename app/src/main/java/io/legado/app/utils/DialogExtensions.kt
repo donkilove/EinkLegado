@@ -13,6 +13,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
 import androidx.core.view.forEach
 import androidx.fragment.app.DialogFragment
+import io.legado.app.R
+import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.Selector
 import io.legado.app.lib.theme.ThemeStore
 import io.legado.app.lib.theme.accentColor
@@ -20,7 +22,16 @@ import io.legado.app.lib.theme.filletBackground
 import splitties.systemservices.windowManager
 
 fun AlertDialog.applyTint(): AlertDialog {
-    window?.setBackgroundDrawable(context.filletBackground)
+    window?.let { w ->
+        w.setBackgroundDrawable(context.filletBackground)
+        if (AppConfig.isEInkMode) {
+            w.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            val attr = w.attributes
+            attr.dimAmount = 0f
+            attr.windowAnimations = R.style.Style_NoAnimation
+            w.attributes = attr
+        }
+    }
     val colorStateList = Selector.colorBuild()
         .setDefaultColor(ThemeStore.accentColor(context))
         .setPressedColor(ColorUtils.darkenColor(ThemeStore.accentColor(context)))

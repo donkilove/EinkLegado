@@ -93,7 +93,13 @@ class BookSourceActivity : VMBaseActivity<ActivityBookSourceBinding, BookSourceV
 
     /** 墨水屏：分页、禁滚动、左右滑动翻页统一由 EinkPager 处理 */
     private val pager by lazy {
-        EinkPager<BookSourcePart>(binding.recyclerView, binding.pageBar, "个书源").apply {
+        EinkPager<BookSourcePart>(
+            binding.recyclerView,
+            binding.pageBar,
+            "个书源",
+            uniformItemHeight = true,
+            cacheKey = "book_source"
+        ).apply {
             onItemsChanged = { items ->
                 adapter.setItems(items, adapter.diffItemCallback, !Debug.isChecking)
             }

@@ -167,9 +167,7 @@ class RssSourceAdapter(context: Context, val callBack: CallBack) :
 
     private fun showMenu(view: View, position: Int) {
         val source = getItem(position) ?: return
-        val popupMenu = PopupMenu(context, view)
-        popupMenu.inflate(R.menu.rss_source_item)
-        popupMenu.setOnMenuItemClickListener { menuItem ->
+        io.legado.app.ui.widget.EinkPopupMenu.show(view, R.menu.rss_source_item) { menuItem ->
             when (menuItem.itemId) {
                 R.id.menu_top -> callBack.toTop(source)
                 R.id.menu_bottom -> callBack.toBottom(source)
@@ -180,7 +178,6 @@ class RssSourceAdapter(context: Context, val callBack: CallBack) :
             }
             true
         }
-        popupMenu.show()
     }
 
     override fun swap(srcPosition: Int, targetPosition: Int): Boolean {

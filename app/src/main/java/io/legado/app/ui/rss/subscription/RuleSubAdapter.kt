@@ -44,15 +44,12 @@ class RuleSubAdapter(context: Context, val callBack: Callback) :
 
     private fun showMenu(view: View, position: Int) {
         val source = getItem(position) ?: return
-        val popupMenu = PopupMenu(context, view)
-        popupMenu.inflate(R.menu.source_sub_item)
-        popupMenu.setOnMenuItemClickListener { menuItem ->
+        io.legado.app.ui.widget.EinkPopupMenu.show(view, R.menu.source_sub_item) { menuItem ->
             when (menuItem.itemId) {
                 R.id.menu_del -> callBack.delSubscription(source)
             }
             true
         }
-        popupMenu.show()
     }
 
     override fun getViewBinding(parent: ViewGroup): ItemRuleSubBinding {

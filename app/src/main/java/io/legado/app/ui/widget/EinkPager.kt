@@ -76,6 +76,8 @@ class EinkPager<T>(
     var onCalibrated: (() -> Unit)? = null
 
     val total: Int get() = paginator.total
+    val page: Int get() = paginator.page
+    val pageCount: Int get() = paginator.pageCount
 
     val layoutManager: LinearLayoutManager?
         get() = recyclerView.layoutManager as? LinearLayoutManager
