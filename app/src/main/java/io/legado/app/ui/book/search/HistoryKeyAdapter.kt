@@ -1,19 +1,19 @@
 package io.legado.app.ui.book.search
 
-import io.legado.app.help.config.AppConfig
-
+import android.app.Activity
 import android.view.ViewGroup
 import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.data.entities.SearchKeyword
 import io.legado.app.databinding.ItemFilletTextBinding
+import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.widget.anima.explosion_field.ExplosionField
 import splitties.views.onLongClick
 
-class HistoryKeyAdapter(activity: SearchActivity, val callBack: CallBack) :
+class HistoryKeyAdapter(activity: Activity, val callBack: CallBack) :
     RecyclerAdapter<SearchKeyword, ItemFilletTextBinding>(activity) {
 
-    private val explosionField = ExplosionField.attach2Window(activity)
+    private val explosionField by lazy { ExplosionField.attach2Window(activity) }
 
     override fun getItemId(position: Int): Long {
         return position.toLong()

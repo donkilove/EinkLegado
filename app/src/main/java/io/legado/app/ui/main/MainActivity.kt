@@ -37,7 +37,7 @@ import io.legado.app.ui.about.CrashLogsDialog
 import io.legado.app.ui.association.ImportBookSourceDialog
 import io.legado.app.ui.association.ImportReplaceRuleDialog
 import io.legado.app.ui.association.ImportRssSourceDialog
-import io.legado.app.ui.book.search.SearchActivity
+import io.legado.app.ui.book.search.SearchFragment
 import io.legado.app.ui.main.bookshelf.BaseBookshelfFragment
 import io.legado.app.ui.main.bookshelf.style1.BookshelfFragment1
 import io.legado.app.ui.main.explore.ExploreFragment
@@ -81,15 +81,17 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
 
     override val binding by viewBinding(ActivityMainBinding::inflate)
     override val viewModel by viewModels<MainViewModel>()
-    private val idBookshelf = 0
-    private val idBookshelf1 = 11
-    private val idExplore = 1
-    private val idRss = 2
-    private val idMy = 3
+    private val idBookshelf = MainTabRouter.ID_BOOKSHELF
+    private val idBookshelf1 = MainTabRouter.ID_BOOKSHELF_1
+    private val idExplore = MainTabRouter.ID_EXPLORE
+    private val idRss = MainTabRouter.ID_RSS
+    private val idMy = MainTabRouter.ID_MY
+    private val idSearch = MainTabRouter.ID_SEARCH
     private var exitTime: Long = 0
     private var bookshelfReselected: Long = 0
     private var exploreReselected: Long = 0
     private var pagePosition = 0
+    private var currentLogicalId = MainTabRouter.ID_BOOKSHELF
 
     companion object {
         /**
@@ -101,7 +103,7 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
     private val fragmentMap = hashMapOf<Int, Fragment>()
     private var bottomMenuCount = 4
     private val EXIT_INTERVAL = 2000L
-    private val realPositions = arrayOf(idBookshelf, idExplore, idRss, idMy)
+    private val realPositions = mutableListOf(idBookshelf, idSearch, idExplore, idRss, idMy)
     private val adapter by lazy {
         TabFragmentPageAdapter(supportFragmentManager)
     }
@@ -114,24 +116,39 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
         // 因同步等原因重建界面时，回到重建前的标签页而不是书架。
         // 用 post 延后到 ViewPager 完成布局后再设置，否则会被后续的状态恢复覆盖。
         if (pendingPageForRecreate >= 0) {
-            val target = pendingPageForRecreate
+            val target = pendingPageForRecreate.coerceIn(0, (bottomMenuCount - 1).coerceAtLeast(0))
             pendingPageForRecreate = -1
             binding.viewPagerMain.post {
                 binding.viewPagerMain.setCurrentItem(target, false)
                 pagePosition = target
+                currentLogicalId = realPositions.getOrElse(target) { idBookshelf }
             }
         }
         onBackPressedDispatcher.addCallback(this) {
-            val onMyPage = pagePosition != 0 && realPositions.getOrNull(pagePosition) == idMy
-            if (onMyPage) {
-                // 「我的」页面：还停在二级页就先退回上级；已在根页则走下面的退出逻辑，绝不切到书架
-                val myPage = fragmentMap[idMy] as? MyFragment
-                if (myPage?.handleBack() == true) {
+            val logicalId = realPositions.getOrNull(pagePosition) ?: idBookshelf
+            when {
+                pagePosition != 0 && logicalId == idMy -> {
+                    // 「我的」页面：还停在二级页就先退回上级；已在根页则走下面的退出逻辑，绝不切到书架
+                    val myPage = fragmentMap[idMy] as? MyFragment
+                    if (myPage?.handleBack() == true) {
+                        return@addCallback
+                    }
+                }
+
+                pagePosition != 0 && logicalId == idSearch -> {
+                    // 「搜索」标签页：正展示搜索结果时先退回搜索历史；已在历史页则切回书架
+                    val searchPage = fragmentMap[idSearch] as? SearchFragment
+                    if (searchPage?.handleBack() == true) {
+                        return@addCallback
+                    }
+                    binding.viewPagerMain.currentItem = 0
                     return@addCallback
                 }
-            } else if (pagePosition != 0) {
-                binding.viewPagerMain.currentItem = 0
-                return@addCallback
+
+                pagePosition != 0 -> {
+                    binding.viewPagerMain.currentItem = 0
+                    return@addCallback
+                }
             }
             if (System.currentTimeMillis() - exitTime > EXIT_INTERVAL) {
                 toastOnUi(R.string.double_click_exit)
@@ -177,25 +194,10 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
     }
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean = binding.run {
-        when (item.itemId) {
-            R.id.menu_bookshelf ->
-                viewPagerMain.setCurrentItem(0, false)
-
-            // 搜索页是独立 Activity，不参与 ViewPager。返回 false 让底栏保持原选中项，
-            // 否则点完搜索再回来，底栏会停在一个并不存在的「搜索页」上。
-            R.id.menu_search_page -> {
-                startActivity<SearchActivity>()
-                return false
-            }
-
-            R.id.menu_discovery ->
-                viewPagerMain.setCurrentItem(realPositions.indexOf(idExplore), false)
-
-            R.id.menu_rss ->
-                viewPagerMain.setCurrentItem(realPositions.indexOf(idRss), false)
-
-            R.id.menu_my_config ->
-                viewPagerMain.setCurrentItem(realPositions.indexOf(idMy), false)
+        val logicalId = MainTabRouter.logicalIdOfMenuItem(item.itemId) ?: return false
+        val targetIndex = realPositions.indexOf(logicalId)
+        if (targetIndex >= 0) {
+            viewPagerMain.setCurrentItem(targetIndex, false)
         }
         return false
     }
@@ -208,6 +210,11 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
                 } else {
                     (fragmentMap[getFragmentId(0)] as? BaseBookshelfFragment)?.gotoTop()
                 }
+            }
+
+            R.id.menu_search_page -> {
+                // 再次点击底栏「搜索」时，若停在搜索结果页则回到搜索历史输入态
+                (fragmentMap[idSearch] as? SearchFragment)?.handleBack()
             }
 
             R.id.menu_discovery -> {
@@ -244,7 +251,7 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
 
     private fun initView() = binding.run {
         viewPagerMain.setEdgeEffectColor(primaryColor)
-        viewPagerMain.offscreenPageLimit = 3
+        viewPagerMain.offscreenPageLimit = 4
         viewPagerMain.adapter = adapter
         viewPagerMain.addOnPageChangeListener(PageChangeCallback())
         bottomNavigationView.setOnNavigationItemSelectedListener(this@MainActivity)
@@ -433,21 +440,19 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
             menu.findItem(R.id.menu_rss).isVisible = showRss
             menu.findItem(R.id.menu_search_page).isVisible = showSearch
         }
-        // 重新填充前先清空：开关关闭后若留下旧值，getFragmentId() 会返回一个
-        // 已经不存在的页面 id，导致切页空白或错位。
-        realPositions.fill(idBookshelf)
-        var index = 0
-        if (showDiscovery) {
-            index++
-            realPositions[index] = idExplore
+        val newPositions = MainTabRouter.buildPositions(
+            showSearch = showSearch,
+            showDiscovery = showDiscovery,
+            showRss = showRss
+        )
+        realPositions.clear()
+        realPositions.addAll(newPositions)
+        bottomMenuCount = realPositions.size
+        if (pagePosition >= bottomMenuCount) {
+            pagePosition = 0
+            currentLogicalId = idBookshelf
+            binding.viewPagerMain.setCurrentItem(0, false)
         }
-        if (showRss) {
-            index++
-            realPositions[index] = idRss
-        }
-        index++
-        realPositions[index] = idMy
-        bottomMenuCount = index + 1
         adapter.notifyDataSetChanged()
     }
 
@@ -467,44 +472,33 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
     }
 
     private fun getFragmentId(position: Int): Int {
-        val id = realPositions[position]
-        // 书架在 realPositions 里以占位值 idBookshelf 存放，这里映射到实际 Fragment id。
-        // 墨水屏版本书架固定为 style1（标签分组 + 列表视图），不再有 style2 分支。
-        return if (id == idBookshelf) idBookshelf1 else id
+        val id = realPositions.getOrElse(position) { idBookshelf }
+        return MainTabRouter.fragmentIdOf(id)
     }
 
-    /**
-     * 逻辑 id → 底栏菜单项 id。
-     *
-     * 不能再用 `menu[realPositions[position]]` 那种下标写法：`realPositions` 存的是逻辑 id，
-     * 历史上恰好与底栏菜单项顺序相同才碰巧能用。底栏加入「搜索」入口后这个前提失效。
-     * 注意「搜索」不在 [realPositions] 里——它是独立 Activity，不参与 ViewPager，
-     * 因此不会有任何 position 映射到它。
-     */
-    private fun menuItemIdOf(logicalId: Int): Int? = when (logicalId) {
-        idBookshelf -> R.id.menu_bookshelf
-        idExplore -> R.id.menu_discovery
-        idRss -> R.id.menu_rss
-        idMy -> R.id.menu_my_config
-        else -> null
-    }
+    private fun menuItemIdOf(logicalId: Int): Int? = MainTabRouter.menuItemIdOf(logicalId)
 
     private inner class PageChangeCallback : ViewPager.SimpleOnPageChangeListener() {
 
         override fun onPageSelected(position: Int) {
+            val prevLogicalId = currentLogicalId
+            val nextLogicalId = realPositions.getOrElse(position) { idBookshelf }
             pagePosition = position
-            // 按 itemId 找菜单项，不要按数组下标——realPositions 里存的是逻辑 id
-            // （书架 0 / 发现 1 / 订阅 2 / 我的 3），它们只是**历史上**恰好与菜单项顺序一致。
-            // 底栏插入「搜索」后这个巧合就不成立了，用下标会勾错项。
-            menuItemIdOf(realPositions[position])?.let {
+            currentLogicalId = nextLogicalId
+
+            if (prevLogicalId == idSearch && nextLogicalId != idSearch) {
+                (fragmentMap[idSearch] as? SearchFragment)?.onTabUnselected()
+            }
+
+            menuItemIdOf(nextLogicalId)?.let {
                 binding.bottomNavigationView.menu.findItem(it)?.isChecked = true
             }
             // 墨水屏专属：进入「我的」时回到根页，避免滞留在二级设置页
-            if (realPositions[position] == idMy) {
+            if (nextLogicalId == idMy) {
                 (fragmentMap[idMy] as? MyFragment)?.resetToRoot()
             }
             // 同步 v2：切到书架时对齐一次云端进度
-            if (realPositions[position] == idBookshelf) {
+            if (nextLogicalId == idBookshelf) {
                 syncBookProgressSilently()
             }
         }
@@ -524,6 +518,7 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
                 ?: return POSITION_NONE
             val fragmentId = getId(position)
             if ((fragmentId == idBookshelf1 && any is BookshelfFragment1)
+                || (fragmentId == idSearch && any is SearchFragment)
                 || (fragmentId == idExplore && any is ExploreFragment)
                 || (fragmentId == idRss && any is RssFragment)
                 || (fragmentId == idMy && any is MyFragment)
@@ -536,6 +531,7 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
         override fun getItem(position: Int): Fragment {
             return when (getId(position)) {
                 idBookshelf1 -> BookshelfFragment1(position)
+                idSearch -> SearchFragment(position)
                 idExplore -> ExploreFragment(position)
                 idRss -> RssFragment(position)
                 else -> MyFragment(position)

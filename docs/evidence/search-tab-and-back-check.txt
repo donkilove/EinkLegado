@@ -1,0 +1,39 @@
+# search-tab-and-back 验证记录（2026-12-02）
+
+对应规格：docs/specs/search-tab-and-back.md
+
+## 1. 静态核查：SearchActivity 不再重写 finish() 拦截退出
+
+- app/src/main/java/io/legado/app/ui/book/search/SearchActivity.kt：改为薄外壳托管 SearchFragment（standalone = true），使用 onBackPressedDispatcher 响应返回键，旧版 override fun finish()（searchView.hasFocus() 死循环拦截）已彻底移除。
+- app/src/main/java/io/legado/app/ui/main/MainActivity.kt：menu_search_page 改为通过 MainTabRouter 切入 ViewPager 内的 SearchFragment，不再 startActivity<SearchActivity>()。
+
+## 2. 单元测试与 Robolectric 回归测试
+
+命令：
+$env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot'
+$env:GRADLE_USER_HOME = 'D:\gradle-home'
+.\gradlew.bat :app:testAppDebugUnitTest --console=plain
+
+结果：
+- BUILD SUCCESSFUL in 52s
+- 全量单元测试：198 passed, 0 failed（新增 MainTabRouterTest 3 组用例覆盖 8 种开关组合、SearchBackRobolectricTest 2 组用例覆盖独立 SearchActivity 焦点状态系统返回直退 + 底栏 Tab 模式无返回箭头与两段式 handleBack）。
+
+## 3. Debug APK 构建与真机（PKT110 / WWZHIBUKSKCM5LGA）实测
+
+构建产物：app/build/outputs/apk/app/debug/legado_app_3.26.120213.apk
+安装结果：adb install -r -> Success
+
+真机实测与截屏核验：
+1. 底栏搜索 Tab（docs/evidence/search-tab-and-back-1-tab.png）：
+   - 开启「语言与界面 → 显示搜索页」后，底栏展示 3 个图标（书架 / 搜索 / 我的）。
+   - 点击中间「搜索」图标直接切换进 SearchFragment：底栏保持常驻且搜索图标高亮，顶部栏无多余左上角返回箭头，不强行抢焦点弹键盘，搜索历史完整显示。
+2. 底栏搜索 Tab 系统返回键（docs/evidence/search-tab-and-back-2-back-to-shelf.png）：
+   - 按系统返回键（keyevent 4）1 次即直接切回「书架」Tab，底栏书架图标高亮，零卡顿、零死循环。
+3. 独立 SearchActivity 系统返回键实测：
+   - 书架长按《启示路》进入 BookInfoActivity → 点作者名进入独立 SearchActivity（topResumedActivity = SearchActivity）。
+   - 主动点搜索框拉起输入法并持焦点 → 第 1 次系统返回键收起输入法 → 第 2 次系统返回键立即退出 SearchActivity 回到 BookInfoActivity → 第 3 次回到 MainActivity，焦点返回死循环彻底消失。
+
+## 4. 文档门禁
+
+命令：pwsh -NoProfile -File tools/check-docs.ps1
+结果：退出码 0（见门禁核验）。

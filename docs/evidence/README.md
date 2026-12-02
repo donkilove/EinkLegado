@@ -111,3 +111,7 @@
 | [eink-paging-v2-1-shelf-p1.png](eink-paging-v2-1-shelf-p1.png) | eink-paging-v2 | 真机（PKT110）书架第 1/2 页：精准 5 本完整无裁切，无第 2 页书籍闪屏 |
 | [eink-paging-v2-2-shelf-p2.png](eink-paging-v2-2-shelf-p2.png) | eink-paging-v2 | 真机（PKT110）书架左滑第 2/2 页：剩余 5 本瞬时渲染无闪屏 |
 | [eink-paging-v2-3-settings.png](eink-paging-v2-3-settings.png) | eink-paging-v2 | 真机（PKT110）「其它设置」页面正常渲染，无 PreferencePager 误判 |
+| [search-tab-and-back-check.txt](search-tab-and-back-check.txt) | search-tab-and-back | 底栏搜索 Tab 化与独立搜索页系统返回键修复：198 单测、Debug APK 与 PKT110 真机实测原始记录 |
+| [search-tab-and-back.verify.md](search-tab-and-back.verify.md) | search-tab-and-back | AC-1~AC-6 验证结论对照表 |
+| [search-tab-and-back-1-tab.png](search-tab-and-back-1-tab.png) | search-tab-and-back | 真机（PKT110）点底栏「搜索」进入 SearchFragment：底栏常驻且搜索图标高亮，无多余返回箭头 |
+| [search-tab-and-back-2-back-to-shelf.png](search-tab-and-back-2-back-to-shelf.png) | search-tab-and-back | 真机（PKT110）在搜索 Tab 按系统返回键一次直接回到书架 Tab |
