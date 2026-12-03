@@ -150,6 +150,10 @@
     <string name="refresh">Refresh</string>
     <string name="start">Start</string>
     <string name="stop">Stop</string>
+    <!-- 搜索暂停后仍有来源未搜完时，顶栏按钮文案 -->
+    <string name="continue_search">继续</string>
+    <!-- 搜索结果源数描边徽章，如「12 源」 -->
+    <string name="origin_count_badge">%1$d 源</string>
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>
     <string name="set_timer">Timer</string>

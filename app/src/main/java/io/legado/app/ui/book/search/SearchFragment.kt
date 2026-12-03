@@ -255,7 +255,7 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
 
             override fun onQueryTextChange(newText: String): Boolean {
                 viewModel.stop()
-                binding.fbStartStop.invisible()
+                showStartStop(false)
                 upHistory(newText.trim())
                 return false
             }
@@ -307,12 +307,9 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
     }
 
     private fun initOtherView() {
-        binding.fbStartStop.backgroundTintList =
-            Selector.colorBuild()
-                .setDefaultColor(accentColor)
-                .setPressedColor(ColorUtils.darkenColor(accentColor))
-                .create()
-        binding.fbStartStop.setOnClickListener {
+        // 停止/继续改为顶栏里的白底黑框扁平按钮，状态机与原来完全一致：
+        // 搜索中 → 点击停止；暂停且还有更多 → 点击继续。
+        binding.tvStartStop.setOnClickListener {
             if (viewModel.isSearchLiveData.value == true) {
                 isManualStopSearch = true
                 viewModel.stop()
@@ -322,7 +319,7 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
             }
         }
         if (isStandalone) {
-            binding.fbStartStop.applyNavigationBarMargin(true)
+            binding.tvStartStop.applyNavigationBarMargin(true)
         }
         binding.tvClearHistory.setOnClickListener { alertClearHistory() }
     }
@@ -513,17 +510,40 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
     private fun startSearch() {
         binding.refreshProgressBar.visible()
         binding.refreshProgressBar.isAutoLoading = true
-        binding.fbStartStop.setImageResource(R.drawable.ic_stop_black_24dp)
-        binding.fbStartStop.visible()
+        binding.tvStartStop.text = getString(R.string.stop)
+        showStartStop(true)
     }
 
     private fun searchFinally() {
         binding.refreshProgressBar.isAutoLoading = false
         binding.refreshProgressBar.gone()
         if (!isManualStopSearch && viewModel.hasMore) {
-            binding.fbStartStop.setImageResource(R.drawable.ic_play_24dp)
+            // 还有更多来源未搜完：按钮变「继续」，用户可以接着往下搜
+            binding.tvStartStop.text = getString(R.string.continue_search)
+            showStartStop(true)
         } else {
-            binding.fbStartStop.invisible()
+            showStartStop(false)
+        }
+    }
+
+    /**
+     * 显示/隐藏「停止/继续」按钮，并同步给搜索框让出右侧空间。
+     *
+     * `contentLayout`（`view_search`）是 `match_parent`，会占满 Toolbar 可用宽度；
+     * 本按钮是外层 ConstraintLayout 的兄弟节点、从父容器右侧对齐，
+     * 若不让位就会**直接压在搜索框右端**，遮住用户正在输入的查询词。
+     * 因此显隐按钮的同时收窄搜索框右外边距。
+     */
+    private fun showStartStop(show: Boolean) {
+        binding.tvStartStop.isVisible = show
+        val density = resources.displayMetrics.density
+        val margin = if (show) (66 * density).toInt() else 0
+        // view_search 在标题栏内以 match_parent 铺满，直接改它的右外边距最直接，
+        // 不依赖 Toolbar 内部私有字段。
+        val sv = binding.titleBar.findViewById<android.view.View>(R.id.search_view)
+        (sv?.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { lp ->
+            lp.marginEnd = margin
+            sv.layoutParams = lp
         }
     }
 

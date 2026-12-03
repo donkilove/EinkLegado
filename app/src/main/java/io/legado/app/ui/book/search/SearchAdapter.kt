@@ -11,6 +11,7 @@ import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.data.entities.SearchBook
 import io.legado.app.databinding.ItemSearchBinding
 import io.legado.app.help.config.AppConfig
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.utils.gone
 import io.legado.app.utils.visible
 
@@ -81,13 +82,16 @@ class SearchAdapter(context: Context, val callBack: CallBack) :
 
     private fun bind(binding: ItemSearchBinding, searchBook: SearchBook) {
         binding.run {
+            // 结果书名用内嵌宋体加粗，形成「现代文库风」的衬线重点。
+            // 用 EinkTypography 提供的缓存实例而不是就地 Typeface.create：
+            // 列表每滚动一屏要绑 N 条，每次新建 Typeface 会造成不必要的分配。
+            tvName.typeface = EinkTypography.editorialSerifBold(context)
             tvName.text = searchBook.name
-            tvAuthor.text = context.getString(R.string.author_show, searchBook.author)
+            upAuthorLine(binding, searchBook)
             ivInBookshelf.isVisible = callBack.isInBookshelf(searchBook)
-            bvOriginCount.setBadgeCount(searchBook.origins.size)
+            upOriginCount(binding, searchBook.origins.size)
             upLasted(binding, searchBook.latestChapterTitle)
             tvIntroduce.text = searchBook.trimIntro(context)
-            upKind(binding, searchBook.getKindList())
             ivCover.load(
                 searchBook,
                 AppConfig.loadCoverOnlyWifi
@@ -95,14 +99,38 @@ class SearchAdapter(context: Context, val callBack: CallBack) :
         }
     }
 
+    /**
+     * 元信息第一行：`作者 · 分类1 · 分类2`。
+     *
+     * 原本分类用实心 accent 色块渲染，电子纸上是一串墨块；
+     * 改为中点串联的纯文字后信息密度不变、视觉干扰归零。
+     */
+    private fun upAuthorLine(binding: ItemSearchBinding, searchBook: SearchBook) {
+        val parts = buildList {
+            add(context.getString(R.string.author_show, searchBook.author))
+            addAll(searchBook.getKindList().filter { it.isNotBlank() })
+        }
+        binding.tvAuthor.text = parts.joinToString(" · ")
+    }
+
+    /** 源数徽章：白底黑框描边 + 「N 源」文字，取代实心色块。 */
+    private fun upOriginCount(binding: ItemSearchBinding, count: Int) {
+        if (count > 0) {
+            binding.tvOriginCount.text = context.getString(R.string.origin_count_badge, count)
+            binding.tvOriginCount.visible()
+        } else {
+            binding.tvOriginCount.gone()
+        }
+    }
+
     private fun bindChange(binding: ItemSearchBinding, searchBook: SearchBook, bundle: Bundle) {
         binding.run {
             bundle.keySet().forEach {
                 when (it) {
-                    "origins" -> bvOriginCount.setBadgeCount(searchBook.origins.size)
+                    "origins" -> upOriginCount(binding, searchBook.origins.size)
                     "last" -> upLasted(binding, searchBook.latestChapterTitle)
                     "intro" -> tvIntroduce.text = searchBook.trimIntro(context)
-                    "kind" -> upKind(binding, searchBook.getKindList())
+                    "kind" -> upAuthorLine(binding, searchBook)
                     "isInBookshelf" -> ivInBookshelf.isVisible = callBack.isInBookshelf(searchBook)
                     "cover" -> ivCover.load(
                         searchBook,
@@ -122,15 +150,6 @@ class SearchAdapter(context: Context, val callBack: CallBack) :
                     context.getString(R.string.lasted_show, latestChapterTitle)
                 tvLasted.visible()
             }
-        }
-    }
-
-    private fun upKind(binding: ItemSearchBinding, kinds: List<String>) = binding.run {
-        if (kinds.isEmpty()) {
-            llKind.gone()
-        } else {
-            llKind.visible()
-            llKind.setLabels(kinds)
         }
     }
 

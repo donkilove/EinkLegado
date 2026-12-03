@@ -37,6 +37,14 @@
     <color name="tv_text_summary">#B3B3B3</color>
     <color name="menu_color_default">#b7b7b7</color>
 
+    <!--
+        条目间的极细分隔线。
+        日间版是 #66666666（40% 黑），叠在 #FAFAFA 上呈浅灰、清晰可见；
+        但同一个值叠在夜间背景 #212121 上只会算出 #3C3C3C，几乎与背景融为一体。
+        因此夜间必须换成「白系半透明」，与其它透明色（transparent10/20/30/50）保持同一套逻辑。
+    -->
+    <color name="divider">#40FFFFFF</color>
+
 
     <color name="tv_text_button_nor">#303030</color>
 

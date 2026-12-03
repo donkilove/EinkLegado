@@ -118,7 +118,11 @@ class BooksFragment() : BaseFragment(R.layout.fragment_books),
             binding.pageBar,
             "本",
             uniformItemHeight = true,
-            cacheKey = "bookshelf"
+            // 版本后缀 v2：书架条目在「现代文库」改造中移除了三个小图标、封面改小、
+            // 文案合并为两行，单行高度与排版都变了。PageCapacityCache 是按
+            // (cacheKey, width, fullHeight, columns) 缓存实测容量的纯内存 LRU，
+            // 若不换键，老用户升级后仍会命中旧行高算出的每页条数，首帧底部被裁切。
+            cacheKey = "bookshelf_v2"
         ).apply {
             onItemsChanged = { items -> booksAdapter.setItemsSync(items) }
         }
