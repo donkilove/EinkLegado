@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    主按钮：实心 primaryText 底 + 2dp 圆角，文字用 background 反色。
+    夜间主题下 primaryText 变浅、background 变深，自动成为「浅底深字」，无需两套资源。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/primaryText" />
+    <corners android:radius="2dp" />
+</shape>

@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" >
-    <!-- 角度 -->
-    <corners android:radius="35dp"/>
-    <!-- 填充色 -->
-    <solid android:color="@color/transparent10" />
-    <!-- 描边 设置线宽及颜色 -->
+<!--
+    搜索输入框：白底 + 1dp 实线细框 + 3dp 圆角。
+    原实现是 35dp 的灰色胶囊 + 更浅的灰描边，在电子纸上会糊成一团灰块，
+    与「现代文库风」的极简纸书骨架冲突，故改为薄框直角书卷感。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/background" />
     <stroke
-        android:color="@color/transparent10"
-        android:width="0.5dp" />
+        android:width="1dp"
+        android:color="@color/primaryText" />
+    <corners android:radius="3dp" />
 </shape>

@@ -1,0 +1,21 @@
+# eink-paper-editorial-theme Red 证据（阶段1）
+
+命令：
+  $env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot'
+  $env:GRADLE_USER_HOME = 'D:\gradle-home'
+  .\gradlew.bat :app:testAppDebugUnitTest --tests "io.legado.app.ui.theme.EinkTypographyTest" --console=plain
+
+结果：BUILD FAILED，退出码 1（测试无法编译，符合「先写失败测试」预期）
+
+关键失败行：
+e: app/src/test/java/io/legado/app/ui/theme/EinkTypographyTest.kt:34:24 Unresolved reference 'EinkTypography'.
+e: app/src/test/java/io/legado/app/ui/theme/EinkTypographyTest.kt:40:21 Unresolved reference 'EinkTypography'.
+e: app/src/test/java/io/legado/app/ui/theme/EinkTypographyTest.kt:41:22 Unresolved reference 'EinkTypography'.
+e: app/src/test/java/io/legado/app/ui/theme/EinkTypographyTest.kt:51:21 Unresolved reference 'EinkTypography'.
+e: app/src/test/java/io/legado/app/ui/theme/EinkTypographyTest.kt:52:20 Unresolved reference 'EinkTypography'.
+e: app/src/test/java/io/legado/app/ui/theme/EinkTypographyTest.kt:61:38 Unresolved reference 'EinkTypography'.
+
+> Task :app:compileAppDebugUnitTestKotlin FAILED
+
+说明：被测对象 EinkTypography 尚不存在，三条契约（非空返回 / 缓存复用 / 衬线+无衬线双样式）
+全部无实现可依，属真实的红。下一步实现后重跑确认转绿。

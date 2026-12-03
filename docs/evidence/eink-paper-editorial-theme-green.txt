@@ -1,0 +1,28 @@
+# eink-paper-editorial-theme Green 证据（阶段1：EinkTypography）
+
+命令：
+  $env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot'
+  $env:GRADLE_USER_HOME = 'D:\gradle-home'
+  .\gradlew.bat :app:testAppDebugUnitTest --tests "io.legado.app.ui.theme.EinkTypographyTest" --console=plain
+
+结果：BUILD SUCCESSFUL in 1m 35s
+
+测试用例（SDK 28 / 29 / 34 三档各跑一遍，共 9 次断言）：
+1. ditorialSerif在各级API都返回非空Typeface且不抛异常
+2. ditorialSerif重复调用返回同一缓存实例
+3. 标题与正文两级字号样式都能解析且字号严格递减
+
+字体产物：
+- 文件：app/src/main/res/font/font_editorial_serif.ttf
+- 来源：C:\Windows\Fonts\NotoSerifSC-VF.ttf（SIL OFL 1.1）
+- 处理：实例化 wght=600 静态字重 → 子集化 GB2312 一级+二级汉字
+- 体积：2.78 MB（2917496 字节），符合「增量 ≤3MB」预算
+- 覆盖：cmap 6890 字，抽查「书架搜索我的现代文库宋体细框封面页码翻页上一页下一页共本作者读至最新章未读停止继续同步发现订阅」零缺失
+- 表：GlyphOrder OS/2 cmap gasp glyf head hhea hmtx loca maxp name post（已剔除竖排 vhea/vmtx、可变轴 fvar/gvar、STAT/BASE）
+- 已确认非可变字体，unitsPerEm=1000，usWeightClass=600
+
+实现要点：
+- EinkTypography.editorialSerif(context) 双检锁缓存，重复调用返回同一实例
+- 字体加载失败回落 Typeface.SERIF，永不返回 null、不抛异常
+- 子集外生僻字由 Android 系统字体回退链处理，不出现豆腐块
+- ditorialSans(context) 提供配套无衬线体

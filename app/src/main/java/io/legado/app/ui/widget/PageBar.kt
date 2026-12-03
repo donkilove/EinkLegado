@@ -2,7 +2,10 @@ package io.legado.app.ui.widget
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
@@ -10,7 +13,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
 import io.legado.app.lib.theme.bottomBackground
-import io.legado.app.lib.theme.primaryTextColor
+import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.utils.ColorUtils
 
 /**
@@ -50,13 +53,41 @@ class PageBar @JvmOverloads constructor(
         setPadding(dp(12), dp(4), dp(12), dp(4))
 
         val bgColor = context.bottomBackground
-        setBackgroundColor(bgColor)
+        // 线性混色：线条与文字都按**自身背景**的明暗取，而不是全局 primaryTextColor。
+        // 后者由 isDarkTheme 决定，而 isDarkTheme 实际判断的是「主色是否偏亮」，
+        // 与本栏背景不是同一个量；主色偏暗时会取到白色，
+        // 于是浅色翻页栏上出现白线白字、内容整体消失。
+        val ink = context.getPrimaryTextColor(ColorUtils.isColorLight(bgColor))
+        // 顶部 1dp 细分隔线：把翻页栏与列表首项在视觉上分开，避免内容「粘」在一起。
+        // 用两层叠加实现——底层为线条色，顶层内缩 1dp 露出，等价于 layer-list，
+        // 这样不必为一条线新增 drawable 资源。
+        setBackground(
+            LayerDrawable(
+                arrayOf(
+                    GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        setColor(ink)
+                    },
+                    GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        setColor(bgColor)
+                    }
+                )
+            ).apply {
+                // 规格要求 0.5dp 细分隔线。直接取 1px 而不是 dp(0.5) 取整：
+                // 在 xhdpi(2x) 上 0.5dp = 1px，但 dp() 走 toInt() 会把 0.5*2=1.0 保留为 1，
+                // 而 dp(1)=2px 会让线偏粗。这里显式取 max(1, 0.5dp 换算结果)，
+                // 既保证低密度屏至少 1px 可见，又不在高密度屏上画成 2px 粗线。
+                val hairline = (0.5f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
+                setLayerInset(1, 0, hairline, 0, 0)
+            }
+        )
 
-        // 正文色按背景明暗取，保证任何一套主题下都有足够对比度
-        val textColor = context.primaryTextColor
+        // 正文色直接复用按背景算出的墨色，保证任何一套主题下都有足够对比度
+        val textColor = ink
         val disabledColor = ColorUtils.withAlpha(textColor, 0.4f)
 
-        tvPrev = createButton("上一页", textColor, disabledColor)
+        tvPrev = createButton("‹ 上一页", textColor, disabledColor)
         tvInfo = TextView(context).apply {
             gravity = Gravity.CENTER
             textSize = 14f
@@ -64,8 +95,10 @@ class PageBar @JvmOverloads constructor(
             ellipsize = android.text.TextUtils.TruncateAt.END
             setPadding(0, dp(6), 0, dp(6))
             setTextColor(textColor)
+            // 等宽数字：页码在 9→10、99→100 变化时不会左右跳动
+            fontFeatureSettings = "tnum"
         }
-        tvNext = createButton("下一页", textColor, disabledColor)
+        tvNext = createButton("下一页 ›", textColor, disabledColor)
 
         // 按钮宽度随文字自适应，避免窄屏下挤压中间的页码信息
         addView(
@@ -110,14 +143,17 @@ class PageBar @JvmOverloads constructor(
     fun update(page: Int, pageCount: Int, total: Int, itemName: String = "条") {
         this.visibility = if (pageCount <= 1) View.GONE else View.VISIBLE
         if (pageCount <= 1) return
-        tvInfo.text = "第 ${page + 1} / $pageCount 页（共 $total $itemName）"
+        tvInfo.text = "${page + 1} / $pageCount · 共 $total $itemName"
         setButtonEnabled(tvPrev, page > 0)
         setButtonEnabled(tvNext, page < pageCount - 1)
     }
 
     private fun setButtonEnabled(button: TextView, enabled: Boolean) {
         button.isEnabled = enabled
-        val normalColor = context.primaryTextColor
+        // 与 init 中同一套墨色算法：按本栏背景明暗取，避免全局 isDarkTheme 误判
+        val normalColor = context.getPrimaryTextColor(
+            ColorUtils.isColorLight(context.bottomBackground)
+        )
         val disabledColor = button.tag as? Int ?: ColorUtils.withAlpha(normalColor, 0.4f)
         button.setTextColor(if (enabled) normalColor else disabledColor)
     }
@@ -135,7 +171,7 @@ class PageBar @JvmOverloads constructor(
         if (isVisible && height > 0 && !tvInfo.text.isNullOrEmpty()) return height
         val prevText = tvInfo.text
         if (prevText.isNullOrEmpty()) {
-            tvInfo.text = "第 1 / 2 页（共 10 项）"
+            tvInfo.text = "1 / 2 · 共 10 项"
         }
         val lpHeight = layoutParams?.height ?: LayoutParams.WRAP_CONTENT
         val hSpec = if (lpHeight > 0) {

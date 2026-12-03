@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Outline
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.text.TextPaint
@@ -25,6 +26,7 @@ import io.legado.app.help.glide.ImageLoader
 import io.legado.app.help.glide.OkHttpModelLoader
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.model.BookCover
+import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.textHeight
 import io.legado.app.utils.toStringArray
 import android.view.ViewOutlineProvider
@@ -33,6 +35,7 @@ import androidx.core.graphics.createBitmap
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.SearchBook
 import io.legado.app.lib.theme.backgroundColor
+import io.legado.app.lib.theme.getPrimaryTextColor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +62,17 @@ class CoverImageView @JvmOverloads constructor(
     private var viewWidth: Float = 0f
     private var viewHeight: Float = 0f
     private var currentJob: Job? = null
+
+    /** 细框画笔：1dp 实线，颜色随主题（日间黑框、夜间白框）。 */
+    private val borderPaint = Paint().apply {
+        isAntiAlias = true
+        style = Paint.Style.STROKE
+        strokeWidth = 1f * resources.displayMetrics.density
+    }
+
+    /** 细框圆角半径，与「现代文库风」的 2dp 圆角语言一致。 */
+    private val borderRadius = 2f * resources.displayMetrics.density
+    private var borderRect = RectF()
     private val triggerChannel = Channel<Unit>(Channel.CONFLATED)
     var bitmapPath: String? = null
         private set
@@ -102,6 +116,7 @@ class CoverImageView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        drawEditorialBorder(canvas)
         if (!drawBookName) return
         val currentName = this.name ?: return
         if (AppConfig.useDefaultCover || needNameBitmap[bitmapPath.toString()] == true) {
@@ -118,6 +133,37 @@ class CoverImageView @JvmOverloads constructor(
             }
             drawNameAuthor(pathName, currentName, currentAuthor, false)
         }
+    }
+
+    /**
+     * 在封面之上补 1dp 细框。
+     *
+     * 电子纸上浅色封面（尤其是纯白书脊）会直接融进白底，边界消失；
+     * 一圈 1dp 实线是最省墨、也最符合「极简纸书」定界语言的解法。
+     * 放在 onDraw 末尾绘制，不参与测量，**完全不影响既有的 4:3 高度约束**。
+     *
+     * 墨色按**列表背景**明暗取，而不是 `context.primaryTextColor`：
+     * 后者由全局 `isDarkTheme` 决定，而 `isDarkTheme` 实际判断的是「主色是否偏亮」
+     * （`isColorLight(primaryColor)`），与我们画框所用的背景不是同一个量。
+     * 默认主色 #039BE5 亮度仅 0.235，会得出 isDarkTheme=false → 白色文字，
+     * 于是浅色列表上画出白色细框、视觉上完全消失。
+     * 改为按 `context.backgroundColor` 的明暗取墨，任何主题组合下边框都可见。
+     */
+    private fun drawEditorialBorder(canvas: Canvas) {
+        if (!AppConfig.isEInkMode) return
+        if (width <= 0 || height <= 0) return
+        val bg = context.backgroundColor
+        // isColorLight 为 true 表示背景偏亮，需要深色墨；反之需要浅色墨
+        borderPaint.color = context.getPrimaryTextColor(ColorUtils.isColorLight(bg))
+        // 内缩半个描边宽度，避免线条被 View 边界裁掉一半而显得比其他边细
+        val inset = borderPaint.strokeWidth / 2f
+        borderRect.set(
+            inset,
+            inset,
+            width - inset,
+            height - inset
+        )
+        canvas.drawRoundRect(borderRect, borderRadius, borderRadius, borderPaint)
     }
 
     private fun drawNameAuthor(pathName: String, name: String, author: String?, asyncAwait: Boolean = true) {
