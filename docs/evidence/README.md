@@ -125,3 +125,8 @@
 | [eink-paging-and-polish-1-readrecord.png](eink-paging-and-polish-1-readrecord.png) | eink-paging-and-polish | 真机（PKT110）阅读记录页接入 EinkPager v2 后正常渲染，单页自动隐藏翻页栏 |
 | [eink-paging-and-polish-2-dialog-border.png](eink-paging-and-polish-2-dialog-border.png) | eink-paging-and-polish | 真机（PKT110）删除确认 AlertDialog：彻底去除背景变灰，外围呈现锐利 1dp 纯黑实线边框 |
 | [eink-paging-and-polish-3-search-paged.png](eink-paging-and-polish-3-search-paged.png) | eink-paging-and-polish | 真机（PKT110）搜索结果分页第 1/58 页（共 229 本）：4 本完整无裁切，悬浮按钮位于翻页栏上方零遮挡 |
+| [eink-paper-editorial-theme-red.txt](eink-paper-editorial-theme-red.txt) | eink-paper-editorial-theme | 阶段1 TDD Red 证据：EinkTypographyTest 在实现前编译失败（Unresolved reference），证明测试先行且真红 |
+| [eink-paper-editorial-theme-green.txt](eink-paper-editorial-theme-green.txt) | eink-paper-editorial-theme | 阶段1 TDD Green 证据：EinkTypographyTest 三档 SDK 全通过，含宋体子集字体体积/字符覆盖/表裁剪详情 |
+| [eink-paper-editorial-theme.verify.md](eink-paper-editorial-theme.verify.md) | eink-paper-editorial-theme | AC-1~AC-6 验收标准与验证结果对照（含四阶段落地摘要与残余风险） |
+| [eink-paper-editorial-theme-bytecode.txt](eink-paper-editorial-theme-bytecode.txt) | eink-paper-editorial-theme | 字节码级验证：证明 setWillNotDraw(false) 与 getPrimaryTextColor 参数顺序在编译产物中正确（绕开测试缓存） |
+| [eink-paper-editorial-theme-commit-plan.txt](eink-paper-editorial-theme-commit-plan.txt) | eink-paper-editorial-theme | 分阶段提交执行清单：四阶段显式 pathspec 文件集、前置条件与自检命令（待用户批准后执行） |

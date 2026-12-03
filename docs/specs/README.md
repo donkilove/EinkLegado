@@ -8,6 +8,6 @@
 | [墨水屏公共分页引擎 v2：零闪屏、零定时器、瞬时翻页](eink-paging-v2.md) | in-progress | 待提交 |
 | [底栏搜索页常驻底栏与系统返回键修复](search-tab-and-back.md) | in-progress | 299255824 |
 | [墨水屏全链路去动画](eink-zero-animation.md) | in-progress | 60fb1b923 |
-| [剩余高频列表分页补齐与墨水屏视觉收尾](eink-paging-and-polish.md) | in-progress | 待提交 |
+| [剩余高频列表分页补齐与墨水屏视觉收尾](eink-paging-and-polish.md) | in-progress | 68d9538c6 |
 
 已完成的规格见 [done/](done/README.md)。

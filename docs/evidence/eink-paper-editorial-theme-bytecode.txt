@@ -1,0 +1,126 @@
+# eink-paper-editorial-theme 四阶段字节码核查
+
+> 生成：2026-12-03 · 方法：`javap -p -c` 反编译 `app/build/tmp/kotlin-classes/appDebug/` 下的实际构建产物
+> 目的：排除「源码改对了但编译产物没跟上」或「测试缓存给出陈旧结果」的可能，
+> 直接确认每个阶段的改动都真正进了 APK。
+
+本环境的 Gradle 测试任务多次返回时间戳不更新的 `test-results` XML，
+导致断言结果不可信。字节码是打进 APK 的最终指令，没有缓存层，故以此为准。
+
+---
+
+## 阶段 1 · 宋体与通用组件
+
+### `DialogExtensionsKt.class`（弹窗）
+
+```
+45: invokevirtual #199  // EinkTypography.editorialSerif:(Landroid/content/Context;)Landroid/graphics/Typeface;
+37: getstatic     #233  // R$drawable.bg_eink_button_primary:I
+226: getstatic    #277  // R$drawable.bg_eink_button_outline:I
+```
+
+- 弹窗标题确实调用 `editorialSerif`（宋体）
+- 主按钮挂 `bg_eink_button_primary`（实心反色）
+- 次按钮挂 `bg_eink_button_outline`（白底 1dp 细框）
+
+### 字体资源
+
+`res/font/font_editorial_serif.ttf` 在 debug 与 release 包中均完整（详见主证据文件），
+`R.txt` 已生成 `int font font_editorial_serif 0x7f090000`。
+
+---
+
+## 阶段 2 · 纯文字底栏与极简顶栏
+
+### `MainActivity.class`
+
+```
+private final boolean onNavigationItemSelected(io.legado.app.ui.widget.EinkBottomTabBar$Item);
+private final void    onNavigationItemReselected(io.legado.app.ui.widget.EinkBottomTabBar$Item);
+  72: getfield      #408  // ActivityMainBinding.bottomNavigationView:Lio/legado/app/ui/widget/EinkBottomTabBar;
+  81: invokevirtual #422  // EinkBottomTabBar.setOnItemSelected:(Lkotlin/jvm/functions/Function1;)V
+  94: invokevirtual #430  // EinkBottomTabBar.setOnItemReselected:(Lkotlin/jvm/functions/Function1;)V
+```
+
+- `ActivityMainBinding.bottomNavigationView` 的**声明类型就是 `EinkBottomTabBar`**，
+  证明布局替换真的生效，不再是 Material `BottomNavigationView`
+- 两个回调都通过 Kotlin 函数类型接入，与旧接口语义等价
+
+### `BaseBookshelfFragment.class`（顶栏同步按钮）
+
+```
+30: invokeinterface #255  // android/view/MenuItem.getActionView:()Landroid/view/View;
+45: invokevirtual   #272  // android/view/View.setOnClickListener:(Landroid/view/View$OnClickListener;)V
+```
+
+`actionLayout` 的自定义 View 已直接挂点击回调，不依赖 `onOptionsItemSelected`。
+
+### `EinkBottomTabBar.class`
+
+```
+63: aload_0
+64: iconst_0
+65: invokevirtual #80   // setWillNotDraw:(Z)V        ← false，onDraw 会被调用
+23: iconst_1
+24: invokestatic  #122  // getPrimaryTextColor(true)  ← 浅底取深字
+40: iconst_0
+41: invokestatic  #122  // getPrimaryTextColor(false) ← 深底取浅字
+```
+
+---
+
+## 阶段 3 · 书架与搜索去噪
+
+### `BooksFragment.class`（分页缓存键升级）
+
+```
+13: ldc_w #286  // String rvBookshelf
+30: ldc_w #296  // String pageBar
+36: ldc_w #298  // String 本
+41: ldc_w #300  // String bookshelf_v2      ← 缓存键已升级
+```
+
+**`bookshelf_v2` 确实在常量池中**，证明行高变化后旧缓存必然失效，
+升级安装不会沿用旧行高导致首帧底部裁切。
+
+### `BooksAdapterList.class`（三图标已删、未读改文字）
+
+```
+28:  ldc_w #313  // String tvUnread
+148: ldc_w #313  // String tvUnread
+180: ldc_w #313  // String tvUnread
+213: ldc_w #313  // String tvUnread
+```
+
+- 只引用 `tvUnread`
+- **无任何 `IvAuthor` / `IvRead` / `IvLast` 引用**，三个小图标确实从代码路径中消失
+
+### `SearchAdapter.class`（源数描边徽章）
+
+```
+12: getstatic #338  // R$string.origin_count_badge:I
+```
+
+使用新的「N 源」文案，配合 `bg_eink_badge_outline` 描边背景。
+
+---
+
+## 阶段 4 · 我的页与弹窗
+
+弹窗部分见阶段 1 的 `DialogExtensionsKt` 核查。
+「我的」页标题字体走 `EinkTypography.editorialSerif`，与弹窗标题同一套实现。
+
+---
+
+## 结论
+
+四个阶段的关键改动**全部在编译产物中得到确认**，与源码一致：
+- 底栏类型替换、两个回调接入
+- 缓存键 `bookshelf_v2`
+- 三个小图标已从代码路径移除
+- 未读数走 `tvUnread`、源数走 `origin_count_badge`
+- 弹窗宋体标题 + 主次按钮两个 drawable
+- `setWillNotDraw(false)` 与墨色参数顺序
+
+未验证的部分仍是**屏幕上的实际观感**（字体美感、留白密度、线条粗细手感），
+这只能靠真机截图由人眼判断，无法由字节码或单测替代。

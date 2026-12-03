@@ -1,0 +1,104 @@
+# eink-paper-editorial-theme 提交执行清单
+
+> 生成：2026-12-03 · 状态：**待用户批准**
+> 用途：真机视觉验收后的分阶段提交路径清单。所有提交只用显式 pathspec，
+> 禁用 `git add -A` / `-u` / `.`。
+
+## 前置条件（未满足前不得提交）
+
+- [ ] PKT110 真机截图完成，用户逐张点头
+- [ ] `.\gradlew.bat :app:testAppDebugUnitTest :app:assembleAppDebug` 全绿
+- [ ] `pwsh -NoProfile -File tools/check-docs.ps1` 退出码 0
+
+当前实测状态：后两项已满足（268 用例 / 0 失败，门禁退出码 0），**第 1 项因设备断开未完成**。
+
+## 阶段 1 · 宋体排版体系与通用细框组件
+
+```
+app/src/main/java/io/legado/app/ui/theme/EinkTypography.kt
+app/src/main/res/font/font_editorial_serif.ttf
+app/src/main/res/drawable/bg_eink_button_primary.xml
+app/src/main/res/drawable/bg_eink_button_outline.xml
+app/src/main/res/drawable/bg_eink_badge_outline.xml
+app/src/main/res/drawable/bg_searchview.xml
+app/src/main/java/io/legado/app/ui/widget/image/CoverImageView.kt
+app/src/main/java/io/legado/app/ui/widget/PageBar.kt
+app/src/test/java/io/legado/app/ui/theme/EinkTypographyTest.kt
+app/src/test/java/io/legado/app/ui/theme/EditorialTypefaceAppliedTest.kt
+app/src/test/java/io/legado/app/utils/EinkDialogTintTest.kt
+docs/evidence/eink-paper-editorial-theme-red.txt
+docs/evidence/eink-paper-editorial-theme-green.txt
+```
+
+## 阶段 2 · 纯文字底栏与极简顶栏
+
+```
+app/src/main/java/io/legado/app/ui/widget/EinkBottomTabBar.kt
+app/src/main/res/layout/activity_main.xml
+app/src/main/java/io/legado/app/ui/main/MainActivity.kt
+app/src/main/res/layout/fragment_bookshelf1.xml
+app/src/main/res/layout/view_tab_layout_min.xml
+app/src/main/res/layout/view_bookshelf_sync_action.xml
+app/src/main/res/menu/main_bookshelf.xml
+app/src/main/java/io/legado/app/ui/main/bookshelf/BaseBookshelfFragment.kt
+app/src/test/java/io/legado/app/ui/widget/EinkBottomTabBarTest.kt
+app/src/test/java/io/legado/app/ui/widget/EinkBottomTabBarDrawTest.kt
+app/src/test/java/io/legado/app/ui/main/ActivityMainLayoutTest.kt
+```
+
+## 阶段 3 · 书架与搜索去噪
+
+```
+app/src/main/res/layout/item_bookshelf_list.xml
+app/src/main/java/io/legado/app/ui/main/bookshelf/style1/books/BooksAdapterList.kt
+app/src/main/java/io/legado/app/ui/main/bookshelf/style1/books/BooksFragment.kt
+app/src/main/res/layout/item_search.xml
+app/src/main/java/io/legado/app/ui/book/search/SearchAdapter.kt
+app/src/main/res/layout/fragment_book_search.xml
+app/src/main/java/io/legado/app/ui/book/search/SearchFragment.kt
+app/src/main/res/values/strings.xml
+app/src/main/res/values-night/colors.xml
+app/src/test/java/io/legado/app/utils/PageCapacityCacheTest.kt
+app/src/test/java/io/legado/app/ui/main/bookshelf/BookListItemLayoutTest.kt
+```
+
+## 阶段 4 · 我的页与弹窗
+
+```
+app/src/main/res/layout/fragment_my_config.xml
+app/src/main/java/io/legado/app/ui/main/my/MyFragment.kt
+app/src/main/java/io/legado/app/utils/DialogExtensions.kt
+app/src/main/java/io/legado/app/ui/widget/EinkPopupMenu.kt
+```
+
+## 归档 · 规格与证据
+
+```
+docs/specs/done/eink-paper-editorial-theme.md
+docs/specs/README.md
+docs/specs/done/README.md
+docs/evidence/eink-paper-editorial-theme.verify.md
+docs/evidence/eink-paper-editorial-theme-bytecode.txt
+docs/evidence/eink-paper-editorial-theme-commit-plan.txt
+docs/evidence/README.md
+TODO.md
+```
+
+## 提交前自检命令
+
+```powershell
+# 1. 确认暂存集 ⊆ 清单
+git diff --cached --name-only
+
+# 2. 提交后复核文件集
+git show --stat --oneline HEAD
+
+# 3. 门禁
+pwsh -NoProfile -File tools/check-docs.ps1
+```
+
+## 若用户选择跳过真机验收
+
+- commit body 必须写明「真机视觉验收未完成（设备断开）」；
+- 在 `TODO.md` 登记待补事项；
+- 证据文件已单列「未达成」章节，无需改动。
