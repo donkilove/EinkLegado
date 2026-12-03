@@ -21,7 +21,9 @@ import androidx.core.view.children
 import io.legado.app.R
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.backgroundColor
+import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.lib.theme.primaryTextColor
+import io.legado.app.utils.ColorUtils
 
 /**
  * 墨水屏无动画弹出菜单：同窗口 Overlay 瞬现、瞬隐，不走系统 `PopupWindow` 展开过渡动画。
@@ -90,7 +92,9 @@ object EinkPopupMenu {
         val context = anchor.context
         val density = context.resources.displayMetrics.density
         fun dp(v: Int) = (v * density).toInt()
-        val textColor = context.primaryTextColor
+        val textColor = context.getPrimaryTextColor(
+            ColorUtils.isColorLight(context.backgroundColor)
+        )
 
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -137,7 +141,8 @@ object EinkPopupMenu {
             shape = GradientDrawable.RECTANGLE
             setColor(context.backgroundColor)
             setStroke(dp(1).coerceAtLeast(1), textColor)
-            cornerRadius = dp(4).toFloat()
+            // 圆角 3dp：与搜索框（3dp）、弹窗按钮（2dp）收敛到同一档细微圆角
+            cornerRadius = dp(3).toFloat()
         }
 
         val container = ScrollView(context).apply {

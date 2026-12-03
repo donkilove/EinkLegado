@@ -12,6 +12,15 @@
         app:attachToActivity="false"
         app:title="@string/my" />
 
+    <!--
+        标题区下方的 1dp 通栏定界线：与书架顶栏、底栏线条形成一致的「书页边框」语言。
+        列表项本身仍由 PreferenceFragmentCompat 渲染，不在本次改造范围内。
+    -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/primaryText" />
+
     <LinearLayout
         android:id="@+id/pre_fragment"
         android:layout_width="match_parent"

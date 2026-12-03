@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.preference.Preference
@@ -15,6 +16,7 @@ import io.legado.app.base.BaseFragment
 import io.legado.app.constant.EventBus
 import io.legado.app.constant.PreferKey
 import io.legado.app.databinding.FragmentMyConfigBinding
+import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ThemeConfig
 import io.legado.app.lib.dialogs.selector
 import io.legado.app.lib.prefs.NameListPreference
@@ -42,6 +44,7 @@ import io.legado.app.utils.sendToClip
 import io.legado.app.utils.setEdgeEffectColor
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.viewbindingdelegate.viewBinding
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.ui.widget.setupPreferencePaging
 
 class MyFragment() : BaseFragment(R.layout.fragment_my_config), MainFragmentInterface,
@@ -122,6 +125,7 @@ class MyFragment() : BaseFragment(R.layout.fragment_my_config), MainFragmentInte
         } else {
             getString(R.string.my)
         }
+        applyEditorialTitle()
         binding.titleBar.toolbar.navigationIcon = if (onSubScreen) {
             ContextCompat.getDrawable(requireContext(), R.drawable.ic_arrow_back)
         } else {
@@ -133,6 +137,38 @@ class MyFragment() : BaseFragment(R.layout.fragment_my_config), MainFragmentInte
             }
         }
         backCallback.isEnabled = onSubScreen
+    }
+
+    /**
+     * 一级页面标题换成宋体（现代文库风）。
+     *
+     * Toolbar 的标题 TextView 没有公开的稳定 id 可查（`androidx.appcompat.R.id.toolbar_title`
+     * 在本项目的 AppCompat 版本里不可见），因此遍历子 View 找与 `toolbar.title` 文字相同的
+     * TextView。必须在 `setTitle` 之后调用：AppCompat 在标题首次非空时才创建该 TextView。
+     *
+     * 只有单个 TextView 的标题栏（本页形态）下这一策略是可靠的：
+     * 副标题此时为空，不存在两个同为标题文字的控件。
+     * 非墨水屏模式保持系统默认字体，不影响原有视觉。
+     */
+    private fun applyEditorialTitle() {
+        if (!AppConfig.isEInkMode) return
+        val toolbar = binding.titleBar.toolbar
+        val title = toolbar.title?.toString()
+        if (title.isNullOrEmpty()) return
+        val serif = EinkTypography.editorialSerifBold(requireContext())
+        // 用 post 延后到下一帧：AppCompat 的 Toolbar 在首次 setTitle 之后才会创建
+        // 标题 TextView，同步遍历时 childCount 可能还是 0，字体就白设了。
+        // 延后一帧既避开这个时序，也不影响用户感知。
+        toolbar.post {
+            for (i in 0 until toolbar.childCount) {
+                val child = toolbar.getChildAt(i)
+                if (child is TextView && child.text?.toString() == title) {
+                    child.typeface = serif
+                    child.textSize = 22f
+                    break
+                }
+            }
+        }
     }
 
     /**
