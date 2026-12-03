@@ -4,7 +4,6 @@ package io.legado.app.ui.main
 
 import android.os.Bundle
 import android.text.format.DateUtils
-import android.view.MenuItem
 import android.view.ViewGroup
 import androidx.activity.addCallback
 import androidx.activity.viewModels
@@ -15,7 +14,6 @@ import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentStatePagerAdapter
 import androidx.lifecycle.lifecycleScope
 import androidx.viewpager.widget.ViewPager
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import io.legado.app.BuildConfig
 import io.legado.app.R
 import io.legado.app.base.VMBaseActivity
@@ -43,6 +41,7 @@ import io.legado.app.ui.main.bookshelf.style1.BookshelfFragment1
 import io.legado.app.ui.main.explore.ExploreFragment
 import io.legado.app.ui.main.my.MyFragment
 import io.legado.app.ui.main.rss.RssFragment
+import io.legado.app.ui.widget.EinkBottomTabBar
 import io.legado.app.ui.widget.dialog.TextDialog
 import io.legado.app.ui.widget.text.BadgeView
 import io.legado.app.utils.isCreated
@@ -75,8 +74,6 @@ import kotlin.time.Duration.Companion.hours
  */
 @Suppress("PrivatePropertyName")
 class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
-    BottomNavigationView.OnNavigationItemSelectedListener,
-    BottomNavigationView.OnNavigationItemReselectedListener,
     MainViewModel.CallBack {
 
     override val binding by viewBinding(ActivityMainBinding::inflate)
@@ -193,18 +190,17 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
         }
     }
 
-    override fun onNavigationItemSelected(item: MenuItem): Boolean = binding.run {
-        val logicalId = MainTabRouter.logicalIdOfMenuItem(item.itemId) ?: return false
-        val targetIndex = realPositions.indexOf(logicalId)
+    private fun onNavigationItemSelected(item: EinkBottomTabBar.Item): Boolean = binding.run {
+        val targetIndex = realPositions.indexOf(item.id)
         if (targetIndex >= 0) {
             viewPagerMain.setCurrentItem(targetIndex, false)
         }
         return false
     }
 
-    override fun onNavigationItemReselected(item: MenuItem) {
-        when (item.itemId) {
-            R.id.menu_bookshelf -> {
+    private fun onNavigationItemReselected(item: EinkBottomTabBar.Item) {
+        when (item.id) {
+            idBookshelf -> {
                 if (System.currentTimeMillis() - bookshelfReselected > 300) {
                     bookshelfReselected = System.currentTimeMillis()
                 } else {
@@ -212,12 +208,12 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
                 }
             }
 
-            R.id.menu_search_page -> {
+            idSearch -> {
                 // 再次点击底栏「搜索」时，若停在搜索结果页则回到搜索历史输入态
                 (fragmentMap[idSearch] as? SearchFragment)?.handleBack()
             }
 
-            R.id.menu_discovery -> {
+            idExplore -> {
                 if (System.currentTimeMillis() - exploreReselected > 300) {
                     exploreReselected = System.currentTimeMillis()
                 } else {
@@ -225,7 +221,7 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
                 }
             }
 
-            R.id.menu_my_config -> {
+            idMy -> {
                 // 墨水屏专属：再次点击「我的」回到根页
                 (fragmentMap[idMy] as? MyFragment)?.resetToRoot()
             }
@@ -254,8 +250,8 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
         viewPagerMain.offscreenPageLimit = 4
         viewPagerMain.adapter = adapter
         viewPagerMain.addOnPageChangeListener(PageChangeCallback())
-        bottomNavigationView.setOnNavigationItemSelectedListener(this@MainActivity)
-        bottomNavigationView.setOnNavigationItemReselectedListener(this@MainActivity)
+        bottomNavigationView.onItemSelected = { onNavigationItemSelected(it) }
+        bottomNavigationView.onItemReselected = { onNavigationItemReselected(it) }
         if (AppConfig.isEInkMode) {
             bottomNavigationView.setBackgroundResource(R.drawable.bg_eink_border_top)
         }
@@ -406,10 +402,10 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
 
     override fun observeLiveBus() {
         viewModel.onUpBooksLiveData.observe(this) {
-            if (onUpBooksBadgeView == null) {
-                onUpBooksBadgeView = binding.bottomNavigationView.addBadgeView(0)
-            }
-            onUpBooksBadgeView!!.setBadgeCount(it)
+            // 底栏项数变化会重建子 View，徽章可能是 null，这里就地补建
+            val badge = onUpBooksBadgeView ?: binding.bottomNavigationView.addBadgeView(0)
+            onUpBooksBadgeView = badge
+            badge?.setBadgeCount(it)
         }
         observeEvent<String>(EventBus.RECREATE) {
             recreate()
@@ -417,8 +413,6 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
         observeEvent<Boolean>(EventBus.NOTIFY_MAIN) {
             binding.apply {
                 if (it) {
-                    bottomNavigationView.menu.clear()
-                    bottomNavigationView.inflateMenu(R.menu.main_bnv)
                     onUpBooksBadgeView = null
                 }
                 upBottomMenu()
@@ -436,11 +430,6 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
         val showDiscovery = AppConfig.showDiscovery
         val showRss = AppConfig.showRSS
         val showSearch = AppConfig.showSearchPage
-        binding.bottomNavigationView.menu.let { menu ->
-            menu.findItem(R.id.menu_discovery).isVisible = showDiscovery
-            menu.findItem(R.id.menu_rss).isVisible = showRss
-            menu.findItem(R.id.menu_search_page).isVisible = showSearch
-        }
         val newPositions = MainTabRouter.buildPositions(
             showSearch = showSearch,
             showDiscovery = showDiscovery,
@@ -449,12 +438,33 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
         realPositions.clear()
         realPositions.addAll(newPositions)
         bottomMenuCount = realPositions.size
+
+        // 项数变化会重建全部子 View，未读徽章引用随之失效，必须置空等待下次 observe 重建。
+        onUpBooksBadgeView = null
+        binding.bottomNavigationView.setItems(
+            realPositions.map { id ->
+                EinkBottomTabBar.Item(id, bottomTabTitle(id))
+            }
+        )
+        // 选中态跟随当前页，而不是跟随点击——配置变化重建时也要落在正确的一项上
+        binding.bottomNavigationView.setSelected(realPositions.getOrNull(pagePosition) ?: idBookshelf)
+
         if (pagePosition >= bottomMenuCount) {
             pagePosition = 0
             currentLogicalId = idBookshelf
             binding.viewPagerMain.setCurrentItem(0, false)
         }
         adapter.notifyDataSetChanged()
+    }
+
+    /** 逻辑页 id → 底栏显示文字。集中一处，避免标题在多个调用点各写一遍。 */
+    private fun bottomTabTitle(logicalId: Int): String = when (logicalId) {
+        idBookshelf -> getString(R.string.bookshelf)
+        idSearch -> getString(R.string.search)
+        idExplore -> getString(R.string.discovery)
+        idRss -> getString(R.string.rss)
+        idMy -> getString(R.string.my)
+        else -> ""
     }
 
     private fun upHomePage() {
@@ -477,8 +487,6 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
         return MainTabRouter.fragmentIdOf(id)
     }
 
-    private fun menuItemIdOf(logicalId: Int): Int? = MainTabRouter.menuItemIdOf(logicalId)
-
     private inner class PageChangeCallback : ViewPager.SimpleOnPageChangeListener() {
 
         override fun onPageSelected(position: Int) {
@@ -491,9 +499,7 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
                 (fragmentMap[idSearch] as? SearchFragment)?.onTabUnselected()
             }
 
-            menuItemIdOf(nextLogicalId)?.let {
-                binding.bottomNavigationView.menu.findItem(it)?.isChecked = true
-            }
+            binding.bottomNavigationView.setSelected(nextLogicalId)
             // 墨水屏专属：进入「我的」时回到根页，避免滞留在二级设置页
             if (nextLogicalId == idMy) {
                 (fragmentMap[idMy] as? MyFragment)?.resetToRoot()

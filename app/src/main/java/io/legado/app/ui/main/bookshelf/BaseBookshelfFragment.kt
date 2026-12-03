@@ -103,6 +103,10 @@ abstract class BaseBookshelfFragment(layoutId: Int) : VMBaseFragment<BookshelfVi
 
     override fun onCompatCreateOptionsMenu(menu: Menu) {
         menuInflater.inflate(R.menu.main_bookshelf, menu)
+        // 墨水屏下「同步」用 actionLayout 渲染成白底黑框按钮。
+        // actionLayout 是自定义 View，Toolbar 不会把点击转成 onOptionsItemSelected，
+        // 因此这里直接给该 View 挂点击回调（回调目标与菜单项路径完全相同，行为不分叉）。
+        menu.findItem(R.id.menu_sync)?.actionView?.setOnClickListener { syncNow() }
     }
 
     override fun onCompatOptionsItemSelected(item: MenuItem) {

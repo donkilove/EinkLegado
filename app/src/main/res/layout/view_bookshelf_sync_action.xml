@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    书架顶栏右侧「同步」按钮的 actionLayout：
+    白底 + 1dp 黑框 + 2dp 圆角的紧凑文字按钮，取代 Material 无框文字的松垮观感。
+    内边距压到 10dp 水平，避免在窄屏上把中间的 Tab 挤到换行。
+-->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tv_sync_action"
+    android:layout_width="wrap_content"
+    android:layout_height="28dp"
+    android:layout_marginEnd="6dp"
+    android:background="@drawable/bg_eink_button_outline"
+    android:gravity="center"
+    android:includeFontPadding="false"
+    android:minWidth="48dp"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
+    android:text="@string/sync_menu"
+    android:textColor="@color/primaryText"
+    android:textSize="13sp" />

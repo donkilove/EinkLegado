@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    书架顶栏的 Tab 区（NoAnimTabLayout 的子级样式）。
+    选中态用 2dp 纯色下划线表达，与底栏的极简下划线语言一致：
+    不加反色胶囊、不加圆角、不加水波纹。
+-->
 <com.google.android.material.tabs.TabLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/tab_layout"
@@ -8,5 +13,10 @@
     android:background="@android:color/transparent"
     app:tabBackground="@android:color/transparent"
     app:tabRippleColor="@android:color/transparent"
+    app:tabIndicatorHeight="2dp"
+    app:tabIndicatorColor="@color/primaryText"
+    app:tabIndicatorFullWidth="false"
+    app:tabIndicatorGravity="bottom"
     app:tabMaxWidth="100dp"
-    app:tabMinWidth="10dp" />
+    app:tabMinWidth="10dp"
+    app:tabMode="scrollable" />

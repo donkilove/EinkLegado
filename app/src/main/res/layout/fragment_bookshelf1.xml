@@ -13,6 +13,14 @@
         app:contentLayout="@layout/view_tab_layout_min"
         app:title="@string/bookshelf" />
 
+    <!--
+        顶栏与列表之间的 1dp 通栏定界线：与底栏顶部线条形成上下呼应的「书页边框」。
+    -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/primaryText" />
+
     <io.legado.app.ui.widget.NoAnimViewPager
         android:id="@+id/view_pager_bookshelf"
         android:layout_width="match_parent"

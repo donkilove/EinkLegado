@@ -13,14 +13,21 @@
         android:layout_weight="1"
         tools:ignore="SpeakableTextPresentCheck" />
 
-    <io.legado.app.lib.theme.view.ThemeBottomNavigationVIew
+    <!--
+        纯文字底栏：自绘 View，不给 Material 的图标区与反色胶囊留任何空间。
+        项数由「界面设置」里的三个开关动态决定，具体条目在 MainActivity.upBottomMenu() 里灌入。
+
+        高度用 wrap_content + minHeight=46dp 而不是写死 46dp：
+        MainActivity 的 insets 监听会 `view.bottomPadding = navigationBarHeight`，
+        在有手势条/导航栏的设备上给底栏补一圈底部内边距。
+        若高度写死，46dp 里有 24dp 被 inset 吃掉，15sp 的文字只剩 22dp 可用、会被裁切；
+        wrap_content 让底栏随 padding 自然长高，minHeight 保证无 inset 时仍是 46dp。
+    -->
+    <io.legado.app.ui.widget.EinkBottomTabBar
         android:id="@+id/bottom_navigation_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/background"
-        android:minHeight="50dp"
-        app:itemActiveIndicatorStyle="@color/transparent"
-        app:labelVisibilityMode="unlabeled"
-        app:menu="@menu/main_bnv" />
+        android:minHeight="46dp"
+        android:background="@color/background" />
 
 </LinearLayout>
