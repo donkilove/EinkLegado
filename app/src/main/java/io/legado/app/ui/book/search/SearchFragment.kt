@@ -556,12 +556,40 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
      */
     private fun showStartStop(show: Boolean) {
         binding.tvStartStop.isVisible = show
-        val density = resources.displayMetrics.density
-        val margin = if (show) (66 * density).toInt() else 0
-        // view_search 在标题栏内以 match_parent 铺满，直接改它的右外边距最直接，
-        // 不依赖 Toolbar 内部私有字段。
+        // 搜索框要同时让出「停止/继续」按钮与右侧 ⋮ 菜单的位置。
+        // 不靠硬编码 dp 猜：按钮宽度随文案（「停止」/「继续」）变化，
+        // 布局里已给它 48dp 右外边距避开 ⋮，这里量出它的实际宽度再叠加即可。
+        // 未布局完成时宽度为 0，退回到一个保守值，保证首帧不会压住按钮。
         val sv = binding.titleBar.findViewById<android.view.View>(R.id.search_view)
-        (sv?.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { lp ->
+            ?: return
+        val lp = sv.layoutParams as? android.view.ViewGroup.MarginLayoutParams ?: return
+        if (!show) {
+            if (lp.marginEnd != 0) {
+                lp.marginEnd = 0
+                sv.layoutParams = lp
+            }
+            return
+        }
+        val btn = binding.tvStartStop
+        if (btn.width > 0) {
+            applySearchEndMargin(sv, lp, btn.width)
+        } else {
+            // 首帧按钮还没量过，等它布局完再让位
+            btn.post { if (btn.width > 0) applySearchEndMargin(sv, lp, btn.width) }
+        }
+    }
+
+    /** 把搜索框右端收到按钮左侧，并留出按钮布局里已声明的 48dp ⋮ 让位。 */
+    private fun applySearchEndMargin(
+        sv: android.view.View,
+        lp: android.view.ViewGroup.MarginLayoutParams,
+        buttonWidth: Int
+    ) {
+        val density = resources.displayMetrics.density
+        val gap = (6 * density).toInt()          // 按钮自身 marginStart
+        val overflow = (48 * density).toInt()    // 给 Toolbar 的 ⋮ 让位
+        val margin = buttonWidth + gap + overflow
+        if (lp.marginEnd != margin) {
             lp.marginEnd = margin
             sv.layoutParams = lp
         }
