@@ -406,6 +406,32 @@ APK `legado_app_3.26.120318.apk` 33.32 MB 正常产出。
   在 `refreshIfReady()`（背景变化时）重算，`onDraw` 与文字着色直接读缓存。
 - **影响**：无行为变化，纯性能优化；268 用例仍全绿。
 
+## 真机视觉验收（PKT110，2026-12-03 补验）
+
+用户接回设备后完成全部截图验收。**设备型号 PKT110 / Android 14**，
+通过 `adb shell screencap -p /sdcard/tmp.png` + `adb pull` 获取（未用 exec-out 重定向）。
+
+| 截图 | 验证内容 | 结果 |
+|---|---|---|
+| [1-bookshelf](eink-paper-editorial-theme-1-bookshelf.png) | 书架日间：宋体书名、细框封面、无三图标、两行·元信息、0.5dp 分隔线、`1 / 2 · 共 10 本`、纯文字底栏 | ✅ 全部达成 |
+| [2-bookshelf-page2](eink-paper-editorial-theme-2-bookshelf-page2.png) | 第 2 页：`2 / 2 · 共 10 本`，4 本完整可见、**底部无裁切** | ✅ 缓存键升级生效 |
+| [3-search](eink-paper-editorial-theme-3-search.png) | 搜索页：白底 1dp 黑框 3dp 圆角搜索框、无黑色圆形 FAB | ✅ |
+| [4-my](eink-paper-editorial-theme-4-my.png) | 「我的」页：宋体加粗标题、标题下 1dp 通栏线、列表原生渲染 | ✅ |
+| [5-night](eink-paper-editorial-theme-5-night.png) | 夜间模式：黑底白字、宋体书名清晰、封面细框转白、分隔线可见、顶/底栏线条反白、选中下划线正常 | ✅ 全部反白正确 |
+| [6-dialog](eink-paper-editorial-theme-6-dialog.png) | 删除确认弹窗（夜间）：宋体标题、1dp 高对比外框、**无灰暗蒙层**、主按钮实心黑底白字、次按钮白底细框 | ✅ 主次分明 |
+
+### 验收中观察到的两点
+
+1. **`PageBar` 的「上一页/下一页」按钮不显示**：`EinkPager.init()` 里统一设了
+   `pageBar.showButtons = false`，书架翻页靠**水平滑动**（`NoAnimViewPager.onHorizontalSwipe`
+   转发给当前列表）。这是既有分页引擎的设计，非本次引入。
+   实测水平滑动可正常翻页（第 1 页→第 2 页）。
+   但规格 G2 文字要求「`‹ 上一页 | 1 / 2 · 共 10 本 | 下一页 ›`」，
+   实际呈现为纯页码——这一点与规格字面有偏差，需用户确认是否接受滑动翻页形态。
+2. **夜间模式需在应用内开启**（「我的」→「设置」→「主题设置」→「夜间模式」），
+   系统的 `cmd uimode night yes` 对本应用无效（墨水屏主题固定 `Theme.EInk`）。
+   验收时已切到夜间确认效果并还原为日间。
+
 ## release 构建的 R8 混淆验证
 
 debug 通过不代表 release 通过——`shrinkResources = true` + R8 混淆可能剥离或破坏新增代码。
@@ -444,13 +470,15 @@ debug 通过不代表 release 通过——`shrinkResources = true` + R8 混淆�
 
 ## 未达成 / 主动放弃
 
-- **真机截图（AC-6 部分）**：**用户于 2026-12-03 明确告知「设备我拿走了」，并授权直接提交。**
-  此前 PKT110 长期处于断开或锁屏状态（`mAwake=false, mDreamingLockscreen=true`），
-  adb 无法越过锁屏取到应用界面；`KEYCODE_WAKEUP` 可唤醒屏幕但仍在锁屏，
-  `uiautomator dump` 也只能拿到锁屏层。
-  因此 AC-1/AC-2/AC-3/AC-4/AC-5 的**视觉观感部分未经人眼确认**，
-  已在 `docs/specs/done/eink-paper-editorial-theme.md` 的映射表下方单列缺口说明，
-  并在 `TODO.md` 登记待补。用户计划次日真机试机后补验。
+- **真机截图（AC-6）**：**已于 2026-12-03 补验完成。** 用户接回 PKT110 后，
+  按日间书架 / 第 2 页 / 搜索页 / 我的页 / 夜间模式 / 删除确认弹窗六张截图逐项确认，
+  全部通过（见上节「真机视觉验收」）。
+  此前因设备断开/锁屏未能完成，已如实记录，现补验后该缺口关闭。
+- **规格 G2 的 `PageBar` 按钮形态与实现有偏差**：规格文字要求显示
+  `‹ 上一页 | N / M · 共 X 本 | 下一页 ›`，但 `EinkPager.init()` 统一设置
+  `showButtons = false`，实际只显示页码 `N / M · 共 X 本`，翻页靠水平滑动。
+  这是既有分页引擎的设计取舍，**非本次改造引入**；且水平滑动实测可用。
+  是否要改成可见按钮需用户决定（见 TODO T-12 备注）。
 - 阶段4「我的」页列表项样式：经用户确认，仅改标题区与分隔线，列表保持 Preference 原生渲染。
 - **Robolectric 像素级渲染验证已撤回**：此前导出底栏位图得到纯白图（PNG 仅 567 字节、逐行扫描零深色像素），
   曾判断为「该环境图形栈不可靠」并删除相关测试。**这个判断是错的**。真正原因是

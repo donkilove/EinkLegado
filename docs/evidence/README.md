@@ -130,3 +130,9 @@
 | [eink-paper-editorial-theme.verify.md](eink-paper-editorial-theme.verify.md) | eink-paper-editorial-theme | AC-1~AC-6 验收标准与验证结果对照（含四阶段落地摘要与残余风险） |
 | [eink-paper-editorial-theme-bytecode.txt](eink-paper-editorial-theme-bytecode.txt) | eink-paper-editorial-theme | 字节码级验证：证明 setWillNotDraw(false) 与 getPrimaryTextColor 参数顺序在编译产物中正确（绕开测试缓存） |
 | [eink-paper-editorial-theme-commit-plan.txt](eink-paper-editorial-theme-commit-plan.txt) | eink-paper-editorial-theme | 分阶段提交执行清单：四阶段显式 pathspec 文件集、前置条件与自检命令（待用户批准后执行） |
+| [eink-paper-editorial-theme-1-bookshelf.png](eink-paper-editorial-theme-1-bookshelf.png) | eink-paper-editorial-theme | 真机（PKT110）书架日间：宋体书名、细框封面、无三图标、两行·元信息、0.5dp 分隔线、纯文字底栏 |
+| [eink-paper-editorial-theme-2-bookshelf-page2.png](eink-paper-editorial-theme-2-bookshelf-page2.png) | eink-paper-editorial-theme | 真机（PKT110）书架第 2 页 `2 / 2 · 共 10 本`：4 本完整可见、底部无裁切，证明 bookshelf_v2 缓存键升级生效 |
+| [eink-paper-editorial-theme-3-search.png](eink-paper-editorial-theme-3-search.png) | eink-paper-editorial-theme | 真机（PKT110）搜索页：白底 1dp 黑框 3dp 圆角搜索框，右下角圆形黑色 FAB 已移除 |
+| [eink-paper-editorial-theme-4-my.png](eink-paper-editorial-theme-4-my.png) | eink-paper-editorial-theme | 真机（PKT110）「我的」页：宋体加粗标题 + 标题下 1dp 通栏线，列表项保持 Preference 原生渲染 |
+| [eink-paper-editorial-theme-5-night.png](eink-paper-editorial-theme-5-night.png) | eink-paper-editorial-theme | 真机（PKT110）夜间模式书架：黑底白字全部反白正确，封面细框转白、分隔线可见、顶底栏线条与选中下划线正常 |
+| [eink-paper-editorial-theme-6-dialog.png](eink-paper-editorial-theme-6-dialog.png) | eink-paper-editorial-theme | 真机（PKT110）删除确认弹窗（夜间）：宋体标题、1dp 外框、无灰暗蒙层、主按钮实心黑底白字 / 次按钮白底细框 |
