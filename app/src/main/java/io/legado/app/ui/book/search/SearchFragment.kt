@@ -123,6 +123,15 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
     private var precisionSearchMenuItem: MenuItem? = null
     private var isManualStopSearch = false
 
+    /**
+     * 本轮是否真的发起过搜索。
+     *
+     * 用于区分「搜完了、还有来源没搜完」与「页面刚打开、什么都没搜」这两种
+     * `isSearchLiveData == false` 的情形——后者不该显示「继续」按钮，
+     * 但 `SearchViewModel.hasMore` 默认是 true，只看它会导致误显示。
+     */
+    private var hasSearched = false
+
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         binding.llInputHelp.setBackgroundColor(backgroundColor)
         initToolbar()
@@ -508,6 +517,9 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
     }
 
     private fun startSearch() {
+        // 只要真正进入「搜索中」，就说明用户发起过搜索；
+        // 之后 searchFinally 才允许在「还有来源未搜完」时显示「继续」。
+        hasSearched = true
         binding.refreshProgressBar.visible()
         binding.refreshProgressBar.isAutoLoading = true
         binding.tvStartStop.text = getString(R.string.stop)
@@ -517,7 +529,15 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
     private fun searchFinally() {
         binding.refreshProgressBar.isAutoLoading = false
         binding.refreshProgressBar.gone()
-        if (!isManualStopSearch && viewModel.hasMore) {
+        // 只有在「本轮确实发起过搜索」且「还有来源没搜完」时才显示「继续」。
+        //
+        // 少了 hasSearched 这个条件会在页面首次打开时误显示：
+        // SearchViewModel.hasMore 的默认值是 true，而 isSearchLiveData 初始为 false，
+        // 观察者一注册就触发 searchFinally()，于是 !isManualStopSearch && hasMore
+        // 成立，用户什么都没搜就看到一个「继续」按钮。
+        // 原实现在右下角用不可见(invisible)的圆形 FAB，不易被察觉；
+        // 现在改成顶栏显著位置的白框按钮，这个误显示会非常扎眼。
+        if (hasSearched && !isManualStopSearch && viewModel.hasMore) {
             // 还有更多来源未搜完：按钮变「继续」，用户可以接着往下搜
             binding.tvStartStop.text = getString(R.string.continue_search)
             showStartStop(true)
