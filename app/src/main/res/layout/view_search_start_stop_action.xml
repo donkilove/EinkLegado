@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    搜索页「停止/继续」按钮的 actionLayout，做法与书架「同步」按钮完全一致
+    （见 view_bookshelf_sync_action.xml）。
+
+    为什么用 actionLayout 而不是在 fragment 布局里叠一个 TextView：
+    Toolbar 会把这个 View 放进自己的 action 容器里排版，
+    垂直位置与搜索框（同样是 Toolbar 的 contentLayout）天然对齐。
+    早前在 fragment_book_search.xml 里用 ConstraintLayout 约束到 title_bar，
+    因为 TitleBar 是 AppBarLayout、高度含状态栏 inset，先后出现偏高 66px、
+    偏低 46px 的错位，返工三次仍对不准。
+    交给 Toolbar 排版后这个问题从根上消失。
+-->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tv_start_stop_action"
+    android:layout_width="wrap_content"
+    android:layout_height="28dp"
+    android:layout_marginEnd="6dp"
+    android:background="@drawable/bg_eink_button_outline"
+    android:gravity="center"
+    android:includeFontPadding="false"
+    android:minWidth="48dp"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
+    android:text="@string/stop"
+    android:textColor="@color/primaryText"
+    android:textSize="13sp" />

@@ -3,6 +3,19 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="AlwaysShowAction">
 
+    <!--
+        停止/继续：与书架「同步」按钮同一套做法（actionLayout + always 常驻）。
+        默认隐藏（在 SearchFragment 里按搜索状态 setVisible 控制），
+        交给 Toolbar 排版后垂直位置自动与搜索框对齐。
+        点击回调不走 onOptionsItemSelected，而是在 onCreateOptionsMenu 里
+        直接给 actionView 挂监听——与 BaseBookshelfFragment 一致。
+    -->
+    <item
+        android:id="@+id/menu_start_stop"
+        android:title="@string/stop"
+        app:actionLayout="@layout/view_search_start_stop_action"
+        app:showAsAction="always" />
+
     <item
         android:id="@+id/menu_precision_search"
         android:checkable="true"

@@ -123,6 +123,15 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
     private var precisionSearchMenuItem: MenuItem? = null
     private var isManualStopSearch = false
 
+    /** 停止/继续按钮对应的菜单项（actionLayout 方案，与书架「同步」按钮一致）。 */
+    private var startStopMenuItem: MenuItem? = null
+
+    /** 按钮当前是否应显示；菜单重建时用它恢复状态。 */
+    private var startStopVisible = false
+
+    /** 按钮当前文案（「停止」或「继续」）。 */
+    private var startStopText: CharSequence? = null
+
     /**
      * 本轮是否真的发起过搜索。
      *
@@ -167,6 +176,15 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
         precisionSearchMenuItem = menu.findItem(R.id.menu_precision_search)
         precisionSearchMenuItem?.isChecked = getPrefBoolean(PreferKey.precisionSearch)
         upScopeMenu(menu)
+
+        // 停止/继续按钮做成 Toolbar 的 action，与书架「同步」按钮同一套做法。
+        // 交给 Toolbar 排版，垂直位置自动与同属 Toolbar 的搜索框对齐；
+        // actionLayout 是自定义 View，不会触发 onOptionsItemSelected，故直接挂监听。
+        startStopMenuItem = menu.findItem(R.id.menu_start_stop)
+        startStopMenuItem?.actionView?.setOnClickListener { onStartStopClicked() }
+        // 菜单每次重建都要把显隐恢复成当前状态，否则会闪一下再消失
+        startStopMenuItem?.isVisible = startStopVisible
+        updateActionViewState()
     }
 
     override fun onCompatOptionsItemSelected(item: MenuItem) {
@@ -264,6 +282,11 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
 
             override fun onQueryTextChange(newText: String): Boolean {
                 viewModel.stop()
+                // 输入内容变化 = 上一轮搜索作废，状态与按钮一并复位。
+                // 这是最可靠的复位点：清空输入框、改关键词、回到历史页都会走到这里。
+                // 早前只在 visibleInputHelp(true) 里复位，但那个入口还会被
+                // 「搜索中失焦」触发，无法区分，导致清空后按钮仍挂在顶栏。
+                hasSearched = false
                 showStartStop(false)
                 upHistory(newText.trim())
                 return false
@@ -316,21 +339,21 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
     }
 
     private fun initOtherView() {
-        // 停止/继续改为顶栏里的白底黑框扁平按钮，状态机与原来完全一致：
-        // 搜索中 → 点击停止；暂停且还有更多 → 点击继续。
-        binding.tvStartStop.setOnClickListener {
-            if (viewModel.isSearchLiveData.value == true) {
-                isManualStopSearch = true
-                viewModel.stop()
-                binding.refreshProgressBar.isAutoLoading = false
-            } else {
-                viewModel.search("")
-            }
-        }
-        if (isStandalone) {
-            binding.tvStartStop.applyNavigationBarMargin(true)
-        }
         binding.tvClearHistory.setOnClickListener { alertClearHistory() }
+    }
+
+    /**
+     * 停止/继续按钮的点击逻辑，状态机与改造前的 FAB 完全一致：
+     * 搜索中 → 停止；暂停且还有更多 → 继续搜索。
+     */
+    private fun onStartStopClicked() {
+        if (viewModel.isSearchLiveData.value == true) {
+            isManualStopSearch = true
+            viewModel.stop()
+            binding.refreshProgressBar.isAutoLoading = false
+        } else {
+            viewModel.search("")
+        }
     }
 
     private fun initData() {
@@ -522,8 +545,7 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
         hasSearched = true
         binding.refreshProgressBar.visible()
         binding.refreshProgressBar.isAutoLoading = true
-        binding.tvStartStop.text = getString(R.string.stop)
-        showStartStop(true)
+        showStartStop(true, getString(R.string.stop))
     }
 
     private fun searchFinally() {
@@ -535,64 +557,35 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
         // SearchViewModel.hasMore 的默认值是 true，而 isSearchLiveData 初始为 false，
         // 观察者一注册就触发 searchFinally()，于是 !isManualStopSearch && hasMore
         // 成立，用户什么都没搜就看到一个「继续」按钮。
-        // 原实现在右下角用不可见(invisible)的圆形 FAB，不易被察觉；
-        // 现在改成顶栏显著位置的白框按钮，这个误显示会非常扎眼。
         if (hasSearched && !isManualStopSearch && viewModel.hasMore) {
             // 还有更多来源未搜完：按钮变「继续」，用户可以接着往下搜
-            binding.tvStartStop.text = getString(R.string.continue_search)
-            showStartStop(true)
+            showStartStop(true, getString(R.string.continue_search))
         } else {
             showStartStop(false)
         }
     }
 
     /**
-     * 显示/隐藏「停止/继续」按钮，并同步给搜索框让出右侧空间。
+     * 显示/隐藏「停止/继续」按钮。
      *
-     * `contentLayout`（`view_search`）是 `match_parent`，会占满 Toolbar 可用宽度；
-     * 本按钮是外层 ConstraintLayout 的兄弟节点、从父容器右侧对齐，
-     * 若不让位就会**直接压在搜索框右端**，遮住用户正在输入的查询词。
-     * 因此显隐按钮的同时收窄搜索框右外边距。
+     * 按钮已改为 Toolbar 的 actionLayout（见 book_search.xml 的 menu_start_stop），
+     * 因此**不再需要手动给搜索框让位**——Toolbar 会把搜索框（contentLayout）与
+     * 这个 action 排在同一行、同一基准线上，重叠与错位问题从根上消失。
+     * 早前在外层 ConstraintLayout 里叠一个 TextView 并对 title_bar 做约束，
+     * 因为 TitleBar 是 AppBarLayout、高度含状态栏 inset，反复错位，已废弃。
      */
-    private fun showStartStop(show: Boolean) {
-        binding.tvStartStop.isVisible = show
-        // 搜索框要同时让出「停止/继续」按钮与右侧 ⋮ 菜单的位置。
-        // 不靠硬编码 dp 猜：按钮宽度随文案（「停止」/「继续」）变化，
-        // 布局里已给它 48dp 右外边距避开 ⋮，这里量出它的实际宽度再叠加即可。
-        // 未布局完成时宽度为 0，退回到一个保守值，保证首帧不会压住按钮。
-        val sv = binding.titleBar.findViewById<android.view.View>(R.id.search_view)
-            ?: return
-        val lp = sv.layoutParams as? android.view.ViewGroup.MarginLayoutParams ?: return
-        if (!show) {
-            if (lp.marginEnd != 0) {
-                lp.marginEnd = 0
-                sv.layoutParams = lp
-            }
-            return
-        }
-        val btn = binding.tvStartStop
-        if (btn.width > 0) {
-            applySearchEndMargin(sv, lp, btn.width)
-        } else {
-            // 首帧按钮还没量过，等它布局完再让位
-            btn.post { if (btn.width > 0) applySearchEndMargin(sv, lp, btn.width) }
-        }
+    private fun showStartStop(show: Boolean, text: CharSequence? = null) {
+        startStopVisible = show
+        if (text != null) startStopText = text
+        updateActionViewState()
     }
 
-    /** 把搜索框右端收到按钮左侧，并留出按钮布局里已声明的 48dp ⋮ 让位。 */
-    private fun applySearchEndMargin(
-        sv: android.view.View,
-        lp: android.view.ViewGroup.MarginLayoutParams,
-        buttonWidth: Int
-    ) {
-        val density = resources.displayMetrics.density
-        val gap = (6 * density).toInt()          // 按钮自身 marginStart
-        val overflow = (48 * density).toInt()    // 给 Toolbar 的 ⋮ 让位
-        val margin = buttonWidth + gap + overflow
-        if (lp.marginEnd != margin) {
-            lp.marginEnd = margin
-            sv.layoutParams = lp
-        }
+    /** 把当前状态同步到菜单项与它的 actionView。菜单可能尚未创建，需判空。 */
+    private fun updateActionViewState() {
+        val item = startStopMenuItem ?: return
+        item.isVisible = startStopVisible
+        val actionView = item.actionView as? android.widget.TextView ?: return
+        startStopText?.let { actionView.text = it }
     }
 
     override fun showBookInfo(name: String, author: String, bookUrl: String) {
