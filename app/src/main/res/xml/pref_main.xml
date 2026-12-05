@@ -2,12 +2,21 @@
 <!--
   墨水屏专属：入口按用途收进二级页，避免在电子纸上长距离滚动。
   各子项 key 保持不变，MyPreferenceFragment 的点击处理无需改动。
+
+  2026-12-05 重排（规格 docs/specs/my-page-reorder.md）：
+  - 拆掉「设置」二级页（mySettingScreen）：它只含「主题设置」「其它设置」两项，
+    属于纯多余层级，拆掉后两者各只需 1 次点击。
+  - WebDAV 设置由第 4 位提升到第 2 位：同步是本分支核心能力，书架右上角有常驻同步按钮。
+  - 「其它」改名「阅读与关于」：其内容为书签、阅读记录、关于、退出，前三项均与阅读相关。
+  - 根页 5 项必须一屏可见、不出翻页条（AC-4）。
+  详见 docs/specs/my-page-reorder.md
 -->
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:divider="@color/transparent"
     app:allowDividerBelow="false">
 
+    <!-- 1. 内容管理（二级页） -->
     <androidx.preference.PreferenceScreen
         android:layout="@layout/view_preference_screen"
         android:icon="@drawable/ic_cfg_source"
@@ -53,37 +62,37 @@
 
     </androidx.preference.PreferenceScreen>
 
-    <androidx.preference.PreferenceScreen
-        android:layout="@layout/view_preference_screen"
+    <!-- 2. WebDAV 设置（直接跳转，原第 4 位） -->
+    <io.legado.app.lib.prefs.Preference
+        android:icon="@drawable/ic_cfg_web"
+        android:key="web_dav_setting"
+        android:summary="@string/web_dav_set_s"
+        android:title="@string/web_dav_set"
+        app:iconSpaceReserved="false" />
+
+    <!-- 3. 主题设置（直接跳转，原「设置」二级页子项） -->
+    <io.legado.app.lib.prefs.Preference
         android:icon="@drawable/ic_cfg_theme"
-        android:key="mySettingScreen"
-        android:summary="@string/setting_s"
-        android:title="@string/setting"
-        app:iconSpaceReserved="false">
+        android:key="theme_setting"
+        android:summary="@string/theme_setting_s"
+        android:title="@string/theme_setting"
+        app:iconSpaceReserved="false" />
 
-        <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_cfg_theme"
-            android:key="theme_setting"
-            android:summary="@string/theme_setting_s"
-            android:title="@string/theme_setting"
-            app:iconSpaceReserved="false" />
+    <!-- 4. 其它设置（直接跳转，原「设置」二级页子项） -->
+    <io.legado.app.lib.prefs.Preference
+        android:icon="@drawable/ic_cfg_other"
+        android:key="setting"
+        android:summary="@string/other_setting_s"
+        android:title="@string/other_setting"
+        app:iconSpaceReserved="false" />
 
-        <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_cfg_other"
-            android:key="setting"
-            android:summary="@string/other_setting_s"
-            android:title="@string/other_setting"
-            app:allowDividerBelow="false"
-            app:iconSpaceReserved="false" />
-
-    </androidx.preference.PreferenceScreen>
-
+    <!-- 5. 阅读与关于（二级页，原「其它」） -->
     <androidx.preference.PreferenceScreen
         android:layout="@layout/view_preference_screen"
         android:icon="@drawable/ic_cfg_about"
         android:key="myOtherScreen"
-        android:summary="@string/other_s"
-        android:title="@string/other"
+        android:summary="@string/my_read_about_s"
+        android:title="@string/my_read_about"
         app:iconSpaceReserved="false">
 
         <io.legado.app.lib.prefs.Preference
@@ -113,14 +122,6 @@
             app:iconSpaceReserved="false" />
 
     </androidx.preference.PreferenceScreen>
-
-    <!-- WebDAV 设置 -->
-    <io.legado.app.lib.prefs.Preference
-        android:icon="@drawable/ic_cfg_web"
-        android:key="web_dav_setting"
-        android:summary="@string/web_dav_set_s"
-        android:title="@string/web_dav_set"
-        app:iconSpaceReserved="false" />
 
 
 </androidx.preference.PreferenceScreen>

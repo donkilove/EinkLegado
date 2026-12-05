@@ -1351,6 +1351,8 @@
     <!-- 设置页二级入口 -->
     <string name="my_content">Content</string>
     <string name="my_content_s">Book sources, catalog rules, replacements</string>
+    <string name="my_read_about">Reading &amp; About</string>
+    <string name="my_read_about_s">Bookmarks, reading records, about, exit</string>
     <string name="setting_s">Theme settings, other settings</string>
     <string name="other_s">Bookmarks, reading history, about</string>
     <string name="other_language_ui">Language &amp; Interface</string>

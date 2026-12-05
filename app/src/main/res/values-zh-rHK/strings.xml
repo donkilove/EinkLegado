@@ -65,6 +65,10 @@
     <string name="theme_setting_s">同主題/顏色相關的一些設定</string>
     <string name="other_setting">其它設定</string>
     <string name="other_setting_s">與功能相關的一些設定</string>
+    <string name="my_content">內容管理</string>
+    <string name="my_content_s">書源、目錄規則、替換淨化等</string>
+    <string name="my_read_about">閱讀與關於</string>
+    <string name="my_read_about_s">書籤、閱讀記錄、關於、退出</string>
     <string name="about">關於</string>
     <string name="donate">捐贈</string>
     <string name="exit">退出</string>

@@ -72,6 +72,8 @@
     <string name="theme_setting_s">Configuraciones relacionadas a los temas visuales</string>
     <string name="other_setting">Otros ajustes</string>
     <string name="other_setting_s">Algunas configuraciones relacionadas a su funcionamiento</string>
+    <string name="my_read_about">Lectura y acerca de</string>
+    <string name="my_read_about_s">Marcadores, registros de lectura, acerca de, salir</string>
     <string name="about">Acerca de</string>
     <string name="donate">Donaciones</string>
     <string name="exit">Sair</string>

@@ -1228,6 +1228,8 @@
     <!-- 设置页二级入口 -->
     <string name="my_content">内容管理</string>
     <string name="my_content_s">书源、目录规则、替换净化等</string>
+    <string name="my_read_about">阅读与关于</string>
+    <string name="my_read_about_s">书签、阅读记录、关于、退出</string>
     <string name="setting_s">主题设置、其它设置</string>
     <string name="other_s">书签、阅读记录、关于</string>
     <string name="other_language_ui">语言与界面</string>

@@ -71,6 +71,8 @@
     <string name="theme_setting_s">Một số cài đặt liên quan đến giao diện hoặc màu sắc</string>
     <string name="other_setting">Cài đặt khác</string>
     <string name="other_setting_s">Một số cài đặt liên quan đến chức năng</string>
+    <string name="my_read_about">Đọc và giới thiệu</string>
+    <string name="my_read_about_s">Dấu trang, lịch sử đọc, giới thiệu, thoát</string>
     <string name="about">Giới thiệu</string>
     <string name="donate">Ủng hộ</string>
     <string name="exit">Thoát</string>

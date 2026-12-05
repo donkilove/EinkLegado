@@ -6,6 +6,8 @@
 |---|---|---|---|
 | T-3 | 单元测试覆盖面仍然很窄 | 已有 286 个用例（本轮新增 `LegacySyncFilesCleanupTest` 10 个），但仓库 849 个主源文件里多数逻辑仍无测试。已确认 `innerRule` 为零调用点的死 API 未再投入；`ContentHelp.reSegment`（630 行启发式正文重排）因缺乏「何为正确分段」的判定标准而未测 | 优先补有明确对错标准、且有真实调用点的类；`reSegment` 若要测需先与用户定义验收标准 |
 | T-12 | 「现代文库风」改造：`PageBar` 按钮形态与规格字面有偏差 | 规则 G2 要求显示 `‹ 上一页 \| N / M · 共 X 本 \| 下一页 ›`，但 `EinkPager.init()` 统一设 `pageBar.showButtons = false`，实际只显示页码，翻页靠水平滑动。**这是既有分页引擎的取舍，非本次引入**，且水平滑动实测可用（第 1 页→第 2 页验证通过） | 若希望列表底部出现可见的翻页按钮，需改动 `EinkPager` 并重新评估与手势翻页的冲突；当前形态已能满足「看页码 + 滑动翻页」的实际使用 |
+| T-13 | 「退出」仍藏在「阅读与关于」二级页内，与该名称语义不搭 | 2026-12-05「我的」页重排（规格 `docs/specs/my-page-reorder.md`）时，用户明确要求「退出先归在里面，后面退出会做成按钮放到我的页面的右上角」。当前「阅读与关于」含书签、阅读记录、关于、退出四项，前三项均与阅读相关，「退出」是全局动作却藏在三级页里，且该页需 2 次点击才能到达 | 把「退出」改为「我的」页右上角按钮（`MyFragment` 已有 `onCompatCreateOptionsMenu` / `onCompatOptionsItemSelected` 空实现可挂载），并从 `pref_main.xml` 的 `myOtherScreen` 中移除 `exit` 项 |
+| T-14 | 4 个非中文语言包缺「内容管理」词条，显示成英文 | `values-ja-rJP` / `values-es-rES` / `values-pt-rBR` / `values-vi` 四个目录**从来就没有** `my_content` / `my_content_s`（`git show HEAD:` 可证，属既有缺口、非本轮引入），这四个语言的用户在「我的」页看到的是英文 `Content`。另外 `values-ja-rJP` 本身基本未翻译（1182 条字符串仅 110 个假名字符，`theme_setting` 等存的是英文） | 补齐四个目录的 `my_content` / `my_content_s`；`my_read_about` 的西/葡/越译文为人工翻译、未经母语校对，建议一并复核。是否补齐由用户决定（4 个词，另开一轮即可） |
 
 ## 已知约定（不是待办，改动这些代码前先读）
 

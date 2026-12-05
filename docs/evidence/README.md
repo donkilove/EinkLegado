@@ -151,3 +151,6 @@
 | [legacy-sync-files-cleanup.verify.md](legacy-sync-files-cleanup.verify.md) | legacy-sync-files-cleanup（依据 TODO.md T-8） | T-8 前提消失的核查依据、两个孤儿文件清理的 Red/Green、286 用例全量回归与未覆盖项 |
 | [legacy-sync-files-cleanup-1-after-cleanup.png](legacy-sync-files-cleanup-1-after-cleanup.png) | legacy-sync-files-cleanup | 真机（PKT110）清理后书架正常渲染，「全部」共 10 本，`sync_state.json` 已删除 |
 | [legacy-sync-files-cleanup-2-sync-ok.png](legacy-sync-files-cleanup-2-sync-ok.png) | legacy-sync-files-cleanup | 真机（PKT110）手动点「同步」后 `lastSuccessAt` 正常推进，无崩溃 |
+| [my-page-reorder.verify.md](my-page-reorder.verify.md) | my-page-reorder | 「我的」页重排的静态核查、286 用例、PKT110 真机 AC-1~AC-5 对照与未覆盖项 |
+| [my-page-reorder-1-root.png](my-page-reorder-1-root.png) | my-page-reorder | 真机（PKT110）根页 5 项新次序，一屏无翻页条，第 5 项已改名「阅读与关于」 |
+| [my-page-reorder-2-read-about.png](my-page-reorder-2-read-about.png) | my-page-reorder | 真机（PKT110）「阅读与关于」二级页，标题与返回箭头正常，4 个子项齐全 |
