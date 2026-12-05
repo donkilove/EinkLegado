@@ -131,4 +131,30 @@ class BookListItemLayoutTest {
             lp.width
         )
     }
+
+    @Test
+    fun `搜索结果简介为两行普通TextView且在架标记默认不占位`() {
+        val ctx = app()
+        val root = View.inflate(ctx, R.layout.item_search, null)
+        val intro = root.findViewById<TextView>(R.id.tv_introduce)!!
+        assertTrue(
+            "tv_introduce 必须是普通 TextView，不能用依赖固定高度的 MultilineTextView",
+            intro !is io.legado.app.ui.widget.text.MultilineTextView
+        )
+        assertEquals("简介最多显示 2 行", 2, intro.maxLines)
+
+        val origin = root.findViewById<TextView>(R.id.tv_origin_count)!!
+        assertEquals("源数徽章默认 GONE，避免发现页复用出现空框", View.GONE, origin.visibility)
+
+        val inBookshelf = root.findViewById<View>(R.id.iv_in_bookshelf)!!
+        assertEquals("在架圆点默认 GONE，不得缩进书名", View.GONE, inBookshelf.visibility)
+    }
+
+    @Test
+    fun `搜索历史标签使用极简描边且零缩放动画`() {
+        val ctx = app()
+        val tag = View.inflate(ctx, R.layout.item_search_tag, null) as TextView
+        assertNotNull("搜索标签必须有描边背景", tag.background)
+        assertNull("搜索标签不得挂 stateListAnimator 缩放动画", tag.stateListAnimator)
+    }
 }

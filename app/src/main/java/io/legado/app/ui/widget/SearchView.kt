@@ -13,8 +13,12 @@ import android.text.style.ImageSpan
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.widget.SearchView
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.DrawableCompat
 import io.legado.app.R
 import io.legado.app.utils.printOnDebug
 
@@ -25,6 +29,7 @@ class SearchView @JvmOverloads constructor(
 ) : SearchView(context, attrs) {
     private var mSearchHintIcon: Drawable? = null
     private var textView: TextView? = null
+    private var editFrameConfigured = false
 
     @SuppressLint("UseCompatLoadingForDrawables")
     override fun onLayout(
@@ -38,7 +43,27 @@ class SearchView @JvmOverloads constructor(
         try {
             if (textView == null) {
                 textView = findViewById(androidx.appcompat.R.id.search_src_text)
-                mSearchHintIcon = this.context.getDrawable(R.drawable.ic_search_hint)
+                mSearchHintIcon = this.context.getDrawable(R.drawable.ic_search_hint)?.mutate()?.also {
+                    DrawableCompat.setTint(it, ContextCompat.getColor(context, R.color.tv_text_summary))
+                }
+            }
+            if (!editFrameConfigured) {
+                editFrameConfigured = true
+                val dp8 = (8f * resources.displayMetrics.density).toInt()
+                val dp4 = (4f * resources.displayMetrics.density).toInt()
+                findViewById<View>(androidx.appcompat.R.id.search_edit_frame)?.let { frame ->
+                    (frame.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+                        lp.marginStart = dp8
+                        lp.marginEnd = dp4
+                        frame.layoutParams = lp
+                    }
+                }
+                textView?.apply {
+                    setPadding(dp4, 0, dp4, 0)
+                    includeFontPadding = false
+                    setTextColor(ContextCompat.getColor(context, R.color.primaryText))
+                    setHintTextColor(ContextCompat.getColor(context, R.color.tv_text_summary))
+                }
             }
             // 改变字体
             textView!!.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
@@ -60,8 +85,8 @@ class SearchView @JvmOverloads constructor(
         }
         val textSize = textView!!.textSize.toInt()
         mSearchHintIcon!!.setBounds(0, 0, textSize, textSize)
-        val ssb = SpannableStringBuilder("   ")
-        ssb.setSpan(CenteredImageSpan(mSearchHintIcon), 1, 2, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val ssb = SpannableStringBuilder("  ")
+        ssb.setSpan(CenteredImageSpan(mSearchHintIcon), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
         ssb.append(hintText)
         return ssb
     }

@@ -136,3 +136,9 @@
 | [eink-paper-editorial-theme-4-my.png](eink-paper-editorial-theme-4-my.png) | eink-paper-editorial-theme | 真机（PKT110）「我的」页：宋体加粗标题 + 标题下 1dp 通栏线，列表项保持 Preference 原生渲染 |
 | [eink-paper-editorial-theme-5-night.png](eink-paper-editorial-theme-5-night.png) | eink-paper-editorial-theme | 真机（PKT110）夜间模式书架：黑底白字全部反白正确，封面细框转白、分隔线可见、顶底栏线条与选中下划线正常 |
 | [eink-paper-editorial-theme-6-dialog.png](eink-paper-editorial-theme-6-dialog.png) | eink-paper-editorial-theme | 真机（PKT110）删除确认弹窗（夜间）：宋体标题、1dp 外框、无灰暗蒙层、主按钮实心黑底白字 / 次按钮白底细框 |
+
+| [search-editorial-fix-check.txt](search-editorial-fix-check.txt) | eink-paper-editorial-theme（搜索页修复） | 搜索页视觉修复构建、272 单测（31 套件 0 失败）、真机日/夜间验证与门禁记录 |
+| [search-editorial-fix-1-history.png](search-editorial-fix-1-history.png) | eink-paper-editorial-theme（搜索页修复） | 真机日间搜索历史：34dp 细框搜索栏、白底 1dp 细框历史标签（无灰胶囊/缩放动画）、0.5dp 分隔线 |
+| [search-editorial-fix-2-results.png](search-editorial-fix-2-results.png) | eink-paper-editorial-theme（搜索页修复） | 真机日间搜索结果：48×64dp 细框封面、宋体书名左对齐、N 源描边徽章、· 串联元信息、2 行完整简介 |
+| [search-editorial-fix-3-night-history.png](search-editorial-fix-3-night-history.png) | eink-paper-editorial-theme（搜索页修复） | 真机夜间反白搜索历史：黑底白框与输入框主题色对比清晰 |
+| [search-editorial-fix-4-night-results.png](search-editorial-fix-4-night-results.png) | eink-paper-editorial-theme（搜索页修复） | 真机夜间反白搜索结果与翻页栏：`‹ 上一页 | 1 / 3 · 共 18 本 | 下一页 ›` 与全项反白正常 |

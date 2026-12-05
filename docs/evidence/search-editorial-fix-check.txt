@@ -1,0 +1,38 @@
+# search-editorial-fix 验证日志（2026-12-05）
+
+规格参考：docs/specs/done/eink-paper-editorial-theme.md
+对比原型：eink-style-preview.html（细框封面 + 纯文字 + 极简下划线）
+
+## 修复要点
+1. 搜索顶栏：
+   - view_search.xml 高度调为 34dp，与 view_search_start_stop_action.xml 同高、同 3dp 圆角、同 1dp 细框，留出 6dp 间距；
+   - SearchFragment.kt 关闭 isSubmitButtonEnabled 消除多余框内提交箭头，关闭叉号与返回箭头着色改用 @color/primaryText；
+   - SearchView.kt 清理 search_edit_frame / search_src_text 边距，提示图标、文字与 hint 颜色显式绑定主题色。
+2. 搜索历史与书架直达区：
+   - 新增 item_search_tag.xml（bg_eink_button_outline，2dp 圆角，1dp 细框，无 stateListAnimator），替换 HistoryKeyAdapter 与 BookAdapter 的原版 16dp 灰胶囊 item_fillet_text.xml；
+   - fragment_book_search.xml 补充 16dp 水平留白、12sp 次级标题与 0.5dp 细分隔线。
+3. 搜索结果条目与封面细节：
+   - item_search.xml 封面改为 48dp×64dp（与书架页统一），取消 iv_in_bookshelf 左侧 invisible 占位使书名与正文严格左对齐；
+   - 右侧信息容器改为 wrap_content，tv_introduce 改用 2 行普通 TextView（避免 MultilineTextView 在 wrap_content 下算出 0 行），tv_origin_count 默认 GONE；
+   - SearchAdapter.kt 统一为三层结构：宋体加粗书名 + N 源描边徽章 / `[已在书架 · ]作者 · 分类…` / 2 行简介（去「作者：」「简介：」冗长前缀）；
+   - ExploreShowAdapter.kt 同步启用宋体书名并隐藏 tvOriginCount；
+   - CoverImageView.kt 将 outline 圆角由 12px 收敛至 borderRadius（2dp）。
+
+## 单元测试与构建
+命令：
+  $env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot'
+  $env:GRADLE_USER_HOME = 'D:\gradle-home'
+  .\gradlew.bat :app:testAppDebugUnitTest :app:assembleAppDebug --console=plain
+
+结果：
+  BUILD SUCCESSFUL in 48s
+  Suites: 31, Tests: 272, Failures/Errors: 0
+  APK: app/build/outputs/apk/app/debug/legado_app_3.26.120511.apk
+
+## 真机验证（WWZHIBUKSKCM5LGA）
+- adb install -r legado_app_3.26.120511.apk -> Success
+- 日间搜索历史（search-editorial-fix-1-history.png）：34dp 细框搜索栏 + 白底 1dp 细框历史标签 + 0.5dp 分隔线
+- 日间搜索结果（search-editorial-fix-2-results.png）：48×64dp 细框封面 + 宋体书名左对齐 + N 源描边徽章 + · 元信息 + 2 行简介
+- 夜间搜索历史（search-editorial-fix-3-night-history.png）：反白主题高对比，无暗底暗字或白底白字
+- 夜间搜索结果与翻页（search-editorial-fix-4-night-results.png）：6 本完整展示无裁切 + PageBar `‹ 上一页 | 1 / 3 · 共 18 本 | 下一页 ›`
+- adb shell logcat -d AndroidRuntime:E *:S | Select-String "legado" -> 0 崩溃

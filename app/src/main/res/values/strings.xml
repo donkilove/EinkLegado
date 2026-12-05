@@ -154,6 +154,9 @@
     <string name="continue_search">继续</string>
     <!-- 搜索结果源数描边徽章，如「12 源」 -->
     <string name="origin_count_badge">%1$d 源</string>
+    <!-- 搜索结果元信息里的在架提示与空简介提示 -->
+    <string name="in_bookshelf">In bookshelf</string>
+    <string name="intro_empty">No introduction</string>
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>
     <string name="set_timer">Timer</string>

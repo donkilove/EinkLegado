@@ -3,7 +3,6 @@ package io.legado.app.ui.book.search
 import android.content.Context
 import android.os.Bundle
 import android.view.ViewGroup
-import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import io.legado.app.R
 import io.legado.app.base.adapter.DiffRecyclerAdapter
@@ -87,11 +86,11 @@ class SearchAdapter(context: Context, val callBack: CallBack) :
             // 列表每滚动一屏要绑 N 条，每次新建 Typeface 会造成不必要的分配。
             tvName.typeface = EinkTypography.editorialSerifBold(context)
             tvName.text = searchBook.name
+            ivInBookshelf.gone()
             upAuthorLine(binding, searchBook)
-            ivInBookshelf.isVisible = callBack.isInBookshelf(searchBook)
             upOriginCount(binding, searchBook.origins.size)
-            upLasted(binding, searchBook.latestChapterTitle)
-            tvIntroduce.text = searchBook.trimIntro(context)
+            tvLasted.gone()
+            upIntro(binding, searchBook)
             ivCover.load(
                 searchBook,
                 AppConfig.loadCoverOnlyWifi
@@ -100,17 +99,36 @@ class SearchAdapter(context: Context, val callBack: CallBack) :
     }
 
     /**
-     * 元信息第一行：`作者 · 分类1 · 分类2`。
+     * 元信息行：`[已在书架 · ]作者 · 分类1 · 分类2`。
      *
-     * 原本分类用实心 accent 色块渲染，电子纸上是一串墨块；
-     * 改为中点串联的纯文字后信息密度不变、视觉干扰归零。
+     * 去掉冗长的「作者：」前缀与实心色块标签，改为中点串联的纯文字，
+     * 保持与预览稿一致的三层极简结构。
      */
     private fun upAuthorLine(binding: ItemSearchBinding, searchBook: SearchBook) {
         val parts = buildList {
-            add(context.getString(R.string.author_show, searchBook.author))
+            if (callBack.isInBookshelf(searchBook)) {
+                add(context.getString(R.string.in_bookshelf))
+            }
+            if (searchBook.author.isNotBlank()) {
+                add(searchBook.author.trim())
+            }
             addAll(searchBook.getKindList().filter { it.isNotBlank() })
         }
-        binding.tvAuthor.text = parts.joinToString(" · ")
+        if (parts.isEmpty()) {
+            binding.tvAuthor.gone()
+        } else {
+            binding.tvAuthor.text = parts.joinToString(" · ")
+            binding.tvAuthor.visible()
+        }
+    }
+
+    private fun upIntro(binding: ItemSearchBinding, searchBook: SearchBook) {
+        val cleanIntro = searchBook.intro?.trim()?.replace(WHITESPACE_REGEX, " ")
+        binding.tvIntroduce.text = when {
+            !cleanIntro.isNullOrEmpty() -> cleanIntro
+            !searchBook.latestChapterTitle.isNullOrBlank() -> "最新 · ${searchBook.latestChapterTitle?.trim()}"
+            else -> context.getString(R.string.intro_empty)
+        }
     }
 
     /** 源数徽章：白底黑框描边 + 「N 源」文字，取代实心色块。 */
@@ -128,10 +146,9 @@ class SearchAdapter(context: Context, val callBack: CallBack) :
             bundle.keySet().forEach {
                 when (it) {
                     "origins" -> upOriginCount(binding, searchBook.origins.size)
-                    "last" -> upLasted(binding, searchBook.latestChapterTitle)
-                    "intro" -> tvIntroduce.text = searchBook.trimIntro(context)
-                    "kind" -> upAuthorLine(binding, searchBook)
-                    "isInBookshelf" -> ivInBookshelf.isVisible = callBack.isInBookshelf(searchBook)
+                    "last" -> if (searchBook.intro.isNullOrBlank()) upIntro(binding, searchBook)
+                    "intro" -> upIntro(binding, searchBook)
+                    "kind", "isInBookshelf" -> upAuthorLine(binding, searchBook)
                     "cover" -> ivCover.load(
                         searchBook,
                         false
@@ -141,16 +158,8 @@ class SearchAdapter(context: Context, val callBack: CallBack) :
         }
     }
 
-    private fun upLasted(binding: ItemSearchBinding, latestChapterTitle: String?) {
-        binding.run {
-            if (latestChapterTitle.isNullOrEmpty()) {
-                tvLasted.gone()
-            } else {
-                tvLasted.text =
-                    context.getString(R.string.lasted_show, latestChapterTitle)
-                tvLasted.visible()
-            }
-        }
+    private companion object {
+        val WHITESPACE_REGEX = Regex("\\s+")
     }
 
     interface CallBack {

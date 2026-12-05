@@ -4,144 +4,170 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/bg_item_focused_on_tv"
+    android:paddingStart="14dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="14dp"
     android:scrollbars="none">
 
     <io.legado.app.ui.widget.image.CoverImageView
         android:id="@+id/iv_cover"
-        android:layout_width="80dp"
-        android:layout_height="110dp"
-        android:layout_margin="8dp"
+        android:layout_width="48dp"
+        android:layout_height="64dp"
+        android:layout_marginBottom="12dp"
         android:contentDescription="@string/img_cover"
         android:scaleType="centerCrop"
         android:scrollbars="none"
         android:src="@drawable/image_cover_default"
         android:transitionName="img_cover"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/vw_divider"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.0"
         tools:ignore="UnusedAttribute" />
 
-    <io.legado.app.ui.widget.image.CircleImageView
-        android:id="@+id/iv_in_bookshelf"
-        android:layout_width="8dp"
-        android:layout_height="8dp"
-        android:layout_margin="8dp"
-        android:scaleType="centerCrop"
-        android:scrollbars="none"
-        android:src="@color/md_green_600"
-        android:visibility="invisible"
-        app:layout_constraintLeft_toRightOf="@id/iv_cover"
-        app:layout_constraintTop_toTopOf="@id/tv_name" />
-
     <!--
-        源数徽章：由实心 accent 色 BadgeView 改为白底 1dp 黑框描边标签「N 源」。
-        实心色块在电子纸上是一团墨，描边徽章零填充、只留轮廓，符合极简定界语言。
+        源数徽章：白底 1dp 细框描边标签「N 源」。
+        默认 gone，防止复用的发现页列表出现空框；SearchAdapter 按来源数控制显隐。
     -->
     <TextView
         android:id="@+id/tv_origin_count"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:layout_marginEnd="12dp"
         android:background="@drawable/bg_eink_badge_outline"
+        android:fontFeatureSettings="tnum"
+        android:gravity="center"
         android:includeFontPadding="false"
         android:minWidth="32dp"
         android:paddingStart="6dp"
-        android:paddingTop="1dp"
+        android:paddingTop="2dp"
         android:paddingEnd="6dp"
-        android:paddingBottom="1dp"
-        android:gravity="center"
+        android:paddingBottom="2dp"
         android:textColor="@color/primaryText"
         android:textSize="11sp"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:text="12 源" />
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/tv_name"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tv_name"
+        tools:text="12 源"
+        tools:visibility="visible" />
+
+    <!--
+        兼容保留：ExploreShowAdapter 仍通过 binding.ivInBookshelf 引用。
+        放在书名右侧、源数左侧且默认 gone，不再把书名顶歪，也去掉原版绿色圆点。
+    -->
+    <io.legado.app.ui.widget.image.CircleImageView
+        android:id="@+id/iv_in_bookshelf"
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:layout_marginEnd="6dp"
+        android:scaleType="centerCrop"
+        android:scrollbars="none"
+        android:src="@color/primaryText"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/tv_name"
+        app:layout_constraintEnd_toStartOf="@id/tv_origin_count"
+        app:layout_constraintTop_toTopOf="@id/tv_name" />
 
     <TextView
         android:id="@+id/tv_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_margin="8dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="8dp"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:maxLines="1"
         android:scrollbars="none"
         android:singleLine="true"
-        android:text="@string/app_name"
         android:textColor="@color/primaryText"
         android:textSize="16sp"
-        app:layout_constraintEnd_toStartOf="@id/tv_origin_count"
-        app:layout_constraintStart_toEndOf="@+id/iv_in_bookshelf"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@id/iv_in_bookshelf"
+        app:layout_constraintStart_toEndOf="@id/iv_cover"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_goneMarginEnd="8dp"
+        tools:text="五鬼抬棺" />
 
+    <!--
+        使用 wrap_content 而非 0dp 锁死在封面底边，确保 48×64dp 紧凑封面下
+        元信息与 2 行简介不被裁剪，且支持变量行高分页精准测量。
+    -->
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="3dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="12dp"
         android:orientation="vertical"
         android:scrollbars="none"
-        app:layout_constraintBottom_toBottomOf="@id/iv_cover"
-        app:layout_constraintLeft_toRightOf="@+id/iv_cover"
-        app:layout_constraintRight_toRightOf="@id/tv_name"
-        app:layout_constraintTop_toBottomOf="@+id/tv_name">
+        app:layout_constraintBottom_toTopOf="@id/vw_divider"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/iv_cover"
+        app:layout_constraintTop_toBottomOf="@id/tv_name"
+        app:layout_constraintVertical_bias="0.0">
 
-        <!--
-            元信息第一行：作者 · 分类1 · 分类2 ...
-            原来是独立的三行（作者 / 实心色块标签栏 / 最新章节），
-            色块标签在电子纸上是一串墨块，改为「·」中点串联的纯文字。
-        -->
         <TextView
             android:id="@+id/tv_author"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:lines="1"
+            android:includeFontPadding="false"
+            android:maxLines="1"
             android:scrollbars="none"
-            android:text="@string/author"
+            android:singleLine="true"
             android:textColor="@color/tv_text_summary"
-            android:textSize="12sp" />
+            android:textSize="12sp"
+            tools:text="虚宁尚 · 51万字 · 完结 · 5.8" />
 
+        <!-- 兼容保留：ExploreShowAdapter 复用；SearchAdapter 隐藏以保持三层极简信息 -->
         <TextView
             android:id="@+id/tv_lasted"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:ellipsize="end"
-            android:lines="1"
+            android:includeFontPadding="false"
+            android:maxLines="1"
             android:scrollbars="none"
-            android:text="@string/last_read"
+            android:singleLine="true"
             android:textColor="@color/tv_text_summary"
-            android:textSize="12sp" />
+            android:textSize="12sp"
+            android:visibility="gone" />
 
-        <!--
-            兼容保留：发现页（ExploreShowAdapter）复用本布局并调用 llKind.setLabels()，
-            搜索页已改为「·」串联纯文字故不再使用。保持 gone，避免影响发现页之外的范围。
-        -->
+        <!-- 兼容保留：发现页（ExploreShowAdapter）复用本布局并调用 llKind.setLabels() -->
         <io.legado.app.ui.widget.LabelsBar
             android:id="@+id/ll_kind"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:orientation="horizontal"
             android:scrollbars="none"
             android:visibility="gone" />
 
-        <io.legado.app.ui.widget.text.MultilineTextView
+        <TextView
             android:id="@+id/tv_introduce"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
             android:ellipsize="end"
+            android:lineSpacingMultiplier="1.2"
+            android:maxLines="2"
             android:scrollbars="none"
-            android:text="@string/book_intro"
-            android:textColor="@color/primaryText"
-            android:textSize="12sp" />
+            android:textColor="@color/tv_text_summary"
+            android:textSize="12sp"
+            tools:text="上个世纪八十年代，在山西境内，有一个名叫五阴县的地方，张家世代以木匠为生……" />
 
     </LinearLayout>
 
-    <!-- 条目间 0.5dp 极细分隔线，取代卡片阴影与多余留白 -->
+    <!-- 条目间 0.5dp 极细分隔线 -->
     <View
         android:id="@+id/vw_divider"
         android:layout_width="0dp"
         android:layout_height="0.5dp"
         android:background="@color/divider"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintLeft_toLeftOf="@+id/iv_cover"
-        app:layout_constraintRight_toRightOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@id/tv_name" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

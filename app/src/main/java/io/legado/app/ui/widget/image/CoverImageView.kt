@@ -108,7 +108,7 @@ class CoverImageView @JvmOverloads constructor(
         super.onSizeChanged(w, h, oldw, oldh)
         outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
-                outline.setRoundRect(0, 0, w, h, 12f)
+                outline.setRoundRect(0, 0, w, h, borderRadius)
             }
         }
         clipToOutline = true

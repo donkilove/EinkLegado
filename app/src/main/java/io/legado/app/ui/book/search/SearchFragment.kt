@@ -159,8 +159,9 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
     private fun initToolbar() {
         setSupportToolbar(binding.titleBar.toolbar)
         if (isStandalone) {
+            val inkColor = ContextCompat.getColor(requireContext(), R.color.primaryText)
             val backIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_arrow_back)?.mutate()
-            backIcon?.setTint(primaryTextColor)
+            backIcon?.setTint(inkColor)
             binding.titleBar.toolbar.navigationIcon = backIcon
             binding.titleBar.toolbar.setNavigationOnClickListener {
                 requireActivity().onBackPressedDispatcher.onBackPressed()
@@ -262,8 +263,8 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
     }
 
     private fun initSearchView() {
-        searchView.applyTint(primaryTextColor)
-        searchView.isSubmitButtonEnabled = true
+        searchView.applyTint(ContextCompat.getColor(requireContext(), R.color.primaryText))
+        searchView.isSubmitButtonEnabled = false
         searchView.queryHint = getString(R.string.search_book_key)
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String): Boolean {

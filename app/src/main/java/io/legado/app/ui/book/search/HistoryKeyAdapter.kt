@@ -5,13 +5,13 @@ import android.view.ViewGroup
 import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.data.entities.SearchKeyword
-import io.legado.app.databinding.ItemFilletTextBinding
+import io.legado.app.databinding.ItemSearchTagBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.widget.anima.explosion_field.ExplosionField
 import splitties.views.onLongClick
 
 class HistoryKeyAdapter(activity: Activity, val callBack: CallBack) :
-    RecyclerAdapter<SearchKeyword, ItemFilletTextBinding>(activity) {
+    RecyclerAdapter<SearchKeyword, ItemSearchTagBinding>(activity) {
 
     private val explosionField by lazy { ExplosionField.attach2Window(activity) }
 
@@ -19,13 +19,13 @@ class HistoryKeyAdapter(activity: Activity, val callBack: CallBack) :
         return position.toLong()
     }
 
-    override fun getViewBinding(parent: ViewGroup): ItemFilletTextBinding {
-        return ItemFilletTextBinding.inflate(inflater, parent, false)
+    override fun getViewBinding(parent: ViewGroup): ItemSearchTagBinding {
+        return ItemSearchTagBinding.inflate(inflater, parent, false)
     }
 
     override fun convert(
         holder: ItemViewHolder,
-        binding: ItemFilletTextBinding,
+        binding: ItemSearchTagBinding,
         item: SearchKeyword,
         payloads: MutableList<Any>
     ) {
@@ -34,7 +34,7 @@ class HistoryKeyAdapter(activity: Activity, val callBack: CallBack) :
         }
     }
 
-    override fun registerListener(holder: ItemViewHolder, binding: ItemFilletTextBinding) {
+    override fun registerListener(holder: ItemViewHolder, binding: ItemSearchTagBinding) {
         holder.itemView.apply {
             setOnClickListener {
                 getItemByLayoutPosition(holder.layoutPosition)?.let {
