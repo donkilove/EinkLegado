@@ -10,5 +10,6 @@
 | [墨水屏全链路去动画](eink-zero-animation.md) | in-progress | 60fb1b923 |
 | [剩余高频列表分页补齐与墨水屏视觉收尾](eink-paging-and-polish.md) | in-progress | 68d9538c6 |
 | [「我的」页入口重排：拆掉设置二级页](my-page-reorder.md) | in-progress | 待提交 |
+| [语言包精简：删除 4 个半成品语言包](locale-slim-down.md) | in-progress | 待提交 |
 
 已完成的规格见 [done/](done/README.md)。

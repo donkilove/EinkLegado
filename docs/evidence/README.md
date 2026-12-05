@@ -154,3 +154,6 @@
 | [my-page-reorder.verify.md](my-page-reorder.verify.md) | my-page-reorder | 「我的」页重排的静态核查、286 用例、PKT110 真机 AC-1~AC-5 对照与未覆盖项 |
 | [my-page-reorder-1-root.png](my-page-reorder-1-root.png) | my-page-reorder | 真机（PKT110）根页 5 项新次序，一屏无翻页条，第 5 项已改名「阅读与关于」 |
 | [my-page-reorder-2-read-about.png](my-page-reorder-2-read-about.png) | my-page-reorder | 真机（PKT110）「阅读与关于」二级页，标题与返回箭头正常，4 个子项齐全 |
+| [locale-slim-down.verify.md](locale-slim-down.verify.md) | locale-slim-down | 删除 4 个半成品语言包的引用核查、286 用例、PKT110 真机三语与日语回退验证、附带发现 |
+| [locale-slim-down-1-traditional.png](locale-slim-down-1-traditional.png) | locale-slim-down | 真机（PKT110）繁体中文「我的」页，补齐的「內容管理」「閱讀與關於」正常显示 |
+| [locale-slim-down-2-english.png](locale-slim-down-2-english.png) | locale-slim-down | 真机（PKT110）英文「我的」页，「Reading & About」正确，无中文混入 |
