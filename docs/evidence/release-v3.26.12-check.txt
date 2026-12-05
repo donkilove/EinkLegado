@@ -4,6 +4,7 @@
 命令：.\gradlew.bat :app:testAppDebugUnitTest --console=plain
 结果：BUILD SUCCESSFUL in 1m 52s / EXIT=0
 套件数 32 / 用例 286 / 失败 0 / 错误 0 / 跳过 0
+（注：本次发布未改动任何 Kotlin/Java/资源代码，单测结果与归档前的 286 用例一致）
 
 —— AC-7 文档门禁 ——
 命令：pwsh -NoProfile -File tools/check-docs.ps1
