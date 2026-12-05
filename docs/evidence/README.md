@@ -157,3 +157,4 @@
 | [locale-slim-down.verify.md](locale-slim-down.verify.md) | locale-slim-down | 删除 4 个半成品语言包的引用核查、286 用例、PKT110 真机三语与日语回退验证、附带发现 |
 | [locale-slim-down-1-traditional.png](locale-slim-down-1-traditional.png) | locale-slim-down | 真机（PKT110）繁体中文「我的」页，补齐的「內容管理」「閱讀與關於」正常显示 |
 | [locale-slim-down-2-english.png](locale-slim-down-2-english.png) | locale-slim-down | 真机（PKT110）英文「我的」页，「Reading & About」正确，无中文混入 |
+| [values-english-and-locale-gaps.verify.md](values-english-and-locale-gaps.verify.md) | values-english-and-locale-gaps | 四语言包对齐 1342 条、三语无对方语言混入、占位符完整性、286 用例；**真机三语因设备锁屏未完成** |
