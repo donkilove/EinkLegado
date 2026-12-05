@@ -1,0 +1,29 @@
+== tag 与 Release 核验 2026-12-05 22:21:34 ==
+
+—— AC-9 annotated tag ——
+git cat-file -p v3.26.120522 ：
+object f27a20dca1dd13c773f30e1b786355ccf2b3ce17
+type commit
+tag v3.26.120522
+tagger donkilove <2415727982@qq.com> 1796480456 +0800
+
+Release v3.26.120522 (我的页重组 · 三语对齐 · 旧版残留清理)
+
+tag 指向提交：f27a20dca1dd13c773f30e1b786355ccf2b3ce17
+HEAD：          f27a20dca1dd13c773f30e1b786355ccf2b3ce17
+两者一致：True
+
+—— 远端 tag（git ls-remote --tags origin）——
+b277e9f94f28ff27fb3a1b27d435272a3453977d	refs/tags/v3.26.120513
+3c50f40928811d6acbee9ef4d3123d4834e0ff91	refs/tags/v3.26.120513^{}
+c5650524f32cdc68b12ea9536cf9925c4d42c942	refs/tags/v3.26.120522
+f27a20dca1dd13c773f30e1b786355ccf2b3ce17	refs/tags/v3.26.120522^{}
+
+—— 远端 main 分支 ——
+f27a20dca1dd13c773f30e1b786355ccf2b3ce17	refs/heads/main
+—— AC-10 GitHub Release ——
+{"assets":[{"apiUrl":"https://api.github.com/repos/donkilove/EinkLegado/releases/assets/836965277","contentType":"application/vnd.android.package-archive","createdAt":"2026-12-05T14:21:24Z","digest":"sha256:2b7cf0d2e5c433bab1b035abdeaf503ac015a249c0e9073aa2a0cb5e099e8762","downloadCount":0,"id":"RA_kwDOV2HjxM4x4xOd","label":"","name":"legado_app_3.26.120522.apk","size":18959995,"state":"uploaded","updatedAt":"2026-12-05T14:21:28Z","url":"https://github.com/donkilove/EinkLegado/releases/download/v3.26.120522/legado_app_3.26.120522.apk"}],"isDraft":false,"isPrerelease":false,"name":"legado_app_3.26.120522","tagName":"v3.26.120522","url":"https://github.com/donkilove/EinkLegado/releases/tag/v3.26.120522"}
+
+Release 地址：https://github.com/donkilove/EinkLegado/releases/tag/v3.26.120522
+APK 直链：   https://github.com/donkilove/EinkLegado/releases/download/v3.26.120522/legado_app_3.26.120522.apk
+资产大小：   18959995 字节（与本地 build/release-check/legado_app_3.26.120522.apk 一致）

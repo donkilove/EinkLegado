@@ -164,3 +164,4 @@
 | [my-page-exit-button-3-subpage.png](my-page-exit-button-3-subpage.png) | my-page-exit-button | 真机（PKT110）「阅读与关于」二级页，列表只剩书签、阅读记录、关于 |
 | [release-v3.26.12-check.txt](release-v3.26.12-check.txt) | release-v3.26.12 | 全量单测 286 用例、文档门禁、updateLog 变更、规格归档清单与 TODO 编号核查的原始输出 |
 | [release-v3.26.12-apk.txt](release-v3.26.12-apk.txt) | release-v3.26.12 | Release APK 核验：aapt2 版本信息、apksigner 证书指纹、与上一版对比、签名注入与清理记录 |
+| [release-v3.26.12-release.txt](release-v3.26.12-release.txt) | release-v3.26.12 | tag 指向与远端同步核验、GitHub Release 元数据与 APK 资产信息 |

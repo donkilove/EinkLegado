@@ -182,6 +182,9 @@ Release APK、更新发布物料、写入规格归档，并推送 tag 与 GitHub
 - 决策：正式版走本地签名构建 + 本地打 tag 推送 + `gh release create`，不使用 CI（CI 发布链路对当前仓库已失效）。
 - 理由：`release.yml` 要求 `refs/heads/master`（实为 `main`），`test.yml` 的发布 job 要求 `repository == 'Luoyacheng/legado-E'`（实为 `donkilove/EinkLegado`），两者都不命中，workflow_dispatch 手动触发也只是空跑。
 - 被放弃的备选：修 workflow 后走 CI——修复涉及仓储归属判断与分支名，属独立事项，不应阻塞本次发布。
-- 未达成的 AC：无。AC-1~AC-8 全部实测通过（见 `docs/evidence/release-v3.26.12-check.txt` 与 `release-v3.26.12-apk.txt`）；AC-9、AC-10 见 `release-v3.26.12-release.txt`。
+- 未达成的 AC：无。AC-1~AC-10 全部实测通过（见 `docs/evidence/release-v3.26.12-check.txt`、`release-v3.26.12-apk.txt`、`release-v3.26.12-release.txt`）。
 - 遗留：Release 版真机安装验证未做（历史各版本同样只验证 Debug 版）；`updateLog.md` 的 Release 说明与 GitHub Release 正文同源，靠人工复用保证一致。
+- 实际发布：tag `v3.26.120522` → 提交 `f27a20dca`，
+  Release https://github.com/donkilove/EinkLegado/releases/tag/v3.26.120522 ，
+  APK `versionCode 17371` / 18,959,995 字节。
 
