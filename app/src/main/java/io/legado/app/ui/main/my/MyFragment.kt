@@ -17,6 +17,7 @@ import io.legado.app.constant.PreferKey
 import io.legado.app.databinding.FragmentMyConfigBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ThemeConfig
+import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.dialogs.selector
 import io.legado.app.lib.prefs.NameListPreference
 import io.legado.app.lib.prefs.SwitchPreference
@@ -177,10 +178,30 @@ class MyFragment() : BaseFragment(R.layout.fragment_my_config), MainFragmentInte
 
     override fun onCompatCreateOptionsMenu(menu: Menu) {
         menuInflater.inflate(R.menu.main_my, menu)
+        // 「退出」用 actionLayout 渲染成白底黑框文字按钮（与书架「同步」一致）。
+        // actionLayout 是自定义 View，Toolbar 不会把点击转成 onOptionsItemSelected，
+        // 因此这里直接给该 View 挂点击回调。
+        menu.findItem(R.id.menu_exit)?.actionView?.setOnClickListener { confirmExit() }
     }
 
     override fun onCompatOptionsItemSelected(item: MenuItem) {
         when (item.itemId) {
+            R.id.menu_exit -> confirmExit()
+        }
+    }
+
+    /**
+     * 退出前二次确认。
+     *
+     * 「退出」原本藏在「阅读与关于」二级页里，需 2 次点击；移到右上角常驻后
+     * 只需 1 次点击，但右上角是高频误触区域，且退出后要重新冷启动
+     * （墨水屏上冷启动代价不低），故必须确认。
+     */
+    private fun confirmExit() {
+        alert(R.string.exit) {
+            setMessage(getString(R.string.exit_confirm))
+            yesButton { activity?.finish() }
+            noButton()
         }
     }
 
@@ -275,7 +296,6 @@ class MyFragment() : BaseFragment(R.layout.fragment_my_config), MainFragmentInte
 
                 "readRecord" -> startActivity<ReadRecordActivity>()
                 "about" -> startActivity<AboutActivity>()
-                "exit" -> activity?.finish()
             }
             return super.onPreferenceTreeClick(preference)
         }

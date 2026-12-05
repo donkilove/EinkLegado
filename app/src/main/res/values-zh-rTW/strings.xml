@@ -69,11 +69,12 @@
     <string name="my_content">內容管理</string>
     <string name="my_content_s">書源、目錄規則、替換淨化等</string>
     <string name="my_read_about">閱讀與關於</string>
-    <string name="my_read_about_s">書籤、閱讀記錄、關於、退出</string>
+    <string name="my_read_about_s">書籤、閱讀記錄、關於</string>
     <string name="about">關於</string>
     <string name="donate">捐贈</string>
     <string name="exit">退出</string>
     <string name="exit_no_save">尚未儲存，是否繼續編輯</string>
+    <string name="exit_confirm">確定退出應用程式？</string>
     <string name="read_style">閱讀樣式設定</string>
     <string name="version">版本</string>
     <string name="local">本機</string>

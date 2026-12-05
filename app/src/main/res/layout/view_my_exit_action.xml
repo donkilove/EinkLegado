@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    「我的」页顶栏右侧「退出」按钮的 actionLayout。
+
+    样式与书架「同步」按钮（view_bookshelf_sync_action.xml）保持一致：
+    白底 + 1dp 黑框 + 2dp 圆角的紧凑文字按钮。
+    墨水屏上文字比图标更易识别，故用文字而非 ic_exit 图标。
+
+    为什么外包一层 FrameLayout：
+    书架页的「同步」按钮右侧还有「⋮」更多选项占位，离屏幕边缘有 140px；
+    本页 menu 只有「退出」一项，Toolbar 会把它推到最右，
+    此时 TextView 自身的 layout_marginEnd 不生效，右侧 1dp 边框会被屏幕边缘裁掉
+    （实测 bounds 为 [1048,184][1216,282]，右边缘 = 屏幕宽）。
+    边框画在 TextView 自身上，所以不能用 padding（会把边框一起推走），
+    改为由外层容器提供右侧留白。
+
+    点击回调在 MyFragment.onCompatCreateOptionsMenu 中挂到 actionView 上
+    （actionLayout 是自定义 View，Toolbar 不会把点击转成 onOptionsItemSelected）。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:paddingEnd="16dp">
+
+    <TextView
+        android:id="@+id/tv_exit_action"
+        android:layout_width="wrap_content"
+        android:layout_height="28dp"
+        android:background="@drawable/bg_eink_button_outline"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:minWidth="48dp"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:text="@string/exit"
+        android:textColor="@color/primaryText"
+        android:textSize="13sp" />
+
+</FrameLayout>

@@ -3,4 +3,18 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!--
+        「退出」用文字按钮而不是图标，与书架「同步」保持一致的视觉语言。
+        墨水屏上图标需要用户先辨认图形含义，文字「退出」一眼就懂。
+        通过 actionLayout 换成白底 1dp 黑框的扁平按钮（见 view_my_exit_action.xml），
+        点击回调在 MyFragment.onCompatCreateOptionsMenu 中直接挂到 actionView 上。
+        规格：docs/specs/my-page-exit-button.md
+    -->
+    <item
+        android:id="@+id/menu_exit"
+        android:title="@string/exit"
+        app:actionLayout="@layout/view_my_exit_action"
+        app:showAsAction="always"
+        tools:ignore="AlwaysShowAction" />
+
 </menu>

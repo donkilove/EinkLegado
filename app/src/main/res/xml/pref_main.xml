@@ -115,12 +115,6 @@
             android:title="@string/about"
             app:iconSpaceReserved="false" />
 
-        <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_exit"
-            android:key="exit"
-            android:title="@string/exit"
-            app:iconSpaceReserved="false" />
-
     </androidx.preference.PreferenceScreen>
 
 

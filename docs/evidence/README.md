@@ -158,3 +158,7 @@
 | [locale-slim-down-1-traditional.png](locale-slim-down-1-traditional.png) | locale-slim-down | 真机（PKT110）繁体中文「我的」页，补齐的「內容管理」「閱讀與關於」正常显示 |
 | [locale-slim-down-2-english.png](locale-slim-down-2-english.png) | locale-slim-down | 真机（PKT110）英文「我的」页，「Reading & About」正确，无中文混入 |
 | [values-english-and-locale-gaps.verify.md](values-english-and-locale-gaps.verify.md) | values-english-and-locale-gaps | 四语言包对齐 1342 条、三语无对方语言混入、占位符完整性、286 用例；**真机三语因设备锁屏未完成** |
+| [my-page-exit-button.verify.md](my-page-exit-button.verify.md) | my-page-exit-button | 退出按钮真机验证：边框被裁缺陷的根因与修法、确认对话框、二级页只剩 3 项 |
+| [my-page-exit-button-1-button.png](my-page-exit-button-1-button.png) | my-page-exit-button | 真机（PKT110）修复后「我的」页，退出按钮边框完整、右侧留白 56px |
+| [my-page-exit-button-2-confirm.png](my-page-exit-button-2-confirm.png) | my-page-exit-button | 真机（PKT110）退出确认对话框，宋体标题、1dp 黑框、无灰暗蒙层 |
+| [my-page-exit-button-3-subpage.png](my-page-exit-button-3-subpage.png) | my-page-exit-button | 真机（PKT110）「阅读与关于」二级页，列表只剩书签、阅读记录、关于 |

@@ -78,6 +78,7 @@
     <string name="donate">Donations</string>
     <string name="exit">Exit</string>
     <string name="exit_no_save">It has not been saved. Do you want to continue editing?</string>
+    <string name="exit_confirm">Exit the app?</string>
     <string name="read_style">Book styles</string>
     <string name="version">Version</string>
     <string name="local">Local</string>
@@ -1318,7 +1319,7 @@
     <string name="my_content">Content</string>
     <string name="my_content_s">Book sources, catalog rules, replacements</string>
     <string name="my_read_about">Reading &amp; About</string>
-    <string name="my_read_about_s">Bookmarks, reading records, about, exit</string>
+    <string name="my_read_about_s">Bookmarks, reading records, about</string>
     <string name="setting_s">Theme settings, other settings</string>
     <string name="other_s">Bookmarks, reading history, about</string>
     <string name="other_language_ui">Language &amp; Interface</string>

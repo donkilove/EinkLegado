@@ -12,5 +12,6 @@
 | [「我的」页入口重排：拆掉设置二级页](my-page-reorder.md) | in-progress | 待提交 |
 | [语言包精简：删除 4 个半成品语言包](locale-slim-down.md) | in-progress | 待提交 |
 | [补齐英文包与繁中缺口](values-english-and-locale-gaps.md) | in-progress | 待提交 |
+| [「退出」移至「我的」页右上角文字按钮](my-page-exit-button.md) | in-progress | 待提交 |
 
 已完成的规格见 [done/](done/README.md)。
