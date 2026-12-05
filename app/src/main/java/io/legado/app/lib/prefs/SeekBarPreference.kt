@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import io.legado.app.R
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.utils.progressAdd
 
 class SeekBarPreference(context: Context, attrs: AttributeSet) : Preference(context, attrs) {
@@ -43,8 +44,15 @@ class SeekBarPreference(context: Context, attrs: AttributeSet) : Preference(cont
         mValueText = holder.findViewById(R.id.tv_seek_value) as? TextView
         seekPlus = holder.findViewById(R.id.iv_seek_plus) as? ImageView
         seekReduce = holder.findViewById(R.id.iv_seek_reduce) as? ImageView
-        (holder.findViewById(R.id.preference_title) as? TextView)?.text = title
-        (holder.findViewById(R.id.preference_desc) as? TextView)?.text = summary
+        (holder.findViewById(R.id.preference_title) as? TextView)?.let {
+            it.text = title
+            EinkTypography.applyToTextView(it)
+        }
+        (holder.findViewById(R.id.preference_desc) as? TextView)?.let {
+            it.text = summary
+            EinkTypography.applyToTextView(it)
+        }
+        mValueText?.let { EinkTypography.applyToTextView(it) }
         mSeekBar?.apply {
             max = mMaxValue - mMinValue
             progress = value - mMinValue

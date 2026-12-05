@@ -12,7 +12,9 @@ import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.data.entities.Book
 import io.legado.app.databinding.ItemDownloadBinding
 import io.legado.app.help.book.isLocal
+import io.legado.app.help.config.AppConfig
 import io.legado.app.model.CacheBook
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.utils.gone
 import io.legado.app.utils.visible
 
@@ -43,6 +45,9 @@ class CacheAdapter(context: Context, private val callBack: CallBack) :
         payloads: MutableList<Any>
     ) {
         binding.run {
+            if (AppConfig.isEInkMode) {
+                tvName.typeface = EinkTypography.editorialSerifBold(context)
+            }
             if (payloads.isEmpty()) {
                 tvName.text = item.name
                 tvAuthor.text = context.getString(R.string.author_show, item.getRealAuthor())

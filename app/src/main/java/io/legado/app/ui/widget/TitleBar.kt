@@ -24,6 +24,7 @@ import io.legado.app.lib.theme.elevation
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.lib.theme.primaryTextColor
 import io.legado.app.lib.theme.transparentNavBar
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.utils.activity
 import io.legado.app.utils.setOnApplyWindowInsetsListenerCompat
 import splitties.views.bottomPadding
@@ -45,6 +46,7 @@ class TitleBar @JvmOverloads constructor(
             if (toolbar.title != title) {
                 toolbar.title = title
             }
+            EinkTypography.applyToToolbarTitle(toolbar)
         }
 
     var subtitle: CharSequence?
@@ -195,6 +197,7 @@ class TitleBar @JvmOverloads constructor(
             }
 
             stateListAnimator = null
+            EinkTypography.applyToToolbarTitle(toolbar)
         }
         a.recycle()
     }
@@ -202,6 +205,8 @@ class TitleBar @JvmOverloads constructor(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         attachToActivity()
+        EinkTypography.applyToViewTree(toolbar)
+        EinkTypography.applyToToolbarTitle(toolbar)
         setupEInkOverflow()
     }
 
@@ -211,10 +216,13 @@ class TitleBar @JvmOverloads constructor(
 
     fun setTitle(titleId: Int) {
         toolbar.setTitle(titleId)
+        EinkTypography.applyToToolbarTitle(toolbar)
     }
 
     fun setSubTitle(subtitleId: Int) {
         toolbar.setSubtitle(subtitleId)
+        EinkTypography.applyToViewTree(toolbar)
+        EinkTypography.applyToToolbarTitle(toolbar)
     }
 
     fun setTitleTextColor(@ColorInt color: Int) {

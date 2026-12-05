@@ -11,6 +11,7 @@ import io.legado.app.R
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.backgroundColor
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.utils.ColorUtils
 
 
@@ -30,6 +31,7 @@ class PreferenceCategory(context: Context, attrs: AttributeSet) :
             if (view.isInEditMode) return
             view.setTextColor(context.accentColor)
             view.isVisible = !title.isNullOrEmpty()
+            EinkTypography.applyToTextView(view)
 
             val da = holder.findViewById(R.id.preference_divider_above)
             val dividerColor = if (AppConfig.isNightTheme) {

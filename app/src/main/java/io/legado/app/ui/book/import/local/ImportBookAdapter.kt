@@ -8,6 +8,8 @@ import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.constant.AppConst
 import io.legado.app.databinding.ItemImportBookBinding
+import io.legado.app.help.config.AppConfig
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.utils.ConvertUtils
 import io.legado.app.utils.FileDoc
 import io.legado.app.utils.gone
@@ -56,6 +58,13 @@ class ImportBookAdapter(context: Context, val callBack: CallBack) :
                     tvSize.text = ConvertUtils.formatFileSize(item.size)
                     tvDate.text = AppConst.dateFormat.format(item.lastModified)
                     cbSelect.isChecked = selected.contains(item)
+                }
+                if (AppConfig.isEInkMode) {
+                    tvName.typeface = if (item.isDir) {
+                        EinkTypography.editorialSans(context)
+                    } else {
+                        EinkTypography.editorialSerifBold(context)
+                    }
                 }
                 tvName.text = item.name
             } else {

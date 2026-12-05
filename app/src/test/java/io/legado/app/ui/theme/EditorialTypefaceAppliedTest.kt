@@ -63,4 +63,58 @@ class EditorialTypefaceAppliedTest {
         assertNotNull(EinkTypography.editorialSerif(ctx))
         assertNotNull(EinkTypography.editorialSans(ctx))
     }
+
+    @Test
+    fun `Toolbar主标题自动切换为宋体加粗而不误伤副标题`() {
+        val ctx = app()
+        val toolbar = androidx.appcompat.widget.Toolbar(ctx)
+        toolbar.title = "书籍信息"
+        toolbar.subtitle = "副标题"
+        EinkTypography.applyToToolbarTitle(toolbar)
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+
+        val expected = EinkTypography.editorialSerifBold(ctx)
+        var titleView: TextView? = null
+        var subtitleView: TextView? = null
+        for (i in 0 until toolbar.childCount) {
+            val child = toolbar.getChildAt(i) as? TextView ?: continue
+            when (child.text?.toString()) {
+                "书籍信息" -> titleView = child
+                "副标题" -> subtitleView = child
+            }
+        }
+        assertNotNull("Toolbar 应包含主标题 TextView", titleView)
+        assertTrue("Toolbar 主标题应切换为宋体加粗", titleView!!.typeface === expected)
+        assertNotNull("Toolbar 应包含副标题 TextView", subtitleView)
+        assertTrue("Toolbar 副标题不应使用加粗主标题字体", subtitleView!!.typeface !== expected)
+    }
+
+    @Test
+    fun `applyToViewTree统一为宋体并排除CodeView与tv_font`() {
+        val ctx = app()
+        val root = android.widget.LinearLayout(ctx)
+        val normalTv = TextView(ctx).apply { text = "普通条目" }
+        val boldTv = TextView(ctx).apply {
+            text = "加粗标题"
+            setTypeface(null, Typeface.BOLD)
+        }
+        val fontPreviewTv = TextView(ctx).apply {
+            id = R.id.tv_font
+            text = "字体预览"
+        }
+        val codeView = io.legado.app.ui.widget.code.CodeView(ctx)
+        root.addView(normalTv)
+        root.addView(boldTv)
+        root.addView(fontPreviewTv)
+        root.addView(codeView)
+
+        val beforePreview = fontPreviewTv.typeface
+        val beforeCode = codeView.typeface
+        EinkTypography.applyToViewTree(root)
+
+        assertTrue("普通文本应切换为宋体", normalTv.typeface === EinkTypography.editorialSerif(ctx))
+        assertTrue("加粗文本应保持加粗宋体", boldTv.typeface === EinkTypography.editorialSerifBold(ctx))
+        assertTrue("字体预览项不应被覆盖", fontPreviewTv.typeface === beforePreview)
+        assertTrue("CodeView 编辑器不应被覆盖", codeView.typeface === beforeCode)
+    }
 }

@@ -12,6 +12,8 @@
       仍是深色（?attr/actionBarStyle 给的），出现深底深字看不见。
     -->
     <style name="AppTheme.EInk" parent="AppTheme.Dark">
+        <item name="android:fontFamily">@font/font_editorial_serif</item>
+        <item name="fontFamily">@font/font_editorial_serif</item>
         <item name="android:colorControlHighlight">@android:color/transparent</item>
         <item name="android:selectableItemBackground">@drawable/bg_eink_selectable_item</item>
         <item name="android:selectableItemBackgroundBorderless">@drawable/bg_eink_selectable_item</item>
@@ -19,11 +21,19 @@
         <item name="selectableItemBackgroundBorderless">@drawable/bg_eink_selectable_item</item>
         <item name="android:windowAnimationStyle">@style/Style.NoAnimation</item>
         <item name="android:popupAnimationStyle">@style/Style.NoAnimation</item>
+        <item name="alertDialogTheme">@style/AppTheme.EInk.Dialog.Alert</item>
+        <item name="android:alertDialogTheme">@style/AppTheme.EInk.Dialog.Alert</item>
+        <item name="dialogTheme">@style/AppTheme.EInk.Dialog</item>
+        <item name="android:dialogTheme">@style/AppTheme.EInk.Dialog</item>
     </style>
 
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Dark">
         <item name="overlapAnchor">false</item>
         <item name="colorAccent">@color/md_grey_100</item>
+        <item name="android:fontFamily">@font/font_editorial_serif</item>
+        <item name="fontFamily">@font/font_editorial_serif</item>
+        <item name="android:windowAnimationStyle">@style/Style.NoAnimation</item>
+        <item name="android:popupAnimationStyle">@style/Style.NoAnimation</item>
     </style>
 
     <style name="Style.Shadow.Top" parent="android:Widget">

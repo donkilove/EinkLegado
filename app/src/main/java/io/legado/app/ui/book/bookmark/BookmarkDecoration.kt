@@ -7,8 +7,10 @@ import android.text.TextPaint
 import android.view.View
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.backgroundColor
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.spToPx
 import splitties.init.appCtx
@@ -26,6 +28,9 @@ class BookmarkDecoration(val adapter: BookmarkAdapter) : RecyclerView.ItemDecora
         textSize = 16f.spToPx()
         color = appCtx.accentColor
         isAntiAlias = true
+        if (AppConfig.isEInkMode) {
+            typeface = EinkTypography.editorialSerifBold(appCtx)
+        }
     }
     private val textRect = Rect()
 

@@ -23,6 +23,7 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.backgroundColor
 import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.lib.theme.primaryTextColor
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.utils.ColorUtils
 
 /**
@@ -133,6 +134,7 @@ object EinkPopupMenu {
                 text = label
                 setTextColor(textColor)
                 textSize = 15f
+                typeface = EinkTypography.editorialSerif(context)
             })
             card.addView(row)
         }

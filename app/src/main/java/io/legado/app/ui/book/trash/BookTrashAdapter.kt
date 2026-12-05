@@ -8,7 +8,9 @@ import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.data.entities.BookTrash
 import io.legado.app.databinding.ItemBookTrashBinding
+import io.legado.app.help.config.AppConfig
 import io.legado.app.help.sync.BookTrashPolicy
+import io.legado.app.ui.theme.EinkTypography
 
 class BookTrashAdapter(context: Context, private val callBack: CallBack) :
     RecyclerAdapter<BookTrash, ItemBookTrashBinding>(context) {
@@ -39,6 +41,9 @@ class BookTrashAdapter(context: Context, private val callBack: CallBack) :
         item: BookTrash,
         payloads: MutableList<Any>
     ) = binding.run {
+        if (AppConfig.isEInkMode) {
+            tvName.typeface = EinkTypography.editorialSerifBold(context)
+        }
         tvName.text = item.name
         val days = BookTrashPolicy.remainingDays(item.deletedAt, now)
         tvInfo.text = context.getString(R.string.trash_item_info, item.author, days)

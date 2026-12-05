@@ -14,6 +14,7 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import io.legado.app.lib.theme.bottomBackground
 import io.legado.app.lib.theme.getPrimaryTextColor
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.utils.ColorUtils
 
 /**
@@ -95,6 +96,7 @@ class PageBar @JvmOverloads constructor(
             ellipsize = android.text.TextUtils.TruncateAt.END
             setPadding(0, dp(6), 0, dp(6))
             setTextColor(textColor)
+            typeface = EinkTypography.editorialSerif(context)
             // 等宽数字：页码在 9→10、99→100 变化时不会左右跳动
             fontFeatureSettings = "tnum"
         }
@@ -126,7 +128,7 @@ class PageBar @JvmOverloads constructor(
             gravity = Gravity.CENTER
             textSize = 15f
             setTextColor(color)
-            setTypeface(typeface, Typeface.NORMAL)
+            typeface = EinkTypography.editorialSerif(context)
             setPadding(dp(8), dp(10), dp(8), dp(10))
             isClickable = true
             isFocusable = true

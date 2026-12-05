@@ -36,6 +36,7 @@ import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.SearchBook
 import io.legado.app.lib.theme.backgroundColor
 import io.legado.app.lib.theme.getPrimaryTextColor
+import io.legado.app.ui.theme.EinkTypography
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -209,7 +210,11 @@ class CoverImageView @JvmOverloads constructor(
         val backgroundColor = appCtx.backgroundColor
         val accentColor = appCtx.accentColor
         val namePaint = TextPaint().apply {
-            typeface = Typeface.DEFAULT_BOLD
+            typeface = if (AppConfig.isEInkMode) {
+                EinkTypography.editorialSerifBold(context)
+            } else {
+                Typeface.DEFAULT_BOLD
+            }
             isAntiAlias = true
             textAlign = Paint.Align.CENTER
         }
@@ -248,7 +253,11 @@ class CoverImageView @JvmOverloads constructor(
             return bitmap
         }
         val authorPaint = TextPaint(namePaint).apply {
-            typeface = Typeface.DEFAULT
+            typeface = if (AppConfig.isEInkMode) {
+                EinkTypography.editorialSerif(context)
+            } else {
+                Typeface.DEFAULT
+            }
         }
         author?.toStringArray()?.let { author ->
             authorPaint.textSize = viewWidth / 10

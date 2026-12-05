@@ -11,6 +11,8 @@ import io.legado.app.R
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.filletBackground
+import io.legado.app.ui.theme.EinkTypography
+import io.legado.app.utils.applyTint
 import io.legado.app.utils.dpToPx
 
 class EditTextPreferenceDialog : EditTextPreferenceDialogFragmentCompat() {
@@ -32,9 +34,13 @@ class EditTextPreferenceDialog : EditTextPreferenceDialogFragmentCompat() {
         dialog.window?.setBackgroundDrawable(requireContext().filletBackground)
         dialog.window?.decorView?.post {
             (dialog as AlertDialog).run {
-                getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(accentColor)
-                getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(accentColor)
-                getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(accentColor)
+                if (AppConfig.isEInkMode) {
+                    applyTint()
+                } else {
+                    getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(accentColor)
+                    getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(accentColor)
+                    getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(accentColor)
+                }
             }
         }
         return dialog
@@ -59,6 +65,7 @@ class EditTextPreferenceDialog : EditTextPreferenceDialogFragmentCompat() {
                         it.decorView.setBackgroundResource(R.drawable.bg_eink_border_dialog)
                     }
                 }
+                EinkTypography.applyToViewTree(it.decorView)
             }
         }
     }

@@ -1,0 +1,30 @@
+# eink-global-songti 验证日志（2026-12-05）
+
+规格参考：docs/specs/done/eink-paper-editorial-theme.md（用户交互确认：全应用界面统一宋体，阅读正文沿用阅读设置）
+
+## 变更要点
+1. 全局主题字体：
+   - values/styles.xml & values-night/styles.xml：为 AppTheme.EInk、AppTheme.EInk.Dialog、AppTheme.EInk.Dialog.Alert、AppBarOverlay、PopupOverlay、ToolbarTitle、Style.ActionMenuText、Style.MenuItemText 统一声明 @font/font_editorial_serif。
+2. 统一排版工具与运行时兜底：
+   - EinkTypography.kt：新增 applyToToolbarTitle、applyToTextView、applyToViewTree（保留粗体/常规字重，显式排除 BatteryView、CodeView、R.id.tv_font）。
+   - BaseActivity.kt、BaseDialogFragment.kt、BasePrefDialogFragment.kt：在视图充气、创建、菜单创建与弹窗展示时统一应用视图树字体。
+   - TitleBar.kt、NoAnimWidgets.kt（TabLayout 选中项加粗宋体 + 开关/单选/复选框）、PageBar.kt、EinkPopupMenu.kt、LabelsBar.kt、ToastUtils.kt、CoverImageView.kt：全面补齐宋体绑定。
+   - Preference 体系（Preference / PreferenceCategory / NameListPreference / SeekBarPreference / EditTextPreferenceDialog / ListPreferenceDialog / MultiSelectListPreferenceDialog）与 DialogExtensions.applyTint：全部接入宋体与主次按钮样式。
+   - 书籍信息（BookInfoActivity）、关于（AboutActivity）、阅读记录（ReadRecordActivity）、回收站（BookTrashAdapter）、书架管理（BookAdapter）、缓存（CacheAdapter）、导入（ImportBookAdapter / RemoteBookAdapter）、添加书架（AddToBookshelfDialog）、书签分组（BookmarkDecoration）、换源（ChangeBookSourceDialog）补齐宋体加粗书名。
+3. 顺带修复的隐藏崩溃：
+   - dialog_book_change_source.xml 补齐 ll_content 容器 id，FastScroller.kt 增加缺失 id 子视图兜底生成 id，解决打开换源弹窗触发 ConstraintSet.clone 崩溃。
+
+## 单元测试与构建
+命令：
+  $env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot'
+  $env:GRADLE_USER_HOME = 'D:\gradle-home'
+  .\gradlew.bat :app:testAppDebugUnitTest :app:assembleAppDebug --console=plain
+
+结果：
+  BUILD SUCCESSFUL in 57s
+  Suites: 31, Tests: 276, Failures/Errors: 0
+  APK: app/build/outputs/apk/app/debug/legado_app_3.26.120511.apk
+
+## 模拟器 & 真机验证
+- 模拟器 emulator-5554：同步真实 WebDAV 数据，逐页验证书架（日/夜间）、溢出菜单、书籍信息、换源弹窗、目录、阅读正文（保持阅读设置字体）、WebDAV 设置及输入弹窗、阅读记录、关于页，logcat AndroidRuntime:E 0 崩溃。
+- 真机 WWZHIBUKSKCM5LGA：安装 legado_app_3.26.120511.apk，用户亲自实机确认并批准提交。

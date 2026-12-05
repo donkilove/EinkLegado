@@ -1,8 +1,15 @@
 package io.legado.app.ui.theme
 import android.content.Context
 import android.graphics.Typeface
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.appcompat.widget.Toolbar
 import androidx.core.content.res.ResourcesCompat
 import io.legado.app.R
+import io.legado.app.help.config.AppConfig
+import io.legado.app.ui.widget.BatteryView
+import io.legado.app.ui.widget.code.CodeView
 /**
  * 「现代文库风」排版体系：宋体书名 / 无衬线元信息。
  *
@@ -57,6 +64,76 @@ object EinkTypography {
         cachedSans ?: synchronized(this) {
             cachedSans ?: Typeface.SANS_SERIF.also { cachedSans = it }
         }
+
+    /**
+     * 将 Toolbar 的主标题 TextView 统一切换为宋体加粗（现代文库风）。
+     *
+     * AppCompat 的 Toolbar 在首次 `setTitle` 之后才会创建标题 TextView，
+     * 通过 `toolbar.post` 延后一帧查找与 `toolbar.title` 一致的 TextView（不误伤副标题）。
+     */
+    fun applyToToolbarTitle(toolbar: Toolbar, textSizeSp: Float? = null) {
+        if (!AppConfig.isEInkMode) return
+        val title = toolbar.title?.toString()
+        if (title.isNullOrEmpty()) return
+        val serif = editorialSerifBold(toolbar.context)
+        fun applySync(): Boolean {
+            val currentTitle = toolbar.title?.toString() ?: return false
+            for (i in 0 until toolbar.childCount) {
+                val child = toolbar.getChildAt(i)
+                if (child is TextView && child.text?.toString() == currentTitle) {
+                    child.typeface = serif
+                    if (textSizeSp != null) {
+                        child.textSize = textSizeSp
+                    }
+                    return true
+                }
+            }
+            return false
+        }
+        if (!applySync()) {
+            toolbar.post { applySync() }
+        }
+    }
+
+    /**
+     * 为任意界面文本控件应用现代文库风宋体（保留原有粗体/常规字重层级）。
+     *
+     * 显式排除以下三类不应被壳层覆盖的控件：
+     * - [BatteryView]：阅读页页眉/页脚提示条，需沿用用户在阅读设置里选择的字体；
+     * - [CodeView]：书源/规则代码编辑器，需保持等宽编码字体；
+     * - `R.id.tv_font`：字体选择弹窗里的字体预览项，每条需按自身字体文件渲染。
+     */
+    fun applyToTextView(tv: TextView) {
+        if (!AppConfig.isEInkMode) return
+        if (tv is BatteryView || tv is CodeView || tv.id == R.id.tv_font) return
+        val current = tv.typeface
+        val isBold = current?.isBold == true ||
+            ((current?.style ?: 0) and Typeface.BOLD != 0) ||
+            tv.paint?.isFakeBoldText == true
+        val target = if (isBold) {
+            editorialSerifBold(tv.context)
+        } else {
+            editorialSerif(tv.context)
+        }
+        if (current !== target) {
+            tv.typeface = target
+        }
+    }
+
+    /**
+     * 递归将视图树内全部界面文本控件统一为宋体，覆盖动态创建的控件与第三方容器。
+     */
+    fun applyToViewTree(view: View) {
+        if (!AppConfig.isEInkMode) return
+        when (view) {
+            is TextView -> applyToTextView(view)
+            is ViewGroup -> {
+                for (i in 0 until view.childCount) {
+                    applyToViewTree(view.getChildAt(i))
+                }
+            }
+        }
+    }
 
     private fun loadSerif(context: Context): Typeface {
         // 子集之外的字交给 Android 自带字体回退链处理（系统默认行为），

@@ -41,6 +41,8 @@ fun AlertDialog.applyTint(): AlertDialog {
         }
     }
     if (AppConfig.isEInkMode) {
+        // 墨水屏：全弹窗正文/列表/输入/按钮统一走宋体，并保留标题加粗与主次按钮层级
+        window?.decorView?.let { EinkTypography.applyToViewTree(it) }
         // 墨水屏：标题换宋体加粗，与列表页的书名保持同一套排版语言
         applyEditorialTitle()
         // 主次按钮分层：主按钮实心反色，次按钮白底细框

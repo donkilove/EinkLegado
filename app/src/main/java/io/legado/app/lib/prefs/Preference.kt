@@ -16,6 +16,7 @@ import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.bottomBackground
 import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.lib.theme.getSecondaryTextColor
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.utils.ColorUtils
 import splitties.views.onLongClick
 import kotlin.math.roundToInt
@@ -52,11 +53,13 @@ open class Preference(context: Context, attrs: AttributeSet) :
             tvTitle?.let {
                 tvTitle.text = title
                 tvTitle.isVisible = !title.isNullOrEmpty()
+                EinkTypography.applyToTextView(it)
             }
             val tvSummary = viewHolder.findViewById(R.id.preference_desc) as? TextView
             tvSummary?.let {
                 tvSummary.text = summary
                 tvSummary.isGone = summary.isNullOrEmpty()
+                EinkTypography.applyToTextView(it)
             }
             if (isBottomBackground && !viewHolder.itemView.isInEditMode) {
                 val isLight = ColorUtils.isColorLight(context.bottomBackground)

@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.preference.Preference
@@ -151,24 +150,7 @@ class MyFragment() : BaseFragment(R.layout.fragment_my_config), MainFragmentInte
      * 非墨水屏模式保持系统默认字体，不影响原有视觉。
      */
     private fun applyEditorialTitle() {
-        if (!AppConfig.isEInkMode) return
-        val toolbar = binding.titleBar.toolbar
-        val title = toolbar.title?.toString()
-        if (title.isNullOrEmpty()) return
-        val serif = EinkTypography.editorialSerifBold(requireContext())
-        // 用 post 延后到下一帧：AppCompat 的 Toolbar 在首次 setTitle 之后才会创建
-        // 标题 TextView，同步遍历时 childCount 可能还是 0，字体就白设了。
-        // 延后一帧既避开这个时序，也不影响用户感知。
-        toolbar.post {
-            for (i in 0 until toolbar.childCount) {
-                val child = toolbar.getChildAt(i)
-                if (child is TextView && child.text?.toString() == title) {
-                    child.typeface = serif
-                    child.textSize = 22f
-                    break
-                }
-            }
-        }
+        EinkTypography.applyToToolbarTitle(binding.titleBar.toolbar, textSizeSp = 22f)
     }
 
     /**

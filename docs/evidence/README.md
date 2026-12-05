@@ -142,3 +142,9 @@
 | [search-editorial-fix-2-results.png](search-editorial-fix-2-results.png) | eink-paper-editorial-theme（搜索页修复） | 真机日间搜索结果：48×64dp 细框封面、宋体书名左对齐、N 源描边徽章、· 串联元信息、2 行完整简介 |
 | [search-editorial-fix-3-night-history.png](search-editorial-fix-3-night-history.png) | eink-paper-editorial-theme（搜索页修复） | 真机夜间反白搜索历史：黑底白框与输入框主题色对比清晰 |
 | [search-editorial-fix-4-night-results.png](search-editorial-fix-4-night-results.png) | eink-paper-editorial-theme（搜索页修复） | 真机夜间反白搜索结果与翻页栏：`‹ 上一页 | 1 / 3 · 共 18 本 | 下一页 ›` 与全项反白正常 |
+| [eink-global-songti-check.txt](eink-global-songti-check.txt) | eink-paper-editorial-theme（全界面宋体） | 全应用界面统一宋体与换源弹窗崩溃修复：276 单测（31 套件 0 失败）、模拟器与真机验收记录 |
+| [eink-global-songti-1-bookshelf.png](eink-global-songti-1-bookshelf.png) | eink-paper-editorial-theme（全界面宋体） | 模拟器实拍（日间书架）：顶栏分组 Tab、同步按钮、书名/元信息/底栏/页码全宋体 |
+| [eink-global-songti-2-bookinfo.png](eink-global-songti-2-bookinfo.png) | eink-paper-editorial-theme（全界面宋体） | 模拟器实拍（书籍信息）：顶栏、大书名、标签、元信息、简介与底部按钮全宋体 |
+| [eink-global-songti-3-toc.png](eink-global-songti-3-toc.png) | eink-paper-editorial-theme（全界面宋体） | 模拟器实拍（目录页）：书名顶栏、Tab、章节列表与页码全宋体 |
+| [eink-global-songti-4-webdav-dialog.png](eink-global-songti-4-webdav-dialog.png) | eink-paper-editorial-theme（全界面宋体） | 模拟器实拍（WebDAV 设置与弹窗）：设置列表、弹窗标题、输入框与主次按钮全宋体 |
+| [eink-global-songti-5-night.png](eink-global-songti-5-night.png) | eink-paper-editorial-theme（全界面宋体） | 模拟器实拍（夜间模式）：全界面宋体在黑底白字反白主题下正常显示 |

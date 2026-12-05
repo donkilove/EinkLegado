@@ -11,6 +11,7 @@ import io.legado.app.databinding.ViewToastBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.bottomBackground
 import io.legado.app.lib.theme.getPrimaryTextColor
+import io.legado.app.ui.theme.EinkTypography
 import splitties.systemservices.layoutInflater
 
 private var toast: Toast? = null
@@ -33,6 +34,7 @@ fun Context.toastOnUi(message: CharSequence?, duration: Int = Toast.LENGTH_SHORT
                 toast?.view = root
                 cvToast.setCardBackgroundColor(bottomBackground)
                 tvText.setTextColor(getPrimaryTextColor(isLight))
+                EinkTypography.applyToTextView(tvText)
                 tvText.text = message
             }
             toast?.duration = duration

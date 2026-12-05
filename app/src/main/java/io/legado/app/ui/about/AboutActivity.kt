@@ -7,6 +7,8 @@ import io.legado.app.R
 import io.legado.app.base.BaseActivity
 import io.legado.app.constant.AppConst.appInfo
 import io.legado.app.databinding.ActivityAboutBinding
+import io.legado.app.help.config.AppConfig
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.ui.widget.dialog.TextDialog
 import io.legado.app.utils.openUrl
 import io.legado.app.utils.sendToClip
@@ -22,6 +24,9 @@ class AboutActivity : BaseActivity<ActivityAboutBinding>() {
     override val binding by viewBinding(ActivityAboutBinding::inflate)
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
+        if (AppConfig.isEInkMode) {
+            binding.tvBrandName.typeface = EinkTypography.editorialSerifBold(this)
+        }
         val versionText = "v${appInfo.versionName} · ${getString(R.string.app_name_sigma)}"
         binding.tvVersionPill.text = versionText
         binding.tvVersionPill.setOnClickListener {

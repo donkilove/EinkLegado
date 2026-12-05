@@ -7,6 +7,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import io.legado.app.R
 import io.legado.app.help.config.AppConfig
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.utils.dpToPx
 
 
@@ -37,6 +38,7 @@ abstract class BasePrefDialogFragment(
                             view?.setBackgroundResource(R.drawable.bg_eink_border_dialog)
                         }
                     }
+                    view?.let { v -> EinkTypography.applyToViewTree(v) }
                 }
             })
         }

@@ -8,7 +8,9 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.EditText
+import android.widget.TextView
 import androidx.annotation.LayoutRes
+import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.Lifecycle
@@ -20,6 +22,7 @@ import io.legado.app.constant.AppLog
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.lib.theme.ThemeStore
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.setBackgroundKeepPadding
 import kotlinx.coroutines.CoroutineScope
@@ -74,6 +77,7 @@ abstract class BaseDialogFragment(
                     }
                 }
             })
+            view?.let { applyEditorialDialogTypography(it) }
         }
     }
 
@@ -94,7 +98,22 @@ abstract class BaseDialogFragment(
             view.setBackgroundColor(ThemeStore.backgroundColor())
         }
         onFragmentCreated(view, savedInstanceState)
+        applyEditorialDialogTypography(view)
         observeLiveBus()
+    }
+
+    private fun applyEditorialDialogTypography(root: View) {
+        if (!AppConfig.isEInkMode) return
+        val ctx = context ?: return
+        EinkTypography.applyToViewTree(root)
+        root.findViewById<TextView>(R.id.tv_title)?.typeface =
+            EinkTypography.editorialSerifBold(ctx)
+        (root.findViewById<View>(R.id.tool_bar) as? Toolbar)?.let {
+            EinkTypography.applyToToolbarTitle(it)
+        }
+        (root.findViewById<View>(R.id.toolbar) as? Toolbar)?.let {
+            EinkTypography.applyToToolbarTitle(it)
+        }
     }
 
     abstract fun onFragmentCreated(view: View, savedInstanceState: Bundle?)

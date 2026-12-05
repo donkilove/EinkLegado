@@ -13,6 +13,7 @@ import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.activity.addCallback
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
@@ -26,6 +27,7 @@ import io.legado.app.help.config.ThemeConfig
 import io.legado.app.lib.theme.ThemeStore
 import io.legado.app.lib.theme.backgroundColor
 import io.legado.app.lib.theme.primaryColor
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.ui.widget.NoAnimCheckBox
 import io.legado.app.ui.widget.NoAnimRadioButton
 import io.legado.app.ui.widget.NoAnimSwitchCompat
@@ -79,19 +81,25 @@ abstract class BaseActivity<VB : ViewBinding>(
         if (AppConst.menuViewNames.contains(name) && parent?.parent is FrameLayout) {
             (parent.parent as View).setBackgroundColor(backgroundColor)
         }
-        if (AppConfig.isEInkMode) {
+        val created = if (AppConfig.isEInkMode) {
             when (name) {
                 "com.google.android.material.tabs.TabLayout" ->
-                    return NoAnimTabLayout(context, attrs)
+                    NoAnimTabLayout(context, attrs)
                 "androidx.appcompat.widget.SwitchCompat" ->
-                    return NoAnimSwitchCompat(context, attrs)
+                    NoAnimSwitchCompat(context, attrs)
                 "CheckBox", "androidx.appcompat.widget.AppCompatCheckBox" ->
-                    return NoAnimCheckBox(context, attrs)
+                    NoAnimCheckBox(context, attrs)
                 "RadioButton", "androidx.appcompat.widget.AppCompatRadioButton" ->
-                    return NoAnimRadioButton(context, attrs)
+                    NoAnimRadioButton(context, attrs)
+                else -> super.onCreateView(parent, name, context, attrs)
             }
+        } else {
+            super.onCreateView(parent, name, context, attrs)
         }
-        return super.onCreateView(parent, name, context, attrs)
+        if (AppConfig.isEInkMode && created is TextView) {
+            EinkTypography.applyToTextView(created)
+        }
+        return created
     }
 
     override fun startActivity(intent: Intent, options: Bundle?) {
@@ -123,6 +131,14 @@ abstract class BaseActivity<VB : ViewBinding>(
         }
         observeLiveBus()
         onActivityCreated(savedInstanceState)
+        if (AppConfig.isEInkMode) {
+            EinkTypography.applyToViewTree(window.decorView)
+            window.decorView.post {
+                if (!isFinishing && !isDestroyed) {
+                    EinkTypography.applyToViewTree(window.decorView)
+                }
+            }
+        }
         // 墨水屏：显式关闭界面切换转场。
         // 主题里的 windowAnimationStyle=@null 只能压掉传统的窗口动画，
         // Android 12 及以上的系统转场（transition collecting）仍会让新界面横向滑入，
@@ -197,7 +213,12 @@ abstract class BaseActivity<VB : ViewBinding>(
     final override fun onCreateOptionsMenu(menu: Menu): Boolean {
         val bool = onCompatCreateOptionsMenu(menu)
         menu.applyTint(this, toolBarTheme)
-        findViewById<TitleBar>(R.id.title_bar)?.refreshEInkOverflow()
+        findViewById<TitleBar>(R.id.title_bar)?.let { tb ->
+            tb.refreshEInkOverflow()
+            if (AppConfig.isEInkMode) {
+                tb.post { EinkTypography.applyToViewTree(tb.toolbar) }
+            }
+        }
         return bool
     }
 

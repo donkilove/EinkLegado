@@ -20,6 +20,7 @@ import io.legado.app.help.config.LocalConfig
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.primaryTextColor
 import io.legado.app.ui.book.search.SearchActivity
+import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.utils.applyNavigationBarPadding
 import io.legado.app.utils.applyTint
 import io.legado.app.utils.cnCompare
@@ -183,6 +184,9 @@ class ReadRecordActivity : BaseActivity<ActivityReadRecordBinding>() {
             payloads: MutableList<Any>,
         ) {
             binding.apply {
+                if (AppConfig.isEInkMode) {
+                    tvBookName.typeface = EinkTypography.editorialSerifBold(context)
+                }
                 tvBookName.text = item.bookName
                 tvReadingTime.text = formatDuring(item.readTime)
                 if (item.lastRead > 0) {

@@ -115,6 +115,12 @@ class FastScroller : LinearLayout {
         require(recyclerViewId != View.NO_ID) { "RecyclerView must have a view ID" }
         when (viewGroup) {
             is ConstraintLayout -> {
+                for (i in 0 until viewGroup.childCount) {
+                    val child = viewGroup.getChildAt(i)
+                    if (child.id == View.NO_ID) {
+                        child.id = View.generateViewId()
+                    }
+                }
                 val constraintSet = ConstraintSet()
                 @IdRes val layoutId = id
                 constraintSet.clone(viewGroup)
