@@ -43,6 +43,7 @@ import io.legado.app.constant.AppConst
 import io.legado.app.constant.AppLog
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.sync.BookTrashHelper
+import io.legado.app.help.sync.LegacySyncFilesCleanup
 import io.legado.app.help.sync.ReadRecordMerge
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.help.config.ThemeConfig.applyDayNight
@@ -150,6 +151,17 @@ class App : Application() {
                 }.getOrDefault(0)
                 if (claimed > 0) {
                     AppLog.put("阅读记录迁移：$claimed 条历史记录已归到本机")
+                }
+            }
+            // 清理 v6 重构后遗留的旧版同步本机文件（sync_state.json / pending_progress.json）。
+            // v6 的状态改落在 filesDir/sync_v6/，这两个旧文件已无读写方；
+            // 删掉它们不影响进度——v6 从 db.bookDao 重新导出全部已读进度。
+            launch {
+                val purged = kotlin.runCatching {
+                    LegacySyncFilesCleanup.purge(filesDir)
+                }.getOrDefault(0)
+                if (purged > 0) {
+                    AppLog.put("旧版同步文件清理：移除 $purged 个遗留文件")
                 }
             }
             // 清理回收站里超过保留期（30 天）的条目。

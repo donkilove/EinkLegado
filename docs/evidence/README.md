@@ -148,3 +148,6 @@
 | [eink-global-songti-3-toc.png](eink-global-songti-3-toc.png) | eink-paper-editorial-theme（全界面宋体） | 模拟器实拍（目录页）：书名顶栏、Tab、章节列表与页码全宋体 |
 | [eink-global-songti-4-webdav-dialog.png](eink-global-songti-4-webdav-dialog.png) | eink-paper-editorial-theme（全界面宋体） | 模拟器实拍（WebDAV 设置与弹窗）：设置列表、弹窗标题、输入框与主次按钮全宋体 |
 | [eink-global-songti-5-night.png](eink-global-songti-5-night.png) | eink-paper-editorial-theme（全界面宋体） | 模拟器实拍（夜间模式）：全界面宋体在黑底白字反白主题下正常显示 |
+| [legacy-sync-files-cleanup.verify.md](legacy-sync-files-cleanup.verify.md) | legacy-sync-files-cleanup（依据 TODO.md T-8） | T-8 前提消失的核查依据、两个孤儿文件清理的 Red/Green、286 用例全量回归与未覆盖项 |
+| [legacy-sync-files-cleanup-1-after-cleanup.png](legacy-sync-files-cleanup-1-after-cleanup.png) | legacy-sync-files-cleanup | 真机（PKT110）清理后书架正常渲染，「全部」共 10 本，`sync_state.json` 已删除 |
+| [legacy-sync-files-cleanup-2-sync-ok.png](legacy-sync-files-cleanup-2-sync-ok.png) | legacy-sync-files-cleanup | 真机（PKT110）手动点「同步」后 `lastSuccessAt` 正常推进，无崩溃 |
