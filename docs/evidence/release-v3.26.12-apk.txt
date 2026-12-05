@@ -1,0 +1,38 @@
+== APK 核验 2026-12-05 22:18 ==
+
+产物：build/release-check/legado_app_3.26.120522.apk（18.08 MB，构建于 2026-12-05 22:17:38）
+
+—— aapt2 dump badging ——
+package: name='io.legado.app.release' versionCode='17370' versionName='3.26.120522'
+  platformBuildVersionName='16' platformBuildVersionCode='36'
+  compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'21'
+targetSdkVersion:'36'
+application-label:'Legado'
+
+—— apksigner verify --print-certs ——
+Signer #1 certificate SHA-256 digest: 93a28468b0f69e8d14c8a99ab45841cef902bbba3761bbfee02e67cba801563e
+Signer #1 certificate SHA-1 digest:   4f93236e05717c28437a0ed269f03b705a4d53ef
+Signer #1 certificate MD5 digest:     13e7171772ba941475681b046b59012f
+
+—— 与上一版对比 ——
+| 项 | v3.26.120513（上一版） | v3.26.120522（本次） | 结论 |
+|---|---|---|---|
+| 包名 | io.legado.app.release | io.legado.app.release | 一致，可覆盖安装 |
+| versionCode | 17365 | 17370 | 递增 5，等于本轮 5 个提交 |
+| versionName | 3.26.120513 | 3.26.120522 | 已更新 |
+| minSdkVersion | 21 | 21 | 一致 |
+| targetSdkVersion | 36 | 36 | 一致 |
+| 证书 SHA-256 | 93a28468...801563e | 93a28468...801563e | 一致，老用户可升级 |
+
+—— 构建命令与结果 ——
+命令：.\gradlew.bat :app:assembleAppRelease --console=plain
+结果：BUILD SUCCESSFUL in 2m 21s / EXIT=0 / 122 actionable tasks: 21 executed, 101 up-to-date
+
+—— 签名注入与清理 ——
+1. 复制 .github/workflows/legado.jks → app/legado.jks
+2. 在 gradle.properties 临时追加 RELEASE_STORE_FILE / RELEASE_KEY_ALIAS /
+   RELEASE_STORE_PASSWORD / RELEASE_KEY_PASSWORD 四项
+3. 构建完成后 git checkout -- gradle.properties 还原（git status 确认零改动）
+4. Remove-Item app/legado.jks
+5. 复查：gradle.properties 中 RELEASE_ 零命中，app/legado.jks 不存在

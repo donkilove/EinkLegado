@@ -1,6 +1,6 @@
 # 剩余高频列表分页补齐与墨水屏视觉收尾（eink-paging-and-polish）
 
-> 状态：in-progress · 日期：2026-12-02
+> 状态：done · 日期：2026-12-02
 
 ## 目标
 
@@ -45,3 +45,10 @@
 - 单元测试与 APK：`.\gradlew.bat :app:testAppDebugUnitTest :app:assembleAppDebug --console=plain`
 - 静态核查：验证业务侧无遗漏 `PopupMenu(` 与 3 个边框 XML 均使用 `@color/primaryText`。
 - 真机实测（PKT110）与文档门禁 `pwsh -NoProfile -File tools/check-docs.ps1`。
+
+## 决策记录
+- 决策日期：2026-12-05（补记；实现完成于 2026-12-02，提交 `68d9538c6`）
+- 决策：搜索结果、换源弹窗、阅读记录三处最后的滚动列表接入 `EinkPager` v2；4 个管理页开启等高容量缓存；弹窗边框由淡灰统一升级为 `@color/primaryText` 纯黑实线。
+- 理由：这三处是剩余的高频滚动场景；边框色不统一在墨水屏上表现为「灰框 vs 黑框」两种视觉层级，与纸感美学冲突。
+- 被放弃的备选：只改列表不改边框——视觉不统一仍会被感知。
+- 未达成的 AC：无。实测 229 本搜索结果分页 1/58 → 2/58 瞬时翻页且悬浮钮零遮挡。见 `docs/evidence/eink-paging-and-polish.verify.md`。

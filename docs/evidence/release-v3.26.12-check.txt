@@ -1,0 +1,24 @@
+== 发布前验证 2026-12-05 22:17:53 ==
+
+—— AC-6 全量单元测试 ——
+命令：.\gradlew.bat :app:testAppDebugUnitTest --console=plain
+结果：BUILD SUCCESSFUL in 1m 52s / EXIT=0
+套件数 32 / 用例 286 / 失败 0 / 错误 0 / 跳过 0
+
+—— AC-7 文档门禁 ——
+命令：pwsh -NoProfile -File tools/check-docs.ps1
+结果：I1 归类完备 / I2 索引与实体双向一致 / I3 编号唯一 全部通过，EXIT=0
+检查 .md 81 个，文件 2204 个
+
+—— AC-1 updateLog.md 变更 ——
+app/src/main/assets/updateLog.md | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+—— AC-2/AC-3 规格归档清单 ——
+docs/specs 剩余：README.md, release-v3.26.12.md
+docs/specs/done 文件数：20（README + 20 个规格）
+归档编号 9-19（11 个本轮新增归档）+ 既有 1-8
+
+—— AC-4 TODO 编号核查 ——
+全文件出现的 T 编号去重：T-1, T-10, T-11, T-12, T-13, T-14, T-15, T-2, T-3, T-4, T-5, T-6, T-7, T-8, T-9
+T-15 是否仍在未闭环表：False
