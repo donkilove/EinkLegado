@@ -165,3 +165,6 @@
 | [release-v3.26.12-check.txt](release-v3.26.12-check.txt) | release-v3.26.12 | 全量单测 286 用例、文档门禁、updateLog 变更、规格归档清单与 TODO 编号核查的原始输出 |
 | [release-v3.26.12-apk.txt](release-v3.26.12-apk.txt) | release-v3.26.12 | Release APK 核验：aapt2 版本信息、apksigner 证书指纹、与上一版对比、签名注入与清理记录 |
 | [release-v3.26.12-release.txt](release-v3.26.12-release.txt) | release-v3.26.12 | tag 指向与远端同步核验、GitHub Release 元数据与 APK 资产信息 |
+| [bg-dead-code-cleanup-red.txt](bg-dead-code-cleanup-red.txt) | bg-dead-code-cleanup | Red 证据：实现体退化为空操作后 4 个断言失败的命令、行号与差异 |
+| [bg-dead-code-cleanup-check.txt](bg-dead-code-cleanup-check.txt) | bg-dead-code-cleanup | Green 与核查：291 用例、Debug 构建、死符号与图片分支的 git grep 零命中、curBgType 等价性论证 |
+| [bg-dead-code-cleanup.verify.md](bg-dead-code-cleanup.verify.md) | bg-dead-code-cleanup | AC 对照、过程中修复的 DefaultData 路径缺陷、Red 诚实性说明与残余风险 |

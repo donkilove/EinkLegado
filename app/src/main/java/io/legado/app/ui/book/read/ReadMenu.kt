@@ -83,8 +83,9 @@ class ReadMenu @JvmOverloads constructor(
     private val menuBottomOut: Animation by lazy {
         loadAnimation(context, if (AppConfig.isEInkMode) R.anim.anim_none else R.anim.anim_readbook_bottom_out)
     }
+    // 墨水屏背景恒为纯色（curBgType() 恒 0），故沉浸式菜单等价于「跟随页面」开关。
     private val immersiveMenu: Boolean
-        get() = AppConfig.readBarStyleFollowPage && ReadBookConfig.durConfig.curBgType() == 0
+        get() = AppConfig.readBarStyleFollowPage
     private var bgColor: Int = if (immersiveMenu) {
         kotlin.runCatching {
             ReadBookConfig.durConfig.curBgStr().toColorInt()

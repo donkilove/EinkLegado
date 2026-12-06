@@ -1,0 +1,37 @@
+== 背景图死代码清理验证 2026-12-06 21:18:17 ==
+
+—— AC-6 全量单元测试 ——
+命令：.\gradlew.bat :app:testAppDebugUnitTest :app:assembleAppDebug --console=plain
+结果：BUILD SUCCESSFUL in 35s / EXIT=0
+套件 33 / 用例 291 / 失败 0 / 错误 0 / 跳过 0
+（基数为 286 用例 / 32 套件，本次新增 ReadBookConfigBgCleanupTest 5 用例）
+
+—— AC-7 Debug 构建 ——
+同一条命令中的 :app:assembleAppDebug 成功
+
+—— AC-1 死符号核查（git grep）——
+getAllPicBgStr ：0 命中
+setCurBg       ：0 命中
+getBgPath      ：仅剩 ReadBookConfig.kt:209 的注释文字（历史说明，非代码）
+
+—— AC-2 图片分支核查 ——
+git grep -n "\"bg\"," -- "*.kt"
+结果：0 命中（externalFiles/bg 路径拼接已全部移除）
+
+bgType == 2 / bgTypeNight == 2 / bgTypeEInk == 2 ：0 命中
+
+—— AC-3 curBgType 简化 ——
+简化前：when { isEInkMode -> bgTypeEInk; isNightTheme -> bgTypeNight; else -> bgType }
+简化后：fun curBgType(): Int = 0
+等价性论证：墨水屏下 isEInkMode 恒 true，故原式返回 bgTypeEInk；
+          bgTypeEInk 唯一的写入点是已删除的 setCurBg()（强制 0），
+          且无 UI 可改（背景图入口已全部移除），故 bgTypeEInk 恒 0。
+调用点简化：BaseReadBookActivity 与 ReadMenu 中 curBgType() == 0 恒真，条件化简为剩余项。
+
+—— AC-4 背景色链路保持不变 ——
+curBgStr()     ：ReadBookConfig.kt:582  未改动
+curBgColorInt()：ReadBookConfig.kt:592  未改动（仍以 ThemeConfig 主色为主、bgStrEInk 回落）
+
+—— AC-8 文档门禁 ——
+命令：pwsh -NoProfile -File tools/check-docs.ps1
+见下方最新一次运行结果

@@ -1,0 +1,21 @@
+== Red：先写测试并确认真失败（断言失败，非环境错误）==
+命令：.\gradlew.bat :app:testAppDebugUnitTest --tests 'io.legado.app.help.config.ReadBookConfigBgCleanupTest' --console=plain
+时间：2026-12-06 21:13:23
+EXIT=1，5 tests completed, 4 failed
+
+-- 失败断言（实现体为空操作时）--
+1. 清洗把图片背景字段归零且保留回落值与透明度
+     org.junit.ComparisonFailure at ReadBookConfigBgCleanupTest.kt:71
+     → expected:<''> but was:</storage/.../paper.jpg>  (bgStr 未被清空)
+2. 已清洗的配置被识别为干净
+     java.lang.AssertionError at ReadBookConfigBgCleanupTest.kt:107
+     → isBgClean 恒 false
+3. 旧配置数组清洗后回写再读字段已落定且排版字段不丢
+     java.lang.AssertionError at ReadBookConfigBgCleanupTest.kt:140
+     → 回写后 bgType 仍为 2
+4. 清洗后不留任何图片路径残留
+     java.lang.AssertionError at ReadBookConfigBgCleanupTest.kt:160
+     → bgStr 仍含 .jpg
+
+说明：第 5 个用例「清洗是幂等的」在空操作实现下会通过（恒等变换必然幂等），
+     这是该用例的固有局限，但它能防止将来把清洗改成非幂等实现。

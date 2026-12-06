@@ -182,11 +182,9 @@ abstract class BaseReadBookActivity :
         if (toolBarHide) {
             setLightStatusBar(ReadBookConfig.durConfig.curStatusIconDark())
         } else {
+            // 墨水屏背景恒为纯色（curBgType() 恒 0），故此处只需判断「跟随页面取色」开关。
             val statusBarColor =
-                if (AppConfig.readBarStyleFollowPage
-                    && ReadBookConfig.durConfig.curBgType() == 0
-                    || useBgMeanColor
-                ) {
+                if (AppConfig.readBarStyleFollowPage || useBgMeanColor) {
                     ReadBookConfig.bgMeanColor
                 } else {
                     ThemeStore.statusBarColor(this, AppConfig.isTransparentStatusBar)

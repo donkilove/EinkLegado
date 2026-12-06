@@ -95,6 +95,29 @@ object ReadBookConfig {
             configList.clear()
             configList.addAll(it)
         }
+        // 清掉旧配置里已失效的背景图字段，并把结果写回，避免脏值长期残留并同步到云端
+        sanitizeStoredBgFields()
+    }
+
+    /**
+     * 把 [configList] 中残留的背景图字段清洗掉，仅在确有脏值时才写回文件。
+     *
+     * 墨水屏版已无图片背景能力（见 [ReadConfigBgSanitizer] 的说明），
+     * 旧版写出的 `readConfig.json` 与导入的配置包里仍可能带着图片路径。
+     */
+    private fun sanitizeStoredBgFields() {
+        if (configList.all { ReadConfigBgSanitizer.isBgClean(it) }) return
+        for (i in configList.indices) {
+            configList[i] = ReadConfigBgSanitizer.sanitizeBgFields(configList[i])
+        }
+        runCatching {
+            GSON.toJson(configList).let {
+                FileUtils.delete(configFilePath)
+                FileUtils.createFileIfNotExist(configFilePath).writeText(it)
+            }
+        }.onFailure {
+            AppLog.put("清洗背景图字段后写回排版配置失败", it)
+        }
     }
 
     /**
@@ -123,6 +146,20 @@ object ReadBookConfig {
         appCtx.putPrefBoolean(PreferKey.shareLayout, false)
     }
 
+    /**
+     * 清洗背景图残留字段。
+     *
+     * 墨水屏版固定两套纯色主题，图片背景能力已移除，但 `Config` 里仍保留
+     * 「0 颜色 / 1 assets 图片 / 2 其它图片」的三态字段以兼容旧配置文件。
+     * 读取旧配置或导入外部配置包时，统一走本方法把无意义的图片字段归为中性值，
+     * 避免陈旧图片路径长期残留并被同步到云端。
+     *
+     * 保留（不可清除）：
+     * - [Config.bgStrEInk]：`curBgColorInt()` 的回落值
+     * - [Config.bgAlpha]：正文背景透明度，参与渲染
+     */
+    fun sanitizeBgFields(config: Config): Config = config.sanitizeBgFields()
+
     fun upBg(width: Int, height: Int) {
         val drawable = durConfig.curBgDrawable(width, height)
         if (drawable is BitmapDrawable && drawable.bitmap != null) {
@@ -150,22 +187,6 @@ object ReadBookConfig {
         }
     }
 
-    fun getAllPicBgStr(): ArrayList<String> {
-        val list = arrayListOf<String>()
-        configList.forEach {
-            if (it.bgType == 2) {
-                list.add(it.bgStr)
-            }
-            if (it.bgTypeNight == 2) {
-                list.add(it.bgStrNight)
-            }
-            if (it.bgTypeEInk == 2) {
-                list.add(it.bgStrEInk)
-            }
-        }
-        return list
-    }
-
     fun deleteDur(): Boolean {
         if (configList.size > 5) {
             val removeIndex = styleSelect
@@ -181,20 +202,15 @@ object ReadBookConfig {
         return false
     }
 
+    /**
+     * 清理导入配置包留下的临时文件。
+     *
+     * 名称沿用历史（含 Bg），但**背景图相关逻辑已移除**：墨水屏版不再支持图片背景，
+     * `getBgPath()` 与 `externalFiles/bg` 的收集删除都是空跑，故一并删除。
+     * 保留本方法是因为它仍在清理 [appCtx] 缓存目录下的 `readConfig` 与 `readConfig.zip`，
+     * 这两个是本应用真实产生的临时文件。
+     */
     fun clearBgAndCache() {
-        val bgs = hashSetOf<String>()
-        configList.forEach { config ->
-            repeat(3) {
-                config.getBgPath(it)?.let { path ->
-                    bgs.add(path)
-                }
-            }
-        }
-        appCtx.externalFiles.getFile("bg").listFiles()?.forEach {
-            if (!bgs.contains(it.absolutePath)) {
-                it.delete()
-            }
-        }
         FileUtils.delete(appCtx.externalCache.getFile("readConfig"))
         val configZipPath = FileUtils.getPath(appCtx.externalCache, "readConfig.zip")
         FileUtils.delete(configZipPath)
@@ -453,47 +469,14 @@ object ReadBookConfig {
                 config.textFont = ""
             }
         }
-        if (config.bgType == 2) {
-            val bgName = FileUtils.getName(config.bgStr)
-            config.bgStr = bgName
-            val bgPath = FileUtils.getPath(appCtx.externalFiles, "bg", bgName)
-            if (!FileUtils.exist(bgPath)) {
-                val bgFile = configDir.getFile(bgName)
-                if (bgFile.exists()) {
-                    bgFile.copyTo(File(bgPath))
-                }
-            }
-            config.bgStr = bgPath
-        } else if (config.bgType == 0) {
-            config.bgStr.toColorInt()
-        }
-        if (config.bgTypeNight == 2) {
-            val bgName = FileUtils.getName(config.bgStrNight)
-            config.bgStrNight = bgName
-            val bgPath = FileUtils.getPath(appCtx.externalFiles, "bg", bgName)
-            if (!FileUtils.exist(bgPath)) {
-                val bgFile = configDir.getFile(bgName)
-                if (bgFile.exists()) {
-                    bgFile.copyTo(File(bgPath))
-                }
-            }
-            config.bgStrNight = bgPath
-        } else if (config.bgTypeNight == 0) {
-            config.bgStrNight.toColorInt()
-        }
-        if (config.bgTypeEInk == 2) {
-            val bgName = FileUtils.getName(config.bgStrEInk)
-            config.bgStrEInk = bgName
-            val bgPath = FileUtils.getPath(appCtx.externalFiles, "bg", bgName)
-            if (!FileUtils.exist(bgPath)) {
-                val bgFile = configDir.getFile(bgName)
-                if (bgFile.exists()) {
-                    bgFile.copyTo(File(bgPath))
-                }
-            }
-            config.bgStrEInk = bgPath
-        } else if (config.bgTypeEInk == 0) {
-            config.bgStrEInk.toColorInt()
+        // 墨水屏版无图片背景能力：导入的配置包可能来自旧版或其它平台，
+        // 里面带的图片路径一律清洗掉，不复制图片、不解析颜色。
+        ReadConfigBgSanitizer.sanitizeBgFields(config).let { cleaned ->
+            config.bgStr = cleaned.bgStr
+            config.bgStrNight = cleaned.bgStrNight
+            config.bgType = cleaned.bgType
+            config.bgTypeNight = cleaned.bgTypeNight
+            config.bgTypeEInk = cleaned.bgTypeEInk
         }
         config.curTextColor()
         config.curTextAccentColor()
@@ -596,26 +579,6 @@ object ReadBookConfig {
         }
 
 
-        fun setCurBg(bgType: Int, bg: String) {
-            when {
-                AppConfig.isEInkMode -> {
-                    // 墨水屏专属：只支持纯色背景，忽略图片背景请求
-                    bgTypeEInk = 0
-                    bgStrEInk = bg
-                }
-
-                AppConfig.isNightTheme -> {
-                    bgTypeNight = bgType
-                    bgStrNight = bg
-                }
-
-                else -> {
-                    this.bgType = bgType
-                    bgStr = bg
-                }
-            }
-        }
-
         fun curBgStr(): String {
             // 墨水屏：背景色统一跟随主题，不再单独设置。
             // 注意不能用 R.color.background——它只跟随系统的夜间模式，
@@ -632,13 +595,13 @@ object ReadBookConfig {
             }.getOrDefault(bgStrEInk.toColorInt())
         }
 
-        fun curBgType(): Int {
-            return when {
-                AppConfig.isEInkMode -> bgTypeEInk
-                AppConfig.isNightTheme -> bgTypeNight
-                else -> bgType
-            }
-        }
+        /**
+         * 当前背景类型。墨水屏版固定纯色，恒为 0。
+         *
+         * 保留该函数是因为调用方（`BaseReadBookActivity`、`ReadMenu`）用它判断
+         * 「背景是否为纯色以决定是否描边/跟随页面取色」，语义上仍成立。
+         */
+        fun curBgType(): Int = 0
 
         fun curBgDrawable(width: Int, height: Int): Drawable {
             // 墨水屏：背景固定为纯色，图片背景相关逻辑已移除
@@ -646,29 +609,25 @@ object ReadBookConfig {
             return color.toDrawable()
         }
 
-        fun getBgPath(bgIndex: Int): String? {
-            val bgType = when (bgIndex) {
-                0 -> bgType
-                1 -> bgTypeNight
-                2 -> bgTypeEInk
-                else -> error("unknown bgIndex: $bgIndex")
-            }
-            if (bgType != 2) {
-                return null
-            }
-            val bgStr = when (bgIndex) {
-                0 -> bgStr
-                1 -> bgStrNight
-                2 -> bgStrEInk
-                else -> error("unknown bgIndex: $bgIndex")
-            }
-            val path = if (bgStr.contains(File.separator)) {
-                bgStr
-            } else {
-                FileUtils.getPath(appCtx.externalFiles, "bg", bgStr)
-            }
-            return path
-        }
+        /**
+         * 清洗背景图残留字段（纯函数，不触碰 `appCtx`，可在 JVM 单测中直接验证）。
+         *
+         * 墨水屏版固定两套纯色主题，「0 颜色 / 1 assets 图片 / 2 其它图片」三态里的
+         * 后两者永不可达，但旧配置文件与外部配置包里可能带着图片路径。读取时统一归零，
+         * 避免陈旧路径长期残留并被当作真实配置同步到云端。
+         *
+         * **必须保留**的字段：
+         * - [bgStrEInk]：`curBgColorInt()` 的 `getOrDefault` 回落值，删掉会退化为纯白底
+         * - [bgAlpha]：正文背景透明度，仍被 `PageView.upBgAlpha()` 使用
+         * - [bg] / `bgMeanColor` 在 `ReadBookConfig` 上，不在本类，与此无关
+         */
+        fun sanitizeBgFields(): Config = copy(
+            bgStr = "",
+            bgStrNight = "",
+            bgType = 0,
+            bgTypeNight = 0,
+            bgTypeEInk = 0
+        )
 
         fun toMap() = mapOf(
             "name" to name,
