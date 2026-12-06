@@ -99,4 +99,10 @@ interface LocalSyncAdapter {
 
     fun exportConfig(): ConfigDomain
     fun applyConfig(config: ConfigDomain): Int
+
+    /** 导出应用偏好（只含 [SyncPrefKeys.SYNCED] 白名单内的键）。 */
+    fun exportPrefs(): Map<String, String>
+
+    /** 应用远端偏好，返回实际写入的键数。只写白名单内的键。 */
+    fun applyPrefs(prefs: Map<String, String>): Int
 }

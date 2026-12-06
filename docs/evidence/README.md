@@ -168,3 +168,6 @@
 | [bg-dead-code-cleanup-red.txt](bg-dead-code-cleanup-red.txt) | bg-dead-code-cleanup | Red 证据：实现体退化为空操作后 4 个断言失败的命令、行号与差异 |
 | [bg-dead-code-cleanup-check.txt](bg-dead-code-cleanup-check.txt) | bg-dead-code-cleanup | Green 与核查：291 用例、Debug 构建、死符号与图片分支的 git grep 零命中、curBgType 等价性论证 |
 | [bg-dead-code-cleanup.verify.md](bg-dead-code-cleanup.verify.md) | bg-dead-code-cleanup | AC 对照、过程中修复的 DefaultData 路径缺陷、Red 诚实性说明与残余风险 |
+| [pref-sync-red.txt](pref-sync-red.txt) | pref-sync | Red 证据：export/apply 退化为空操作后 5 个断言失败的命令、行号与差异 |
+| [pref-sync-check.txt](pref-sync-check.txt) | pref-sync | Green 与核查：311 用例、Debug 构建、61 键白名单与敏感键交集核查、键值 vs 常量名差异 |
+| [pref-sync.verify.md](pref-sync.verify.md) | pref-sync | AC 对照、AppConfig 快照/实时读取分析、AC-6 未完整验证的诚实说明与残余风险 |

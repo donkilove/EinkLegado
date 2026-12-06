@@ -21,6 +21,9 @@ import io.legado.app.help.book.ContentProcessor
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.utils.postEvent
+import splitties.init.appCtx
+import android.content.SharedPreferences
+import androidx.preference.PreferenceManager
 import java.io.File
 
 /**
@@ -44,7 +47,11 @@ class RoomLocalSyncAdapter(
             ReadBookConfig.initConfigs()
             postEvent(EventBus.RECREATE, "")
         }
-    }
+    },
+    private val prefsProvider: () -> SharedPreferences = {
+        PreferenceManager.getDefaultSharedPreferences(appCtx)
+    },
+    private val onPrefsChanged: () -> Unit = { runCatching { postEvent(EventBus.RECREATE, "") } }
 ) : LocalSyncAdapter {
 
     override fun deviceId(): String = deviceIdProvider()
@@ -450,18 +457,38 @@ class RoomLocalSyncAdapter(
         val content = runCatching {
             if (file.exists()) file.readText(Charsets.UTF_8).takeIf { it.isNotBlank() } else null
         }.getOrNull()
-        return ConfigDomain(version = 6, readConfigJson = content)
+        return ConfigDomain(version = 6, readConfigJson = content, prefs = exportPrefs())
     }
 
     override fun applyConfig(config: ConfigDomain): Int {
-        val content = config.readConfigJson ?: return 0
-        val file = readConfigFileProvider()
-        val current = runCatching { if (file.exists()) file.readText(Charsets.UTF_8) else null }.getOrNull()
-        if (current == content) return 0
-        file.parentFile?.let { if (!it.exists()) it.mkdirs() }
-        file.writeText(content, Charsets.UTF_8)
-        onReadConfigChanged()
-        return 1
+        var changed = 0
+        val content = config.readConfigJson
+        if (content != null) {
+            val file = readConfigFileProvider()
+            val current = runCatching { if (file.exists()) file.readText(Charsets.UTF_8) else null }.getOrNull()
+            if (current != content) {
+                file.parentFile?.let { if (!it.exists()) it.mkdirs() }
+                file.writeText(content, Charsets.UTF_8)
+                onReadConfigChanged()
+                changed++
+            }
+        }
+        val prefChanges = config.prefs?.let { applyPrefs(it) } ?: 0
+        return changed + prefChanges
+    }
+
+    // =========================================================================
+    // 域 4b：应用偏好
+    // =========================================================================
+
+    override fun exportPrefs(): Map<String, String> =
+        runCatching { PrefSync.export(prefsProvider()) }.getOrDefault(emptyMap())
+
+    override fun applyPrefs(prefs: Map<String, String>): Int {
+        if (prefs.isEmpty()) return 0
+        val written = runCatching { PrefSync.apply(prefsProvider(), prefs) }.getOrDefault(0)
+        if (written > 0) onPrefsChanged()
+        return written
     }
 
     private fun io.legado.app.data.entities.Book.applyMetaFields(meta: ShelfBookMeta) {

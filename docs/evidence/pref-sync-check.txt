@@ -1,0 +1,29 @@
+== 应用设置同步验证 2026-12-06 22:42:18 ==
+
+—— AC-8 全量单元测试 ——
+命令：.\gradlew.bat :app:testAppDebugUnitTest :app:assembleAppDebug --console=plain
+结果：BUILD SUCCESSFUL in 39s / EXIT=0
+套件 35 / 用例 311 / 失败 0 / 错误 0 / 跳过 0
+（基线 33 套件 / 291 用例；本次新增 SyncPrefKeysTest 11 + PrefSyncTest 7 + 引擎集成 2 = 20）
+
+—— AC-9 Debug 构建 ——
+同命令中的 :app:assembleAppDebug 成功
+
+—— AC-1 白名单 61 键（按存储值核对，非常量名）——
+A1 排版与阅读 16 / A2 翻页与手势 18 / A3 界面与默认行为 20 / A4 书源与替换策略 7
+合计 61，无重复
+
+—— AC-2 敏感键零交集 ——
+EXCLUDED_SENSITIVE = web_dav_url, web_dav_account, web_dav_password
+与 SYNCED 交集：空
+
+—— 键值 vs 常量名差异（必须用存储值）——
+clickActionTL        -> clickActionTopLeft
+clickActionMC        -> clickActionMiddleCenter
+keepLight            -> keep_light
+autoRefresh          -> auto_refresh
+doublePageHorizontal -> doubleHorizontalPage
+textSelectAble       -> selectText
+
+—— AC-10 文档门禁 ——
+见下方最新运行结果

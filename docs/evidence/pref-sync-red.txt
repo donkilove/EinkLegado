@@ -1,0 +1,21 @@
+== Red：先写测试并确认真失败（断言失败，非环境错误）==
+命令：.\gradlew.bat :app:testAppDebugUnitTest --tests 'io.legado.app.help.sync.SyncPrefKeysTest' --tests 'io.legado.app.help.sync.PrefSyncTest' --console=plain
+时间：2026-12-06 22:39:05
+EXIT=1，18 tests completed, 5 failed
+
+-- 失败断言（PrefSync.export 返回 emptyMap、apply 返回 0 时）--
+1. 导出应用往返后白名单键值一致且类型不变     AssertionError at PrefSyncTest.kt:65
+   → export 返回空 Map，断言「导出结果应包含 showRss」失败
+2. 导出结果不含非白名单键                     AssertionError at PrefSyncTest.kt:104
+   → 空 Map 不含白名单键，断言「应含白名单键」失败
+3. 应用时非白名单键保持本机原值                 AssertionError at PrefSyncTest.kt:141
+   → apply 空操作，白名单键未被写入
+4. 远端缺少的键保持本机值不被清空               AssertionError at PrefSyncTest.kt:159
+   → apply 空操作，showRss 未被覆盖
+5. 无法转换的脏值被跳过而不抛异常               AssertionError at PrefSyncTest.kt:190
+   → apply 空操作，合法值 showRss 未写入
+
+-- 诚实说明 --
+SyncPrefKeysTest（11 个用例）在 Red 阶段**全部通过**，因为白名单本身是数据常量，
+与 PrefSync 的行为无关。它不构成 TDD 的 Red 证据，作用是防止白名单被后续改动破坏
+（例如误把 web_dav_password 加进去、误用常量名当键值）。

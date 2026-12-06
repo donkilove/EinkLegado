@@ -157,12 +157,24 @@ data class RulesDomain(
     }
 }
 
-/** 域 4：阅读排版配置（纳入三方合并，不再依赖跨设备不可靠的文件修改时间） */
+/**
+ * 域 4：阅读排版配置（纳入三方合并，不再依赖跨设备不可靠的文件修改时间）
+ * + 应用偏好（[prefs]，只含 [SyncPrefKeys.SYNCED] 白名单内的键）。
+ *
+ * 两者并入同一域的理由：都是「应用级配置」，换设备时一起需要；且不新增 PROPFIND 目标，
+ * 可完整复用既有的 ETag 快路径与三方合并框架。
+ */
 @Keep
 data class ConfigDomain(
     val version: Int = 6,
-    val readConfigJson: String? = null
+    val readConfigJson: String? = null,
+    /** 应用偏好，键为 SharedPreferences 真实存储值，值为统一字符串化的原始值。 */
+    val prefs: Map<String, String>? = null
 ) {
+    fun sanitized(): ConfigDomain = copy(
+        prefs = prefs?.filterKeys { it in SyncPrefKeys.SYNCED }
+    )
+
     fun contentHash(): String = SyncFingerprint.sha256Hex(GSON.toJson(this))
 }
 

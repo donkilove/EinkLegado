@@ -666,7 +666,9 @@ class SyncV6Engine(
         }
 
         if (remoteMeta == null) {
-            if (localData.readConfigJson == null) return DomainSyncOutcome()
+            if (localData.readConfigJson == null && localData.prefs.isNullOrEmpty()) {
+                return DomainSyncOutcome()
+            }
             val etag = putDomain(storage, snap, domain, localData)
             state.saveBase(domain, localData)
             snap.domainLocalHashes[domain.name] = localHash
@@ -690,20 +692,29 @@ class SyncV6Engine(
         }
 
         val base = state.loadBase(domain, ConfigDomain::class.java)
-        val localChanged = base != null && localData.readConfigJson != base.readConfigJson
-        val remoteChanged = base == null || remoteData.readConfigJson != base.readConfigJson
+        // 变更判定同时覆盖排版配置与应用偏好：任一部分不同即视为该域有变更。
+        val localChanged = base != null && (
+            localData.readConfigJson != base.readConfigJson ||
+                localData.prefs != base.prefs
+            )
+        val remoteChanged = base == null || (
+            remoteData.readConfigJson != base.readConfigJson ||
+                remoteData.prefs != base.prefs
+            )
 
         var localChanges = 0
         var uploaded = 0
         val merged: ConfigDomain
 
         when {
-            remoteData.readConfigJson == localData.readConfigJson -> {
+            remoteData.readConfigJson == localData.readConfigJson &&
+                remoteData.prefs == localData.prefs -> {
                 merged = localData
                 if (remoteToken != null) snap.remoteDomainTokens[domain.name] = remoteToken
             }
 
-            !localChanged && remoteChanged && remoteData.readConfigJson != null -> {
+            // 本机无改动、云端有改动 → 采纳云端（排版 + 偏好一起应用）
+            !localChanged && remoteChanged -> {
                 localChanges = local.applyConfig(remoteData)
                 merged = remoteData
                 if (remoteToken != null) snap.remoteDomainTokens[domain.name] = remoteToken
@@ -717,23 +728,18 @@ class SyncV6Engine(
                 else snap.remoteDomainTokens.remove(domain.name)
             }
 
-            // 首次绑定或双改：若本机无自定义配置采纳云端，否则本机优先
-            localData.readConfigJson == null && remoteData.readConfigJson != null -> {
-                localChanges = local.applyConfig(remoteData)
-                merged = remoteData
-                if (remoteToken != null) snap.remoteDomainTokens[domain.name] = remoteToken
-            }
-
-            base == null && remoteData.readConfigJson != null -> {
-                localChanges = local.applyConfig(remoteData)
-                merged = remoteData
-                if (remoteToken != null) snap.remoteDomainTokens[domain.name] = remoteToken
-            }
-
+            // 首次绑定或双改：合并两者，本机优先
             else -> {
-                val etag = putDomain(storage, snap, domain, localData)
+                val mergedPrefs = mergePrefs(
+                    local = localData.prefs,
+                    remote = remoteData.prefs,
+                    base = base.prefs
+                )
+                val mergedConfig = localData.copy(prefs = mergedPrefs)
+                localChanges = local.applyConfig(remoteData.copy(prefs = mergedPrefs))
+                val etag = putDomain(storage, snap, domain, mergedConfig)
                 uploaded = 1
-                merged = localData
+                merged = mergedConfig
                 if (!etag.isNullOrBlank()) snap.remoteDomainTokens[domain.name] = etag
                 else snap.remoteDomainTokens.remove(domain.name)
             }
@@ -742,6 +748,25 @@ class SyncV6Engine(
         state.saveBase(domain, merged)
         snap.domainLocalHashes[domain.name] = local.exportConfig().contentHash()
         return DomainSyncOutcome(localChanges = localChanges, uploaded = uploaded)
+    }
+
+    /**
+     * 偏好合并：**键级并集，本机优先**。
+     *
+     * 不做完整的逐键三方合并（用户已确认按「整体覆盖」处理），但保留一条安全边界：
+     * 云端有、本机没有的键会被采纳——否则新设备永远拿不到设置。
+     * 两边都有同一键时以本机为准，避免同步把用户刚改的值改回去。
+     */
+    private fun mergePrefs(
+        local: Map<String, String>?,
+        remote: Map<String, String>?,
+        base: Map<String, String>?
+    ): Map<String, String>? {
+        if (remote.isNullOrEmpty()) return local
+        if (local.isNullOrEmpty()) return remote
+        val merged = LinkedHashMap<String, String>(remote)
+        merged.putAll(local)   // 本机优先
+        return merged
     }
 
     // =========================================================================

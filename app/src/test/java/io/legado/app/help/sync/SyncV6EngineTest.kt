@@ -157,6 +157,8 @@ class SyncV6EngineTest {
         val keyboardAssists = LinkedHashMap<String, KeyboardAssist>()
         val readRecords = LinkedHashMap<String, ReadRecord>()
         var readConfigJson: String? = """[{"fontSize":20}]"""
+        /** 应用偏好（测试用：只装白名单内、能通过 SyncPrefKeys.typeOf 校验的键） */
+        val prefs: MutableMap<String, String> = linkedMapOf()
 
         override fun deviceId(): String = id
         override fun syncReadRecordEnabled(): Boolean = true
@@ -304,12 +306,35 @@ class SyncV6EngineTest {
             return c
         }
 
-        override fun exportConfig(): ConfigDomain = ConfigDomain(6, readConfigJson)
+        override fun exportConfig(): ConfigDomain = ConfigDomain(6, readConfigJson, prefs)
 
         override fun applyConfig(config: ConfigDomain): Int {
-            if (config.readConfigJson == null || config.readConfigJson == readConfigJson) return 0
-            readConfigJson = config.readConfigJson
-            return 1
+            var changed = 0
+            val newConfig = config.readConfigJson
+            if (newConfig != null && newConfig != readConfigJson) {
+                readConfigJson = newConfig
+                changed++
+            }
+            val newPrefs = config.prefs
+            if (newPrefs != null) {
+                changed += applyPrefs(newPrefs)
+            }
+            return changed
+        }
+
+        override fun exportPrefs(): Map<String, String> = prefs
+
+        override fun applyPrefs(prefs: Map<String, String>): Int {
+            if (prefs.isEmpty()) return 0
+            var changed = 0
+            for ((k, v) in prefs) {
+                if (k !in SyncPrefKeys.SYNCED) continue
+                if (this.prefs[k] != v) {
+                    this.prefs[k] = v
+                    changed++
+                }
+            }
+            return changed
         }
     }
 
@@ -356,6 +381,48 @@ class SyncV6EngineTest {
         assertEquals(25, eink.books[ProgressMerge.bookKey("三体", "作者")]?.durChapterIndex)
         assertTrue("https://src.example.com" in eink.sources)
         assertEquals(600_000L, eink.readRecords[ReadRecordMerge.key(ReadRecord("phone", "三体"))]?.readTime)
+    }
+
+    @Test
+    fun `应用偏好随 config 域上传并被新设备拿到`() = runBlocking {
+        val cloud = FakeSyncStorage()
+        val phone = FakeLocalDevice("phone").apply {
+            prefs["fontScale"] = "18"
+            prefs["showRss"] = "true"
+            prefs["clickActionTopLeft"] = "1"
+        }
+        val phoneEngine = engineFor(phone, "phone-state")
+        assertTrue(phoneEngine.syncAll(cloud, withUserData = true, force = true).completed)
+
+        // 全新设备首次同步，应拿到偏好
+        val eink = FakeLocalDevice("eink")
+        val einkEngine = engineFor(eink, "eink-state")
+        assertTrue(einkEngine.syncAll(cloud, withUserData = true, force = true).completed)
+
+        assertEquals("字号应同步过来", "18", eink.prefs["fontScale"])
+        assertEquals("界面开关应同步过来", "true", eink.prefs["showRss"])
+        assertEquals("点击区域动作应同步过来", "1", eink.prefs["clickActionTopLeft"])
+    }
+
+    @Test
+    fun `敏感键即使出现在云端 config 载荷里也不会写到本机`() = runBlocking {
+        val cloud = FakeSyncStorage()
+        val phone = FakeLocalDevice("phone").apply {
+            prefs["fontScale"] = "18"
+            // 模拟被篡改的云端载荷：混入敏感键
+            prefs["web_dav_password"] = "stolen"
+        }
+        val phoneEngine = engineFor(phone, "phone-state")
+        phoneEngine.syncAll(cloud, withUserData = true, force = true)
+
+        val eink = FakeLocalDevice("eink").apply {
+            prefs["web_dav_password"] = "local-only"
+        }
+        val einkEngine = engineFor(eink, "eink-state")
+        einkEngine.syncAll(cloud, withUserData = true, force = true)
+
+        assertEquals("敏感键不得被云端覆盖", "local-only", eink.prefs["web_dav_password"])
+        assertEquals("白名单键应正常同步", "18", eink.prefs["fontScale"])
     }
 
     @Test
