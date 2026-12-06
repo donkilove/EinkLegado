@@ -33,4 +33,13 @@ interface RssReadRecordDao {
     @Query("delete from rssReadRecords where origin = :origin")
     fun deleteRecordsByOrigin(origin: String)
 
+    /**
+     * 按主键（文章链接）删除单条记录。
+     *
+     * 原本只有「按 origin 删」与「全删」两个粒度，同步时需要按主键精确删除单条，
+     * 否则无法表达「某篇文章的已读态被移除」。
+     */
+    @Query("delete from rssReadRecords where record = :record")
+    fun deleteByRecord(record: String)
+
 }

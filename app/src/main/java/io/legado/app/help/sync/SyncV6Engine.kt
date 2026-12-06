@@ -1,6 +1,7 @@
 package io.legado.app.help.sync
 
 import io.legado.app.data.entities.BookProgress
+import io.legado.app.data.entities.RssReadRecord
 import io.legado.app.lib.webdav.ObjectNotFoundException
 import io.legado.app.lib.webdav.WebDavException
 import io.legado.app.utils.GSON
@@ -666,9 +667,11 @@ class SyncV6Engine(
         }
 
         if (remoteMeta == null) {
-            if (localData.readConfigJson == null && localData.prefs.isNullOrEmpty()) {
-                return DomainSyncOutcome()
-            }
+            // 三个子项任一非空都值得上传；全空则云端无需初始化
+            val hasAnyData = localData.readConfigJson != null ||
+                !localData.prefs.isNullOrEmpty() ||
+                !localData.rssReadRecords.isNullOrEmpty()
+            if (!hasAnyData) return DomainSyncOutcome()
             val etag = putDomain(storage, snap, domain, localData)
             state.saveBase(domain, localData)
             snap.domainLocalHashes[domain.name] = localHash
@@ -677,11 +680,17 @@ class SyncV6Engine(
         }
 
         if (remoteToken == lastRemoteToken && baseHash != null && localHash != baseHash) {
-            val etag = putDomain(storage, snap, domain, localData)
-            state.saveBase(domain, localData)
-            snap.domainLocalHashes[domain.name] = localHash
-            if (!etag.isNullOrBlank()) snap.remoteDomainTokens[domain.name] = etag
-            return DomainSyncOutcome(uploaded = 1)
+            // 本机数据全空时必须先拉取云端，绝不能把空载荷覆盖上去
+            val hasAnyData = localData.readConfigJson != null ||
+                !localData.prefs.isNullOrEmpty() ||
+                !localData.rssReadRecords.isNullOrEmpty()
+            if (hasAnyData) {
+                val etag = putDomain(storage, snap, domain, localData)
+                state.saveBase(domain, localData)
+                snap.domainLocalHashes[domain.name] = localHash
+                if (!etag.isNullOrBlank()) snap.remoteDomainTokens[domain.name] = etag
+                return DomainSyncOutcome(uploaded = 1)
+            }
         }
 
         val text = storage.getText("$DOMAINS_DIR${domain.fileName}")
@@ -692,60 +701,75 @@ class SyncV6Engine(
         }
 
         val base = state.loadBase(domain, ConfigDomain::class.java)
-        // 变更判定同时覆盖排版配置与应用偏好：任一部分不同即视为该域有变更。
-        val localChanged = base != null && (
-            localData.readConfigJson != base.readConfigJson ||
-                localData.prefs != base.prefs
-            )
-        val remoteChanged = base == null || (
-            remoteData.readConfigJson != base.readConfigJson ||
-                remoteData.prefs != base.prefs
-            )
+
+        // ---- 子项 1/2：排版配置与偏好，沿用「整体覆盖 + 本机优先」策略 ----
+        val readConfigChangedLocal = base != null && localData.readConfigJson != base.readConfigJson
+        val readConfigChangedRemote = base == null || remoteData.readConfigJson != base.readConfigJson
+        val prefsChangedLocal = base != null && localData.prefs != base.prefs
+        val prefsChangedRemote = base == null || remoteData.prefs != base.prefs
 
         var localChanges = 0
         var uploaded = 0
-        val merged: ConfigDomain
 
-        when {
-            remoteData.readConfigJson == localData.readConfigJson &&
-                remoteData.prefs == localData.prefs -> {
-                merged = localData
-                if (remoteToken != null) snap.remoteDomainTokens[domain.name] = remoteToken
-            }
-
-            // 本机无改动、云端有改动 → 采纳云端（排版 + 偏好一起应用）
-            !localChanged && remoteChanged -> {
-                localChanges = local.applyConfig(remoteData)
-                merged = remoteData
-                if (remoteToken != null) snap.remoteDomainTokens[domain.name] = remoteToken
-            }
-
-            localChanged && !remoteChanged -> {
-                val etag = putDomain(storage, snap, domain, localData)
-                uploaded = 1
-                merged = localData
-                if (!etag.isNullOrBlank()) snap.remoteDomainTokens[domain.name] = etag
-                else snap.remoteDomainTokens.remove(domain.name)
-            }
-
-            // 首次绑定或双改：合并两者，本机优先
-            else -> {
-                val mergedPrefs = mergePrefs(
-                    local = localData.prefs,
-                    remote = remoteData.prefs,
-                    base = base.prefs
-                )
-                val mergedConfig = localData.copy(prefs = mergedPrefs)
-                localChanges = local.applyConfig(remoteData.copy(prefs = mergedPrefs))
-                val etag = putDomain(storage, snap, domain, mergedConfig)
-                uploaded = 1
-                merged = mergedConfig
-                if (!etag.isNullOrBlank()) snap.remoteDomainTokens[domain.name] = etag
-                else snap.remoteDomainTokens.remove(domain.name)
-            }
+        // 排版配置 / 偏好：本机无改动且云端有改动 → 采纳云端；否则本机优先
+        val finalReadConfig: String?
+        if (!readConfigChangedLocal && readConfigChangedRemote) {
+            finalReadConfig = remoteData.readConfigJson
+        } else {
+            finalReadConfig = localData.readConfigJson
+        }
+        val finalPrefs: Map<String, String>?
+        if (!prefsChangedLocal && prefsChangedRemote) {
+            finalPrefs = remoteData.prefs
+        } else {
+            finalPrefs = mergePrefs(localData.prefs, remoteData.prefs, base.prefs)
         }
 
-        state.saveBase(domain, merged)
+        // ---- 子项 3：RSS 已读记录，走条目级三方合并 ----
+        val rssResult = RssReadSync.merge(
+            base = base?.rssReadRecords,
+            local = localData.rssReadRecords.orEmpty(),
+            remote = remoteData.rssReadRecords   // null 表示旧载荷缺失该字段，需跳过
+        )
+        if (rssResult.changedLocal) {
+            localChanges += local.applyRssReadDiff(rssResult)
+        }
+
+        // 组装合并结果：已读记录取合并后的权威列表；
+        // 若云端本就没有该字段且本机也没有，保持 null 以免误写空数组
+        val finalRssRecords: List<RssReadRecord>? = when {
+            remoteData.rssReadRecords == null -> remoteData.rssReadRecords
+            else -> rssResult.merged
+        }
+
+        val mergedConfig = ConfigDomain(
+            version = 6,
+            readConfigJson = finalReadConfig,
+            prefs = finalPrefs,
+            rssReadRecords = finalRssRecords
+        )
+
+        // 应用排版配置与偏好（已读记录上面已单独落库）
+        localChanges += local.applyConfig(
+            ConfigDomain(version = 6, readConfigJson = finalReadConfig, prefs = finalPrefs)
+        )
+
+        // 是否需要上传
+        val needUpload = readConfigChangedLocal || prefsChangedLocal ||
+            rssResult.changedRemote ||
+            (!readConfigChangedLocal && readConfigChangedRemote) ||
+            (!prefsChangedLocal && prefsChangedRemote)
+
+        if (needUpload) {
+            val etag = putDomain(storage, snap, domain, mergedConfig)
+            uploaded = 1
+            if (!etag.isNullOrBlank()) snap.remoteDomainTokens[domain.name] = etag
+            else snap.remoteDomainTokens.remove(domain.name)
+        } else if (remoteToken != null) {
+            snap.remoteDomainTokens[domain.name] = remoteToken
+        }
+
+        state.saveBase(domain, mergedConfig)
         snap.domainLocalHashes[domain.name] = local.exportConfig().contentHash()
         return DomainSyncOutcome(localChanges = localChanges, uploaded = uploaded)
     }

@@ -10,6 +10,7 @@ import io.legado.app.data.entities.HttpTTS
 import io.legado.app.data.entities.KeyboardAssist
 import io.legado.app.data.entities.ReadRecord
 import io.legado.app.data.entities.ReplaceRule
+import io.legado.app.data.entities.RssReadRecord
 import io.legado.app.data.entities.RssSource
 import io.legado.app.data.entities.RssStar
 import io.legado.app.data.entities.SearchKeyword
@@ -169,10 +170,19 @@ data class ConfigDomain(
     val version: Int = 6,
     val readConfigJson: String? = null,
     /** 应用偏好，键为 SharedPreferences 真实存储值，值为统一字符串化的原始值。 */
-    val prefs: Map<String, String>? = null
+    val prefs: Map<String, String>? = null,
+    /**
+     * RSS 已读记录，合并规则见 [RssReadSync]。
+     *
+     * **`null` 与 `emptyList()` 语义完全不同**：`null` 表示旧版载荷从未同步过该字段，
+     * 合并时须跳过（否则会清空本机历史）；`emptyList()` 表示用户主动清空，
+     * 应当传播删除。
+     */
+    val rssReadRecords: List<RssReadRecord>? = null
 ) {
     fun sanitized(): ConfigDomain = copy(
-        prefs = prefs?.filterKeys { it in SyncPrefKeys.SYNCED }
+        prefs = prefs?.filterKeys { it in SyncPrefKeys.SYNCED },
+        rssReadRecords = rssReadRecords?.filter { it.record.isNotBlank() }
     )
 
     fun contentHash(): String = SyncFingerprint.sha256Hex(GSON.toJson(this))

@@ -171,3 +171,6 @@
 | [pref-sync-red.txt](pref-sync-red.txt) | pref-sync | Red 证据：export/apply 退化为空操作后 5 个断言失败的命令、行号与差异 |
 | [pref-sync-check.txt](pref-sync-check.txt) | pref-sync | Green 与核查：311 用例、Debug 构建、61 键白名单与敏感键交集核查、键值 vs 常量名差异 |
 | [pref-sync.verify.md](pref-sync.verify.md) | pref-sync | AC 对照、AppConfig 快照/实时读取分析、AC-6 未完整验证的诚实说明与残余风险 |
+| [rss-read-record-sync-red.txt](rss-read-record-sync-red.txt) | rss-read-record-sync | Red 证据：merge/limitForUpload 退化后 9 个断言失败的命令、行号与差异 |
+| [rss-read-record-sync-check.txt](rss-read-record-sync-check.txt) | rss-read-record-sync | Green 与核查：326 用例、Debug 构建、已读机制与合并策略说明 |
+| [rss-read-record-sync.verify.md](rss-read-record-sync.verify.md) | rss-read-record-sync | AC 对照、过程中修复的两个真实缺陷、Red 诚实性说明与残余风险 |

@@ -9,6 +9,7 @@ import io.legado.app.data.entities.HttpTTS
 import io.legado.app.data.entities.KeyboardAssist
 import io.legado.app.data.entities.ReadRecord
 import io.legado.app.data.entities.ReplaceRule
+import io.legado.app.data.entities.RssReadRecord
 import io.legado.app.data.entities.RssSource
 import io.legado.app.data.entities.RssStar
 import io.legado.app.data.entities.SearchKeyword
@@ -105,4 +106,10 @@ interface LocalSyncAdapter {
 
     /** 应用远端偏好，返回实际写入的键数。只写白名单内的键。 */
     fun applyPrefs(prefs: Map<String, String>): Int
+
+    /** 导出 RSS 已读记录（已按 [RssReadSync.MAX_SYNC_RECORDS] 截断）。 */
+    fun exportRssReadRecords(): List<RssReadRecord>
+
+    /** 应用 RSS 已读记录的合并结果，返回实际影响的行数。 */
+    fun applyRssReadDiff(result: ThreeWayResult<RssReadRecord>): Int
 }

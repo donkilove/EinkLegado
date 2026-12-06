@@ -1,0 +1,19 @@
+== Red：先写测试并确认真失败（断言失败，非环境错误）==
+命令：.\gradlew.bat :app:testAppDebugUnitTest --tests 'io.legado.app.help.sync.RssReadSyncTest' --console=plain
+时间：2026-12-06 23:48:47
+EXIT=1，12 tests completed, 9 failed
+
+-- 失败清单（merge 退化为「返回空合并」、limitForUpload 退化为恒等时）--
+AC-2 新设备拿到已读状态                     AssertionError at RssReadSyncTest.kt:50
+AC-4 双端各读不同文章合并后全部保留         AssertionError at RssReadSyncTest.kt:66
+AC-3 删除传播到对端                         AssertionError at RssReadSyncTest.kt:89
+AC-3 云端清空后本机也清空                   AssertionError
+AC-6 同record按readTime新者为准             AssertionError at RssReadSyncTest.kt:147
+远端readTime更新时采纳远端                  AssertionError
+AC-5 超过上限时按readTime取最近             AssertionError at RssReadSyncTest.kt:171
+readTime 为 null 的记录排在最后且可能被截断 AssertionError
+空 record 的条目被跳过                      AssertionError
+
+-- 诚实说明 --
+通过的 3 个用例（AC-7 跳过合并、旧载荷区分、AC-5 未超上限原样返回）
+在退化实现下恰好也成立，它们不构成 Red 证据，作用是钉住边界不被后续改动破坏。

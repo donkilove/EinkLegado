@@ -1,0 +1,25 @@
+== RSS 已读状态同步验证 2026-12-06 23:54:31 ==
+
+—— AC-8 全量单元测试 ——
+命令：.\gradlew.bat :app:testAppDebugUnitTest :app:assembleAppDebug --console=plain
+结果：BUILD SUCCESSFUL in 27s / EXIT=0
+套件 36 / 用例 326 / 失败 0 / 错误 0 / 跳过 0
+（基线 35 套件 / 311 用例；本次新增 RssReadSyncTest 12 + 引擎集成 3 = 15）
+
+—— AC-9 Debug 构建 ——
+同命令中的 :app:assembleAppDebug 成功
+
+—— 关键机制说明 ——
+RssArticle.read 不是实体字段，由 RssArticleDao.flowByOriginSort 的
+  left join rssReadRecords on t1.link = t2.record
+实时带出。故同步 rssReadRecords 表即等价于同步已读状态。
+
+—— 合并策略 ——
+逻辑键：record（主键，文章链接）
+冲突解决：readTime 新者胜
+空列表保护：关闭（keepWhenRemoteEmpty=false），使「清空历史」能传播
+字段缺失 vs 空数组：null 跳过合并（不清空本机）；[] 采纳（清空本机）
+上限：MAX_SYNC_RECORDS = 2000，按 readTime 倒序截断，只影响上传
+
+—— AC-10 文档门禁 ——
+见下方最新运行结果

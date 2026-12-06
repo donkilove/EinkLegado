@@ -11,6 +11,7 @@ import io.legado.app.data.entities.HttpTTS
 import io.legado.app.data.entities.KeyboardAssist
 import io.legado.app.data.entities.ReadRecord
 import io.legado.app.data.entities.ReplaceRule
+import io.legado.app.data.entities.RssReadRecord
 import io.legado.app.data.entities.RssSource
 import io.legado.app.data.entities.RssStar
 import io.legado.app.data.entities.SearchKeyword
@@ -159,6 +160,8 @@ class SyncV6EngineTest {
         var readConfigJson: String? = """[{"fontSize":20}]"""
         /** 应用偏好（测试用：只装白名单内、能通过 SyncPrefKeys.typeOf 校验的键） */
         val prefs: MutableMap<String, String> = linkedMapOf()
+        /** RSS 已读记录（键为文章链接） */
+        val rssReadRecords: MutableMap<String, RssReadRecord> = linkedMapOf()
 
         override fun deviceId(): String = id
         override fun syncReadRecordEnabled(): Boolean = true
@@ -306,7 +309,12 @@ class SyncV6EngineTest {
             return c
         }
 
-        override fun exportConfig(): ConfigDomain = ConfigDomain(6, readConfigJson, prefs)
+        override fun exportConfig(): ConfigDomain = ConfigDomain(
+            version = 6,
+            readConfigJson = readConfigJson,
+            prefs = prefs,
+            rssReadRecords = exportRssReadRecords()
+        )
 
         override fun applyConfig(config: ConfigDomain): Int {
             var changed = 0
@@ -333,6 +341,22 @@ class SyncV6EngineTest {
                     this.prefs[k] = v
                     changed++
                 }
+            }
+            return changed
+        }
+
+        override fun exportRssReadRecords(): List<RssReadRecord> =
+            RssReadSync.limitForUpload(rssReadRecords.values.toList())
+
+        override fun applyRssReadDiff(result: ThreeWayResult<RssReadRecord>): Int {
+            if (!result.changedLocal) return 0
+            var changed = 0
+            result.toDeleteLocal.forEach {
+                if (rssReadRecords.remove(it.record) != null) changed++
+            }
+            result.toUpsertLocal.forEach {
+                rssReadRecords[it.record] = it
+                changed++
             }
             return changed
         }
@@ -423,6 +447,66 @@ class SyncV6EngineTest {
 
         assertEquals("敏感键不得被云端覆盖", "local-only", eink.prefs["web_dav_password"])
         assertEquals("白名单键应正常同步", "18", eink.prefs["fontScale"])
+    }
+
+    @Test
+    fun `RSS 已读记录随 config 域上传并被新设备拿到`() = runBlocking {
+        val cloud = FakeSyncStorage()
+        val phone = FakeLocalDevice("phone").apply {
+            rssReadRecords["https://a.com/1"] = RssReadRecord(
+                record = "https://a.com/1", title = "文章一", readTime = 1000L, read = true
+            )
+            rssReadRecords["https://a.com/2"] = RssReadRecord(
+                record = "https://a.com/2", title = "文章二", readTime = 2000L, read = true
+            )
+        }
+        val phoneEngine = engineFor(phone, "phone-state")
+        assertTrue(phoneEngine.syncAll(cloud, withUserData = true, force = true).completed)
+
+        val eink = FakeLocalDevice("eink")
+        val einkEngine = engineFor(eink, "eink-state")
+        assertTrue(einkEngine.syncAll(cloud, withUserData = true, force = true).completed)
+
+        assertEquals("应拿到两条已读记录", 2, eink.rssReadRecords.size)
+        assertTrue("https://a.com/1 应已读", "https://a.com/1" in eink.rssReadRecords)
+        assertEquals("标题应完整同步", "文章一", eink.rssReadRecords["https://a.com/1"]?.title)
+    }
+
+    @Test
+    fun `RSS 已读删除能传播到对端`() = runBlocking {
+        val cloud = FakeSyncStorage()
+        val phone = FakeLocalDevice("phone").apply {
+            rssReadRecords["https://a.com/1"] = RssReadRecord(record = "https://a.com/1", readTime = 1000L)
+            rssReadRecords["https://a.com/2"] = RssReadRecord(record = "https://a.com/2", readTime = 2000L)
+        }
+        val phoneEngine = engineFor(phone, "phone-state")
+        phoneEngine.syncAll(cloud, withUserData = true, force = true)
+
+        val eink = FakeLocalDevice("eink")
+        val einkEngine = engineFor(eink, "eink-state")
+        einkEngine.syncAll(cloud, withUserData = true, force = true)
+        assertEquals("先拿到两条", 2, eink.rssReadRecords.size)
+
+        // 手机清空历史并同步
+        phone.rssReadRecords.clear()
+        phoneEngine.syncAll(cloud, withUserData = true, force = true)
+
+        // 平板再同步，应被清空（删除传播）
+        einkEngine.syncAll(cloud, withUserData = true, force = true)
+        assertEquals("清空应传播到对端", 0, eink.rssReadRecords.size)
+    }
+
+    @Test
+    fun `旧载荷无 RSS 字段时不清空本机记录`() = runBlocking {
+        val cloud = FakeSyncStorage()
+        // 本机已有已读记录，但云端从未同步过该字段
+        val eink = FakeLocalDevice("eink").apply {
+            rssReadRecords["https://a.com/1"] = RssReadRecord(record = "https://a.com/1", readTime = 1000L)
+        }
+        val einkEngine = engineFor(eink, "eink-state")
+        einkEngine.syncAll(cloud, withUserData = true, force = true)
+
+        assertEquals("本机记录不应被清空", 1, eink.rssReadRecords.size)
     }
 
     @Test

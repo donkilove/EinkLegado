@@ -12,6 +12,7 @@ import io.legado.app.data.entities.HttpTTS
 import io.legado.app.data.entities.KeyboardAssist
 import io.legado.app.data.entities.ReadRecord
 import io.legado.app.data.entities.ReplaceRule
+import io.legado.app.data.entities.RssReadRecord
 import io.legado.app.data.entities.RssSource
 import io.legado.app.data.entities.RssStar
 import io.legado.app.data.entities.SearchKeyword
@@ -457,7 +458,12 @@ class RoomLocalSyncAdapter(
         val content = runCatching {
             if (file.exists()) file.readText(Charsets.UTF_8).takeIf { it.isNotBlank() } else null
         }.getOrNull()
-        return ConfigDomain(version = 6, readConfigJson = content, prefs = exportPrefs())
+        return ConfigDomain(
+            version = 6,
+            readConfigJson = content,
+            prefs = exportPrefs(),
+            rssReadRecords = exportRssReadRecords()
+        )
     }
 
     override fun applyConfig(config: ConfigDomain): Int {
@@ -489,6 +495,46 @@ class RoomLocalSyncAdapter(
         val written = runCatching { PrefSync.apply(prefsProvider(), prefs) }.getOrDefault(0)
         if (written > 0) onPrefsChanged()
         return written
+    }
+
+    // =========================================================================
+    // 域 4c：RSS 已读记录
+    // =========================================================================
+
+    override fun exportRssReadRecords(): List<RssReadRecord> {
+        val all = runCatching { db.rssReadRecordDao.getRecords() }.getOrDefault(emptyList())
+        return RssReadSync.limitForUpload(all)
+    }
+
+    override fun applyRssReadDiff(result: ThreeWayResult<RssReadRecord>): Int {
+        if (!result.changedLocal) return 0
+        var changed = 0
+        if (result.toDeleteLocal.isNotEmpty()) {
+            val ids = result.toDeleteLocal.map { it.record }.distinct()
+            changed += deleteRssReadRecords(ids)
+        }
+        if (result.toUpsertLocal.isNotEmpty()) {
+            runCatching {
+                // insertRecord 用 OnConflictStrategy.IGNORE，已存在的记录不会被更新，
+                // 因此先删后插，保证 readTime 等字段被正确覆盖
+                deleteRssReadRecords(result.toUpsertLocal.map { it.record })
+                db.rssReadRecordDao.insertRecord(*result.toUpsertLocal.toTypedArray())
+            }.onFailure { AppLog.put("写入 RSS 已读记录失败", it) }
+            changed += result.toUpsertLocal.size
+        }
+        return changed
+    }
+
+    /** 逐条删除 RSS 已读记录（DAO 只提供按 origin 或全删）。 */
+    private fun deleteRssReadRecords(records: List<String>): Int {
+        if (records.isEmpty()) return 0
+        return runCatching {
+            records.forEach { record ->
+                // 该表主键是 record，按主键精确删除
+                db.rssReadRecordDao.deleteByRecord(record)
+            }
+            records.size
+        }.getOrDefault(0)
     }
 
     private fun io.legado.app.data.entities.Book.applyMetaFields(meta: ShelfBookMeta) {
