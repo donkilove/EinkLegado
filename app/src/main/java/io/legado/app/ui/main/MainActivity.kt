@@ -2,6 +2,7 @@
 
 package io.legado.app.ui.main
 
+import android.content.Intent
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.ViewGroup
@@ -20,6 +21,7 @@ import io.legado.app.base.VMBaseActivity
 import io.legado.app.constant.AppConst.appInfo
 import io.legado.app.constant.EventBus
 import io.legado.app.constant.PreferKey
+import io.legado.app.data.appDb
 import io.legado.app.databinding.ActivityMainBinding
 import io.legado.app.databinding.DialogEditTextBinding
 import io.legado.app.help.AppWebDav
@@ -35,6 +37,7 @@ import io.legado.app.ui.about.CrashLogsDialog
 import io.legado.app.ui.association.ImportBookSourceDialog
 import io.legado.app.ui.association.ImportReplaceRuleDialog
 import io.legado.app.ui.association.ImportRssSourceDialog
+import io.legado.app.ui.book.read.ReadBookActivity
 import io.legado.app.ui.book.search.SearchFragment
 import io.legado.app.ui.main.bookshelf.BaseBookshelfFragment
 import io.legado.app.ui.main.bookshelf.style1.BookshelfFragment1
@@ -67,6 +70,7 @@ import io.legado.app.ui.association.ImportTxtTocRuleDialog
 import io.legado.app.utils.StringUtils
 import io.legado.app.utils.clearClip
 import io.legado.app.utils.getClipText
+import io.legado.app.utils.getPrefBoolean
 import kotlin.time.Duration.Companion.hours
 
 /**
@@ -112,7 +116,8 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
         upHomePage()
         // 因同步等原因重建界面时，回到重建前的标签页而不是书架。
         // 用 post 延后到 ViewPager 完成布局后再设置，否则会被后续的状态恢复覆盖。
-        if (pendingPageForRecreate >= 0) {
+        val isRecreating = pendingPageForRecreate >= 0
+        if (isRecreating) {
             val target = pendingPageForRecreate.coerceIn(0, (bottomMenuCount - 1).coerceAtLeast(0))
             pendingPageForRecreate = -1
             binding.viewPagerMain.post {
@@ -120,6 +125,13 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
                 pagePosition = target
                 currentLogicalId = realPositions.getOrElse(target) { idBookshelf }
             }
+        } else if (savedInstanceState == null &&
+            intent?.action == Intent.ACTION_MAIN &&
+            getPrefBoolean(PreferKey.defaultToRead) &&
+            appDb.bookDao.lastReadBook != null
+        ) {
+            // 墨水屏移除启动页后，在主界面冷启动时承接「启动时打开上次阅读」
+            startActivity<ReadBookActivity>()
         }
         onBackPressedDispatcher.addCallback(this) {
             val logicalId = realPositions.getOrNull(pagePosition) ?: idBookshelf

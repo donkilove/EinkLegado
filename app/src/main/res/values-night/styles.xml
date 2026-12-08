@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="Spinner" parent="android:Theme.Holo" />
 
@@ -25,6 +25,12 @@
         <item name="android:alertDialogTheme">@style/AppTheme.EInk.Dialog.Alert</item>
         <item name="dialogTheme">@style/AppTheme.EInk.Dialog</item>
         <item name="android:dialogTheme">@style/AppTheme.EInk.Dialog</item>
+        <!-- 夜间冷启动首屏：纯黑背景 + 透明占位图，消除 Android 12+ 系统强制启动图标造成的墨水屏残影 -->
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/background</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/ic_splash_transparent</item>
+        <item name="android:windowSplashScreenIconBackgroundColor" tools:targetApi="s">@android:color/transparent</item>
+        <item name="android:windowSplashScreenAnimationDuration" tools:targetApi="s">0</item>
     </style>
 
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Dark">

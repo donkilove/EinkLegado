@@ -2,8 +2,6 @@ package io.legado.app.ui.config
 
 import android.annotation.SuppressLint
 import android.content.SharedPreferences
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuInflater
@@ -20,7 +18,6 @@ import io.legado.app.base.AppContextWrapper
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.EventBus
 import io.legado.app.constant.PreferKey
-import io.legado.app.help.LauncherIconHelp
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ThemeConfig
 import io.legado.app.help.http.addHeaders
@@ -58,11 +55,6 @@ class ThemeConfigFragment : PreferenceFragment(),
         // 墨水屏：本页只剩「夜间模式」开关与「软件设置」子页。
         // 进入子页时只加载该子屏幕下的项，因此必须带 rootKey。
         setPreferencesFromResource(R.xml.pref_config_theme, rootKey)
-        if (Build.VERSION.SDK_INT < 26) {
-            findPreference<Preference>(PreferKey.launcherIcon)?.let {
-                preferenceScreen.removePreference(it)
-            }
-        }
         upPreferenceSummary(PreferKey.barElevation, AppConfig.elevation.toString())
         upPreferenceSummary(PreferKey.fontScale)
         // 用计算值初始化开关，避免存下来的偏好和实际生效的昼夜状态不一致
@@ -153,7 +145,6 @@ class ThemeConfigFragment : PreferenceFragment(),
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
         sharedPreferences ?: return
         when (key) {
-            PreferKey.launcherIcon -> LauncherIconHelp.changeIcon(getPrefString(key))
             PreferKey.transparentStatusBar -> recreateActivities()
             PreferKey.immNavigationBar -> recreateActivities()
             KEY_NIGHT_MODE -> {
@@ -203,10 +194,6 @@ class ThemeConfigFragment : PreferenceFragment(),
 
             "coverConfig" -> startActivity<ConfigActivity> {
                 putExtra("configTag", ConfigTag.COVER_CONFIG)
-            }
-
-            "welcomeStyle" -> startActivity<ConfigActivity> {
-                putExtra("configTag", ConfigTag.WELCOME_CONFIG)
             }
         }
         return super.onPreferenceTreeClick(preference)

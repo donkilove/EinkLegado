@@ -7,6 +7,5 @@ object ConfigTag {
     const val WEB_DAV_CONFIG = "webDavConfig"
     const val WEB_DAV_SYNC_CONFIG = "webDavSyncConfig"
     const val COVER_CONFIG = "coverConfig"
-    const val WELCOME_CONFIG = "welcomeConfig"
 
 }

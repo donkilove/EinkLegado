@@ -39,27 +39,12 @@
                 android:orientation="vertical"
                 android:paddingBottom="24dp">
 
-                <FrameLayout
-                    android:layout_width="74dp"
-                    android:layout_height="74dp"
-                    android:background="@drawable/bg_about_icon_frame"
-                    android:padding="1dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        app:cardBackgroundColor="@color/launcher_background"
-                        app:cardCornerRadius="17dp"
-                        app:cardElevation="0dp">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:contentDescription="@string/app_name_sigma"
-                            android:scaleType="centerCrop"
-                            android:src="@mipmap/ic_launcher" />
-                    </androidx.cardview.widget.CardView>
-                </FrameLayout>
+                <ImageView
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:contentDescription="@string/app_name_sigma"
+                    android:scaleType="fitCenter"
+                    android:src="@mipmap/ic_launcher" />
 
                 <TextView
                     android:id="@+id/tv_brand_name"

@@ -61,7 +61,6 @@ class ConfigActivity : VMBaseActivity<ActivityConfigBinding, ConfigViewModel>() 
             ConfigTag.WEB_DAV_CONFIG -> replaceFragment<WebDavConfigFragment>(configTag)
             ConfigTag.WEB_DAV_SYNC_CONFIG -> replaceFragment<WebDavSyncConfigFragment>(configTag)
             ConfigTag.COVER_CONFIG -> replaceFragment<CoverConfigFragment>(configTag)
-            ConfigTag.WELCOME_CONFIG -> replaceFragment<WelcomeConfigFragment>(configTag)
             else -> finish()
         }
         // 墨水屏专属：进入二级设置页后，返回键应先退回上级列表，而不是直接关闭本页
