@@ -55,7 +55,6 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
     private val waitUpTocBooks = LinkedList<String>()
     private val onUpTocBooks = ConcurrentHashMap.newKeySet<String>()
     private val eventListenerSource = ConcurrentHashMap<BookSource, Boolean>()
-    val onUpBooksLiveData = MutableLiveData<Int>()
     private var upTocJob: Job? = null
     private var cacheBookJob: Job? = null
     val booksListRecycledViewPool = RecycledViewPool().apply {
@@ -138,7 +137,6 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
 
     private fun startUpTocJob() {
         upPool()
-        postUpBooksLiveData()
         upTocJob = viewModelScope.launch(upTocPool) {
             flow {
                 while (true) {
@@ -151,7 +149,6 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
             }.onEach {
                 onUpTocBooks.remove(it)
                 postEvent(EventBus.UP_BOOKSHELF, it)
-                postUpBooksLiveData()
             }.onCompletion {
                 upTocJob = null
                 if (waitUpTocBooks.isNotEmpty()) {
@@ -212,20 +209,6 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
                 book.addType(BookType.updateError)
                 appDb.bookDao.update(book)
             }
-        }
-    }
-
-    fun postUpBooksLiveData(reset: Boolean = false) {
-        if (AppConfig.showWaitUpCount) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                onUpBooksLiveData.postValue(waitUpTocBooks.size + onUpTocBooks.size)
-            } else {
-                var count = 0
-                onUpTocBooks.forEach { _ -> count++ }
-                onUpBooksLiveData.postValue(waitUpTocBooks.size + count)
-            }
-        } else if (reset) {
-            onUpBooksLiveData.postValue(0)
         }
     }
 

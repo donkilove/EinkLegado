@@ -46,7 +46,6 @@ import io.legado.app.ui.main.my.MyFragment
 import io.legado.app.ui.main.rss.RssFragment
 import io.legado.app.ui.widget.EinkBottomTabBar
 import io.legado.app.ui.widget.dialog.TextDialog
-import io.legado.app.ui.widget.text.BadgeView
 import io.legado.app.utils.isCreated
 import io.legado.app.utils.navigationBarHeight
 import io.legado.app.utils.observeEvent
@@ -108,7 +107,6 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
     private val adapter by lazy {
         TabFragmentPageAdapter(supportFragmentManager)
     }
-    private var onUpBooksBadgeView: BadgeView? = null
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         upBottomMenu()
@@ -413,20 +411,11 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
     }
 
     override fun observeLiveBus() {
-        viewModel.onUpBooksLiveData.observe(this) {
-            // 底栏项数变化会重建子 View，徽章可能是 null，这里就地补建
-            val badge = onUpBooksBadgeView ?: binding.bottomNavigationView.addBadgeView(0)
-            onUpBooksBadgeView = badge
-            badge?.setBadgeCount(it)
-        }
         observeEvent<String>(EventBus.RECREATE) {
             recreate()
         }
         observeEvent<Boolean>(EventBus.NOTIFY_MAIN) {
             binding.apply {
-                if (it) {
-                    onUpBooksBadgeView = null
-                }
                 upBottomMenu()
                 if (it) {
                     viewPagerMain.setCurrentItem(bottomMenuCount - 1, false)
@@ -451,8 +440,6 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
         realPositions.addAll(newPositions)
         bottomMenuCount = realPositions.size
 
-        // 项数变化会重建全部子 View，未读徽章引用随之失效，必须置空等待下次 observe 重建。
-        onUpBooksBadgeView = null
         binding.bottomNavigationView.setItems(
             realPositions.map { id ->
                 EinkBottomTabBar.Item(id, bottomTabTitle(id))
