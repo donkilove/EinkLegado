@@ -5,62 +5,78 @@ import android.view.ViewGroup
 import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.data.entities.Bookmark
-import io.legado.app.databinding.ItemBookmarkBinding
+import io.legado.app.databinding.ItemAllBookmarkBinding
 import io.legado.app.utils.gone
 import splitties.views.onClick
 import splitties.views.onLongClick
 
 class BookmarkAdapter(context: Context, val callback: Callback) :
-    RecyclerAdapter<Bookmark, ItemBookmarkBinding>(context) {
+    RecyclerAdapter<Bookmark, ItemAllBookmarkBinding>(context) {
 
-    override fun getViewBinding(parent: ViewGroup): ItemBookmarkBinding {
-        return ItemBookmarkBinding.inflate(inflater, parent, false)
+    override fun getViewBinding(parent: ViewGroup): ItemAllBookmarkBinding {
+        return ItemAllBookmarkBinding.inflate(inflater, parent, false)
     }
 
     override fun convert(
         holder: ItemViewHolder,
-        binding: ItemBookmarkBinding,
+        binding: ItemAllBookmarkBinding,
         item: Bookmark,
         payloads: MutableList<Any>
     ) {
+        binding.tvBookTitle.text = formatBookTitle(item.bookName, item.bookAuthor)
         binding.tvChapterName.text = item.chapterName
-        binding.tvBookText.gone(item.bookText.isEmpty())
-        binding.tvBookText.text = item.bookText
-        binding.tvContent.gone(item.content.isEmpty())
-        binding.tvContent.text = item.content
+        binding.tvChapterName.gone(item.chapterName.isBlank())
+
+        val excerpt = item.bookText.trim()
+        binding.llBookText.gone(excerpt.isEmpty())
+        binding.tvBookText.text = excerpt
+
+        val note = item.content.trim()
+        binding.tvContent.gone(note.isEmpty())
+        binding.tvContent.text = if (note.isNotEmpty()) "批注：$note" else ""
     }
 
-    override fun registerListener(holder: ItemViewHolder, binding: ItemBookmarkBinding) {
-        binding.root.onClick {
+    override fun registerListener(holder: ItemViewHolder, binding: ItemAllBookmarkBinding) {
+        binding.llItemBody.onClick {
             getItemByLayoutPosition(holder.layoutPosition)?.let {
                 callback.onItemClick(it, holder.layoutPosition)
             }
         }
-        binding.root.onLongClick {
+        binding.llItemBody.onLongClick {
             getItemByLayoutPosition(holder.layoutPosition)?.let {
-                callback.onItemLongClick(it, holder.layoutPosition)
-            } ?: false
+                callback.onEditClick(it, holder.layoutPosition)
+            }
+            true
+        }
+        binding.btnEdit.onClick {
+            getItemByLayoutPosition(holder.layoutPosition)?.let {
+                callback.onEditClick(it, holder.layoutPosition)
+            }
+        }
+        binding.btnDelete.onClick {
+            getItemByLayoutPosition(holder.layoutPosition)?.let {
+                callback.onDeleteClick(it, holder.layoutPosition)
+            }
         }
     }
 
-    fun getHeaderText(position: Int): String {
-        return with(getItem(position)) {
-            "${this?.bookName ?: ""}(${this?.bookAuthor ?: ""})"
+    companion object {
+        fun formatBookTitle(bookName: String, bookAuthor: String): String {
+            val name = bookName.trim()
+            val author = bookAuthor.trim()
+            return when {
+                name.isNotEmpty() && author.isNotEmpty() -> "$name · $author"
+                name.isNotEmpty() -> name
+                else -> author
+            }
         }
-    }
-
-    fun isItemHeader(position: Int): Boolean {
-        if (position == 0) return true
-        val lastItem = getItem(position - 1)
-        val curItem = getItem(position)
-        return !(lastItem?.bookName == curItem?.bookName
-                && lastItem?.bookAuthor == curItem?.bookAuthor)
     }
 
     interface Callback {
 
         fun onItemClick(bookmark: Bookmark, position: Int)
-        fun onItemLongClick(bookmark: Bookmark, position: Int): Boolean
+        fun onEditClick(bookmark: Bookmark, position: Int)
+        fun onDeleteClick(bookmark: Bookmark, position: Int)
 
     }
 

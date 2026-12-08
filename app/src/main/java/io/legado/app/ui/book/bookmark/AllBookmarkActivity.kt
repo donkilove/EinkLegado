@@ -11,11 +11,14 @@ import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Bookmark
 import io.legado.app.databinding.ActivityAllBookmarkBinding
+import io.legado.app.lib.dialogs.alert
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.utils.applyNavigationBarPadding
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.startActivityForBook
+import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.viewbindingdelegate.viewBinding
+import io.legado.app.utils.visible
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOn
@@ -49,12 +52,12 @@ class AllBookmarkActivity : VMBaseActivity<ActivityAllBookmarkBinding, AllBookma
                 AppLog.put("所有书签界面获取数据失败\n${it.localizedMessage}", it)
             }.flowOn(IO).collect {
                 adapter.setItems(it)
+                binding.tvEmpty.visible(it.isEmpty())
             }
         }
     }
 
     private fun initView() {
-        binding.recyclerView.addItemDecoration(BookmarkDecoration(adapter))
         binding.recyclerView.adapter = adapter
         binding.recyclerView.applyNavigationBarPadding()
     }
@@ -81,9 +84,10 @@ class AllBookmarkActivity : VMBaseActivity<ActivityAllBookmarkBinding, AllBookma
         lifecycleScope.launch {
             val book = withContext(IO) {
                 appDb.bookDao.getBook(bookmark.bookName, bookmark.bookAuthor)
+                    ?: appDb.bookDao.findByName(bookmark.bookName).firstOrNull()
             }
             if (book == null) {
-                showDialogFragment(BookmarkDialog(bookmark, position))
+                toastOnUi("书架中未找到《${bookmark.bookName}》")
             } else {
                 startActivityForBook(book) {
                     putExtra("index", bookmark.chapterIndex)
@@ -93,9 +97,24 @@ class AllBookmarkActivity : VMBaseActivity<ActivityAllBookmarkBinding, AllBookma
         }
     }
 
-    override fun onItemLongClick(bookmark: Bookmark, position: Int): Boolean {
+    override fun onEditClick(bookmark: Bookmark, position: Int) {
         showDialogFragment(BookmarkDialog(bookmark, position))
-        return true
+    }
+
+    override fun onDeleteClick(bookmark: Bookmark, position: Int) {
+        alert(
+            title = getString(R.string.delete),
+            message = "确定删除《${bookmark.bookName}》的这条书签吗？"
+        ) {
+            okButton {
+                lifecycleScope.launch {
+                    withContext(IO) {
+                        appDb.bookmarkDao.delete(bookmark)
+                    }
+                }
+            }
+            cancelButton()
+        }
     }
 
 }

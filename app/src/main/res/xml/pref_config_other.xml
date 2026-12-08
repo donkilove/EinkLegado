@@ -87,22 +87,6 @@
             android:summary="@string/pre_download_s"
             android:title="@string/pre_download" />
 
-        <io.legado.app.lib.prefs.NameListPreference
-            android:defaultValue="default_version"
-            android:key="updateToVariant"
-            android:summary="@string/update_to_variant_summary"
-            android:title="@string/update_to_variant_title"
-            app:allowDividerAbove="false"
-            app:allowDividerBelow="false"
-            app:entries="@array/default_app_variant"
-            app:entryValues="@array/default_app_variant_value" />
-
-        <io.legado.app.lib.prefs.SwitchPreference
-            android:defaultValue="true"
-            android:key="autoUpdateVariant"
-            android:summary="@string/auto_update_summary"
-            android:title="@string/auto_update" />
-
     </androidx.preference.PreferenceScreen>
 
     <androidx.preference.PreferenceScreen
