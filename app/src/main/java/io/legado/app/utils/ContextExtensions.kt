@@ -45,7 +45,6 @@ import io.legado.app.help.book.isImage
 import io.legado.app.help.book.isLocal
 import io.legado.app.help.book.isVideo
 import io.legado.app.help.config.AppConfig
-import io.legado.app.ui.book.manga.ReadMangaActivity
 import io.legado.app.ui.book.read.ReadBookActivity
 import splitties.systemservices.clipboardManager
 import splitties.systemservices.connectivityManager
@@ -71,12 +70,7 @@ fun Context.startActivityForBook(
         toastOnUi("墨水屏版本不支持音视频书籍")
         return
     }
-    val cls = if (!book.isLocal && book.isImage && AppConfig.showMangaUi) {
-        ReadMangaActivity::class.java
-    } else {
-        ReadBookActivity::class.java
-    }
-    val intent = Intent(this, cls)
+    val intent = Intent(this, ReadBookActivity::class.java)
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     intent.putExtra("bookUrl", book.bookUrl)
     intent.apply(configIntent)
