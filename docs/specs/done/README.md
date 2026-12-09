@@ -28,3 +28,4 @@
 | 22 | [同步应用设置：把阅读与界面偏好纳入 WebDAV](pref-sync.md) | 2026-12-06 | 61 键打开式白名单并入 config 域；TTS 与凭据全排除；键级并集本机优先；AC-6 仅部分验证 |
 | 23 | [RSS 已读状态同步](rss-read-record-sync.md) | 2026-12-06 | 全字段并入 config 域；2000 条上限；null 与空数组语义区分使删除可传播；附带修复空载荷覆盖云端的既有缺陷 |
 | 24 | [阅读记录时长膨胀修复](readrecord-time-inflation.md) | 2026-12-09 | 求和只用于展示、不用于累加基数；新增纯函数 `baseTimeOf` 钉住口径；顺带重置 `readStartTime`；历史膨胀数据经用户确认不订正 |
+| 25 | [移除 Web 服务与外部 Provider 接口](web-service-removal.md) | 2026-12-09 | 入口已于 2026-11-21 移除、代码成死代码，整体删除；api.md 整份删除；Cronet 保持现场下载不内嵌 |

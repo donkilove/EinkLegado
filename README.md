@@ -88,9 +88,8 @@ EinkLegado 做的核心是**减法**——把面向普通手机屏幕、在墨�
 
 ---
 
-## API 与唤起协议
+## 唤起协议
 
-- 提供 `Web 方式` 与 `Content Provider 方式` 两种外部接口，详见 [api.md](api.md)。
 - 支持 URL Scheme 一键导入：`legado://import/{path}?src={url}`，其中 `{path}` 可选 `bookSource`、`rssSource`、`replaceRule`、`textTocRule`、`httpTTS`、`theme`、`readConfig`、`dictRule`、[addToBookshelf](app/src/main/java/io/legado/app/ui/association/AddToBookshelfDialog.kt)。
 
 ---
@@ -130,7 +129,6 @@ $env:GRADLE_USER_HOME = "D:\gradle-home"
 以下为上游既有文档与随产品发布、被工具消费的工件，不属于上述四类：
 
 - `README.md`
-- `api.md`
 - `app/src/main/assets/**/*.md`
 - `app/src/main/java/**/*.md`
 - `modules/**/*.md`

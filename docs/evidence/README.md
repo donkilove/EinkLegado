@@ -178,3 +178,4 @@
 | [readrecord-time-inflation-green.txt](readrecord-time-inflation-green.txt) | readrecord-time-inflation | Green：全量 345 用例 0 失败、BUILD SUCCESSFUL |
 | [readrecord-time-inflation.verify.md](readrecord-time-inflation.verify.md) | readrecord-time-inflation | AC 对照、真机 1234 天观测、历史数据不订正的取舍与残余风险 |
 | [readrecord-time-inflation-device.txt](readrecord-time-inflation-device.txt) | readrecord-time-inflation | 真机（PKT110）阅读记录页 UI 树原文：总 1234 天、绍宋单本 1197 天 |
+| [web-service-removal-check.txt](web-service-removal-check.txt) | web-service-removal | 删除清单执行结果、符号清零核查、345 用例与门禁、APK 体积对比、模拟器冒烟 |
