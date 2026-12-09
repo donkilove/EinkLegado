@@ -18,3 +18,5 @@ package-lock.json
 .kotlin/
 .cxx
 .vscode
+# Agent 工作树容器（create_worktree 创建，属本地产物不入库）
+.agents/
