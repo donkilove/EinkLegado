@@ -193,3 +193,4 @@
 | [language-ui-reorder-4-icons-night.png](language-ui-reorder-4-icons-night.png) | language-ui-reorder | 真机夜间 6 个图标放大对照：全部反白一致 |
 | [language-ui-reorder-sample-day.txt](language-ui-reorder-sample-day.txt) | language-ui-reorder | 日间 6 图标像素采样原始输出（前景像素数、覆盖率、平均灰度） |
 | [language-ui-reorder-sample-night.txt](language-ui-reorder-sample-night.txt) | language-ui-reorder | 夜间 6 图标像素采样原始输出 |
+| [web-service-removal-check.txt](web-service-removal-check.txt) | web-service-removal | 删除清单执行结果、符号清零核查、345 用例与门禁、APK 体积对比、模拟器冒烟 |

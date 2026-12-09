@@ -30,3 +30,4 @@
 | 24 | [阅读记录时长膨胀修复](readrecord-time-inflation.md) | 2026-12-09 | 求和只用于展示、不用于累加基数；新增纯函数 `baseTimeOf` 钉住口径；顺带重置 `readStartTime`；历史膨胀数据经用户确认不订正 |
 | 25 | [关于页改为翻页](about-page-paging.md) | 2026-12-09 | 复用 `EinkPager` 变高模式；5 个条目按卡片整体划分；无翻页按钮；过程中修复 `itemName` 语义错误并暴露了引擎的页数抖动缺陷 |
 | 26 | [修复 EinkPager 变高模式总页数抖动](pager-variable-height-pages.md) | 2026-12-09 | 新增 `Paginator.setPageSizes`；变高模式改用 `UNSPECIFIED` 首帧一次性测量全部条目；三种估算方案均已推演证明不可行 |
+| 27 | [移除 Web 服务与外部 Provider 接口](web-service-removal.md) | 2026-12-09 | 入口已于 2026-11-21 移除、代码成死代码，整体删除；api.md 整份删除；Cronet 保持现场下载不内嵌 |

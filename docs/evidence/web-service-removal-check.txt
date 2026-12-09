@@ -1,0 +1,108 @@
+# web-service-removal 验证证据
+
+> 日期：2026-12-09 · 规格：docs/specs/web-service-removal.md
+
+## 基线（改动前）
+
+- APK：legado_app_3.26.120915.apk = 32.94 MB (34535804 bytes)
+- 全量单测：40 个测试类 / 345 用例 / 0 失败
+- ssets/web：58 个文件 / 1,473,725 bytes (1.41 MB)
+
+## 删除清单执行结果
+
+### 文件删除
+
+| 路径 | 结果 |
+|---|---|
+| pp/src/main/java/io/legado/app/web/（7 个文件） | 已删除 |
+| pp/src/main/java/io/legado/app/service/WebService.kt | 已删除 |
+| pp/src/main/java/io/legado/app/service/WebTileService.kt | 已删除 |
+| pp/src/main/assets/web/（58 文件 / 1.41 MB） | 已删除 |
+| pp/src/main/java/io/legado/app/api/ReaderProvider.kt | 已删除 |
+| pp/src/main/java/io/legado/app/api/ReturnData.kt | 已删除 |
+| pp/src/main/java/io/legado/app/api/controller/（4 个） | 已删除 |
+| pi.md（293 行） | 已删除 |
+| pp/src/androidTest/.../ExampleInstrumentedTest.kt | 已删除（唯一测试即验证已删的 Provider） |
+
+**保留**：pp/src/main/java/io/legado/app/api/ShortCuts.kt（桌面快捷方式，与 Web 服务无关）
+
+### 引用清理
+
+| 文件 | 改动 |
+|---|---|
+| AndroidManifest.xml | 删 .service.WebService、.service.WebTileService、.api.ReaderProvider 三处注册 |
+| pref_config_other.xml | 删 webPort、webServiceWakeLock 两项 |
+| MyFragment.kt | 删开关死代码、长按复制地址、WEB_SERVICE 事件监听、启停分支，及 7 个失效 import |
+| OtherConfigFragment.kt | 删 webPort 的 4 处分支（summary、NumberPicker、变更回调、格式化） |
+| PreferKey.kt | 删 webPort、webService、webServiceWakeLock |
+| EventBus.kt | 删 WEB_SERVICE |
+| NotificationId.kt | 删 WebService |
+| AppConfig.kt | 删 webPort 属性 |
+| App.kt | 删 webChannel 通知渠道、channelIdWeb import |
+| AppConst.kt | 删 channelIdWeb |
+| strings.xml × 4 | 各删 6 条（web_service、web_service_desc、web_port_title、web_port_summary、web_service_wake_lock、web_service_wake_lock_summary） |
+| README.md | 删「提供 Web 方式与 Content Provider 方式」行、删例外清单中的 pi.md、章节名改为「唤起协议」；**保留** URL Scheme 说明 |
+| AndroidJsTest.kt | ReturnData 载体改为 Book，保留 Rhino 反射测试意图 |
+
+**保留**：service_starting 字符串（仍被 3 个服务的通知使用）
+
+## 符号清零核查
+
+15 个符号全部零命中：WebService、WebTileService、ReaderProvider、HttpServer、
+WebSocketServer、AssetsWeb、BookController、BookSourceController、
+ReplaceRuleController、RssSourceController、ReturnData、webPort、webService、
+channelIdWeb、WEB_SERVICE
+
+## Green（通过）
+
+- 编译：.\gradlew.bat :app:assembleAppDebug → BUILD SUCCESSFUL in 1m 22s
+- 全量单测：.\gradlew.bat :app:testAppDebugUnitTest → 40 个测试类 / **345 用例 / 0 失败 / 0 错误 / 0 跳过**
+- 文档门禁：pwsh -NoProfile -File tools/check-docs.ps1 → I1/I2/I3 通过（检查 .md 71 个、文件 2048 个）
+
+## APK 体积
+
+| 时点 | 大小 |
+|---|---|
+| 基线 | 34,535,804 bytes (32.94 MB) |
+| 改动后 | 34,317,935 bytes (32.73 MB) |
+| 减少 | 217,869 bytes (0.21 MB) |
+
+**体积说明**：ssets/web 未压缩为 1.41 MB，但其内容（JS/CSS/HTML）压缩率极高。
+实测将这批文件单独打 zip 后仅 603,595 bytes (0.58 MB)，与 APK 实际减少 0.21 MB 同量级
+（差异来自 APK 内其他资源重排与压缩策略）。已确认 APK 内 ssets/web 条目数为 **0**。
+
+## 真机冒烟（模拟器 emulator-5554，API 36）
+
+- 安装 legado_app_3.26.120915.apk：Success
+- 启动：进程存活（PID 5339），无 FATAL / AndroidRuntime 崩溃
+- 书架正常渲染（绍宋、我有一本冒险者指南、启示路、自由的你）
+- 阅读界面正常显示正文
+- 「我的」→「其它设置」显示 6 个入口：语言与界面、阅读与更新、网络、存储与缓存、书源与安全、调试
+- **「网络」页只剩 4 项**：用户代理、自定义Hosts、Cronet、更新和搜索线程数
+  —— Web 端口 与 WebService 唤醒锁 已消失（AC-4 达成）
+
+## AC 对照
+
+| AC | 结果 | 依据 |
+|---|---|---|
+| AC-1 web 服务端全部删除且 grep 零命中 | 通过 | 符号清零核查 |
+| AC-2 ReaderProvider/Controller/ReturnData 删除且零命中 | 通过 | 符号清零核查 |
+| AC-3 Manifest 不再声明三组件 | 通过 | 编译 + 清单核查 |
+| AC-4 网络页只剩 4 项 | 通过 | 模拟器实测 |
+| AC-5 MyFragment 无 webService 死代码 | 通过 | 代码清理 + 编译 |
+| AC-6 常量三处已删 | 通过 | 符号清零核查 |
+| AC-7 assets/web 不存在 | 通过 | APK 内条目数 0 |
+| AC-8 全量单测通过 | 通过 | 345 用例 0 失败 |
+| AC-9 文档门禁通过 | 通过 | I1/I2/I3 |
+| AC-10 应用正常启动、功能不受影响 | 通过 | 模拟器冒烟 |
+| AC-11 api.md 已删除 | 通过 | 文件已删 |
+| AC-12 README 不再宣称接口且保留 URL Scheme | 通过 | README 已改 |
+
+## 未验证 / 残余风险
+
+1. **未在真机（墨水屏 PKT110）验证**，仅模拟器。用户设备当时未连接。
+2. **未验证升级场景**：若用户设备上 Web 服务曾运行，升级后前台服务与通知应消失；
+   若曾添加过 Web 磁贴，应显示为不可用。这两项属系统行为，未实测。
+3. **未验证第三方应用访问 Provider 的失败表现**（预期为 IllegalArgumentException）。
+   用户已确认无外部应用在用，故未测。
+4. ReaderProvider 删除属对外契约移除，需在提交信息标注 BREAKING CHANGE。
