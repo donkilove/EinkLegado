@@ -1291,6 +1291,7 @@
     <string name="about_principle_3_desc">不设服务端、不收集用户信息，所有数据仅保存在本机与你自己的 WebDAV 网盘。</string>
     <string name="about_section_project">项目与版本</string>
     <string name="about_section_legal">诊断与合规</string>
+    <string name="about_page_item_unit">项</string>
     <string name="about_repo_title">开源仓库</string>
     <string name="about_releases_summary">前往 GitHub Releases 获取最新版</string>
     <string name="about_changelog_summary">查看墨水屏版主要改动</string>

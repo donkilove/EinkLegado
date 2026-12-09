@@ -178,3 +178,11 @@
 | [readrecord-time-inflation-green.txt](readrecord-time-inflation-green.txt) | readrecord-time-inflation | Green：全量 345 用例 0 失败、BUILD SUCCESSFUL |
 | [readrecord-time-inflation.verify.md](readrecord-time-inflation.verify.md) | readrecord-time-inflation | AC 对照、真机 1234 天观测、历史数据不订正的取舍与残余风险 |
 | [readrecord-time-inflation-device.txt](readrecord-time-inflation-device.txt) | readrecord-time-inflation | 真机（PKT110）阅读记录页 UI 树原文：总 1234 天、绍宋单本 1197 天 |
+| [about-page-paging.verify.md](about-page-paging.verify.md) | about-page-paging | 关于页改翻页的 AC 对照、过程中修复的两个缺陷、未达成的真机复验 |
+| [about-page-paging-1-page1.png](about-page-paging-1-page1.png) | about-page-paging | 模拟器关于页第 1 页：Hero + 设计理念卡片，翻页栏 `1 / 2 · 共 5 项`，无按钮 |
+| [about-page-paging-2-page2.png](about-page-paging-2-page2.png) | about-page-paging | 模拟器关于页第 2 页：项目与版本 + 诊断与合规 + 脚注，`2 / 2` |
+| [about-page-paging-3-lastpage-bound.png](about-page-paging-3-lastpage-bound.png) | about-page-paging | 末页再左滑仍停在 `2 / 2`，证明无空页 |
+| [about-page-paging-4-shelf-regression.png](about-page-paging-4-shelf-regression.png) | about-page-paging | 书架等高模式回归：4 本完整、单页隐藏翻页栏 |
+| [pager-variable-height-pages-red.txt](pager-variable-height-pages-red.txt) | pager-variable-height-pages | Red：页数抖动探针、三种估算方案的失败推演、UNSPECIFIED 前提实测 |
+| [pager-variable-height-pages-green.txt](pager-variable-height-pages-green.txt) | pager-variable-height-pages | Green：全量 364 用例 0 失败 |
+| [pager-variable-height-pages.verify.md](pager-variable-height-pages.verify.md) | pager-variable-height-pages | AC 对照、实现要点、AC-7 未实测的诚实说明 |

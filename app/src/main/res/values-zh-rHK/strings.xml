@@ -1334,6 +1334,7 @@
     <string name="about_principle_3_desc">不設伺服器、不收集使用者資訊，所有資料僅儲存在本機與你自己的 WebDAV 網盤。</string>
     <string name="about_section_project">專案與版本</string>
     <string name="about_section_legal">診斷與合規</string>
+    <string name="about_page_item_unit">項</string>
     <string name="about_repo_title">開源倉庫</string>
     <string name="about_releases_summary">前往 GitHub Releases 取得最新版</string>
     <string name="about_changelog_summary">查看墨水屏版主要改動</string>

@@ -28,3 +28,5 @@
 | 22 | [同步应用设置：把阅读与界面偏好纳入 WebDAV](pref-sync.md) | 2026-12-06 | 61 键打开式白名单并入 config 域；TTS 与凭据全排除；键级并集本机优先；AC-6 仅部分验证 |
 | 23 | [RSS 已读状态同步](rss-read-record-sync.md) | 2026-12-06 | 全字段并入 config 域；2000 条上限；null 与空数组语义区分使删除可传播；附带修复空载荷覆盖云端的既有缺陷 |
 | 24 | [阅读记录时长膨胀修复](readrecord-time-inflation.md) | 2026-12-09 | 求和只用于展示、不用于累加基数；新增纯函数 `baseTimeOf` 钉住口径；顺带重置 `readStartTime`；历史膨胀数据经用户确认不订正 |
+| 25 | [关于页改为翻页](about-page-paging.md) | 2026-12-09 | 复用 `EinkPager` 变高模式；5 个条目按卡片整体划分；无翻页按钮；过程中修复 `itemName` 语义错误并暴露了引擎的页数抖动缺陷 |
+| 26 | [修复 EinkPager 变高模式总页数抖动](pager-variable-height-pages.md) | 2026-12-09 | 新增 `Paginator.setPageSizes`；变高模式改用 `UNSPECIFIED` 首帧一次性测量全部条目；三种估算方案均已推演证明不可行 |

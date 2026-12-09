@@ -1282,6 +1282,7 @@
     <string name="about_principle_3_desc">No server, no user data collected; everything stays on this device and your own WebDAV drive.</string>
     <string name="about_section_project">Project &amp; Versions</string>
     <string name="about_section_legal">Diagnostics &amp; Compliance</string>
+    <string name="about_page_item_unit">items</string>
     <string name="about_repo_title">Open-source repository</string>
     <string name="about_releases_summary">Go to GitHub Releases for the latest version</string>
     <string name="about_changelog_summary">View the main changes of the E-Ink edition</string>
