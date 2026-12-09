@@ -174,3 +174,7 @@
 | [rss-read-record-sync-red.txt](rss-read-record-sync-red.txt) | rss-read-record-sync | Red 证据：merge/limitForUpload 退化后 9 个断言失败的命令、行号与差异 |
 | [rss-read-record-sync-check.txt](rss-read-record-sync-check.txt) | rss-read-record-sync | Green 与核查：326 用例、Debug 构建、已读机制与合并策略说明 |
 | [rss-read-record-sync.verify.md](rss-read-record-sync.verify.md) | rss-read-record-sync | AC 对照、过程中修复的两个真实缺陷、Red 诚实性说明与残余风险 |
+| [readrecord-time-inflation-red.txt](readrecord-time-inflation-red.txt) | readrecord-time-inflation | Red 证据：本机行吸收对端时长（100+50→150 分钟、10+999→1009 分钟），含三次假 Green 的排查记录 |
+| [readrecord-time-inflation-green.txt](readrecord-time-inflation-green.txt) | readrecord-time-inflation | Green：全量 345 用例 0 失败、BUILD SUCCESSFUL |
+| [readrecord-time-inflation.verify.md](readrecord-time-inflation.verify.md) | readrecord-time-inflation | AC 对照、真机 1234 天观测、历史数据不订正的取舍与残余风险 |
+| [readrecord-time-inflation-device.txt](readrecord-time-inflation-device.txt) | readrecord-time-inflation | 真机（PKT110）阅读记录页 UI 树原文：总 1234 天、绍宋单本 1197 天 |

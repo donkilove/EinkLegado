@@ -1,0 +1,9 @@
+> Task :app:copyRoomSchemas NO-SOURCE
+> Task :app:processAppDebugUnitTestJavaRes
+> Task :app:testAppDebugUnitTest
+Kotlin build report is written to file:///D:/EinkLegado/build/reports/kotlin-build/legado-build-2026-12-09-11-36-20-0.txt
+
+BUILD SUCCESSFUL in 1m 18s
+63 actionable tasks: 63 executed
+Configuration cache entry reused.
+全量单测：测试类=40 用例=345 失败=0 错误=0 跳过=0

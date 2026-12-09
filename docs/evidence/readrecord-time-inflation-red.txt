@@ -1,0 +1,95 @@
+# readrecord-time-inflation Red 证据（失败先行）
+
+> 日期：2026-12-09 · 规格：docs/specs/done/readrecord-time-inflation.md
+
+## 目的
+
+在**未修复**的 `ReadBook.resetData()`（基数取 `getReadTime(book.name)`，即跨设备求和）上运行新测试，
+确认测试确实能抓住该缺陷。若此时测试通过，说明测试是假 Green。
+
+## 环境
+
+```
+$env:JAVA_HOME        = "C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot"
+$env:GRADLE_USER_HOME = "D:\gradle-home"
+.\gradlew.bat :app:testAppDebugUnitTest --tests "io.legado.app.model.ReadBookReadTimeTest"
+```
+
+## 结果
+
+```
+ReadBookReadTimeTest > 对端时长更大时也不被吸收 FAILED
+ReadBookReadTimeTest > 打开书后本机行不吸收其它设备时长 FAILED
+3 tests completed, 2 failed
+> Task :app:testAppDebugUnitTest FAILED
+BUILD FAILED in 7s
+```
+
+## 关键失败断言
+
+### 用例 1：本机 100 分钟 + 对端 50 分钟
+
+```
+java.lang.AssertionError: 本机行只应在自己 100 分钟基础上增加本次阅读（约 0），
+实际=9000000ms，增量=3000000ms；若接近 50 分钟说明吸收了其它设备时长
+	at io.legado.app.model.ReadBookReadTimeTest.打开书后本机行不吸收其它设备时长(ReadBookReadTimeTest.kt:115)
+```
+
+9000000ms = 150 分钟 = 本机 100 + 对端 50。**增量正好等于对端时长**，直接证明本机行吸收了其它设备的时间。
+
+### 用例 2：本机 10 分钟 + 对端 999 分钟
+
+```
+java.lang.AssertionError: 本机行不应被对端的 999 分钟顶上去，实际=60540000ms
+	at io.legado.app.model.ReadBookReadTimeTest.对端时长更大时也不被吸收(ReadBookReadTimeTest.kt:132)
+```
+
+60540000ms ≈ 1009 分钟，即本机 10 + 对端 999。证明对端越大约可怕——这正是真机上「绍宋」累积到 1197 天的机制。
+
+## 探针记录：两次假 Green 的排查过程
+
+本任务在拿到真 Red 之前，先后踩到两次**假 Green**，记录在此以免后续重蹈：
+
+### 假 Green 之一：AppConst 未初始化
+
+```
+java.lang.ExceptionInInitializerError
+Caused by: java.lang.IllegalStateException: appCtx has not been initialized!
+	at splitties.init.AppCtxKt.getAppCtx(AppCtx.kt:26)
+	at io.legado.app.constant.AppConst.<clinit>(AppConst.kt:56)
+```
+
+修复：测试内 `RuntimeEnvironment.getApplication().also { it.injectAsAppCtx() }`（仓库既有做法）。
+
+### 假 Green 之二：androidId 取不到真实值
+
+```
+java.lang.NullPointerException
+	at io.legado.app.constant.AppConst.sha256Signature_delegate$lambda$0(AppConst.kt:90)
+```
+
+即 `packageInfo.signatures!!` 为 null。修复：`shadowOf(pm).installPackage(info)` 补一个签名。
+
+随后用探针测出：
+
+```
+PROBE androidId = [null]
+```
+
+即 `AppConst.androidId` 在 Robolectric 下回退为字符串 `"null"`。若测试里硬编码 `"本机设备"` 之类的
+设备标识，本机行根本匹配不上，`assertEquals(0L, 0L)` 永远成立——测试通过但毫无意义。
+**因此测试必须一律用 `AppConst.androidId` 本身插数据。**
+
+### 假 Green 之三：断言时机错了
+
+`resetData()` **只写内存字段** `readRecord`，真正落库发生在 `upReadTime()`。
+若断言「`resetData` 之后的库内容」，看到的永远是插入时的原值，无论基数取错与否都通过。
+
+探针输出（此时源码仍为旧 bug，测试却通过）：
+
+```
+PROBE myDevice=[null] all=[ReadRecord(deviceId=null, bookName=书, readTime=6000000, ...), ...] mine=ReadRecord(deviceId=null, bookName=书, readTime=6000000, ...)
+```
+
+库值始终是插入的 6000000ms，未反映任何读取行为。
+修复：改为断言「`resetData()` + `upReadTime()` 之后的库值」，并等待单线程 executor 完成。

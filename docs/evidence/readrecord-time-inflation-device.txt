@@ -1,0 +1,37 @@
+# 真机「阅读记录」页 UI 树（修复前）
+
+> 采集：2026-12-09 · 设备 PKT110（`WWZHIBUKSKCM5LGA`）· 包 `io.legado.app.release` 3.26.120820
+> 方式：`adb` + UI Automator（`android_ui_describe`），路径「我的 → 阅读与关于 → 阅读记录」
+> 说明：采集后用户即取走设备，未能补截图；本文件为当时的完整 UI 树原文。
+
+## 关键读数
+
+| resourceId | 文本 |
+|---|---|
+| `tv_book_name`（表头） | 总阅读时间 |
+| `tv_reading_time`（总时长） | **1234天19小时19分钟54秒** |
+| `tv_book_name` | 龙族VI：蚀梦之徒 |
+| `tv_reading_time` | 4秒 |
+| `tv_last_read_time` | 2026-12-04 |
+| `tv_book_name` | 启示路 |
+| `tv_reading_time` | 4分钟15秒 |
+| `tv_last_read_time` | 2026-12-09 |
+| `tv_book_name` | 绍宋 |
+| `tv_reading_time` | **1197天22小时31分钟9秒** |
+| `tv_last_read_time` | 2026-12-09 |
+| `tv_book_name` | 我有一本冒险者指南 |
+| `tv_reading_time` | 36天20小时44分钟13秒 |
+| `tv_last_read_time` | 2026-12-08 |
+| `tv_book_name` | 序列：吃神者 |
+| `tv_reading_time` | 0秒 |
+| `tv_last_read_time` | 2026-12-04 |
+| 翻页栏 | 1 / 2 · 共 9 条记录 |
+
+## 判读
+
+「绍宋」单本 1197 天占总量 97%，而同期其它书目仅数秒到数十天。
+单本书出现这种量级，只能由**同书多端反复累加**造成，与放大回路的预测一致
+（本机行 ← 全设备之和，同步传对端，对端打开 ← 两边之和，每轮近似翻倍）。
+
+修复前的 Red 测试已量化该机制：本机 100 分钟 + 对端 50 分钟 → 本机行变 150 分钟；
+本机 10 分钟 + 对端 999 分钟 → 本机行变 1009 分钟。详见 `readrecord-time-inflation-red.txt`。

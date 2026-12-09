@@ -21,6 +21,7 @@ import io.legado.app.help.book.simulatedTotalChapterNum
 import io.legado.app.help.book.update
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ReadBookConfig
+import io.legado.app.help.sync.ReadRecordMerge
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.globalExecutor
 import io.legado.app.model.localBook.TextFile
@@ -102,7 +103,14 @@ object ReadBook : CoroutineScope by MainScope() {
         // 此前从未赋值，默认空串，导致所有设备挤在同一行、同步互相覆盖。
         readRecord.deviceId = AppConst.androidId
         readRecord.bookName = book.name
-        readRecord.readTime = appDb.readRecordDao.getReadTime(book.name) ?: 0
+        // 基数只能取本机那一行。曾用 getReadTime(book.name)（= sum 全设备），
+        // 累加后 REPLACE 写回本机行，再经同步传对端，每轮「打开+同步」近似翻倍，
+        // 真机实测总时长被放大到 1234 天。详见 docs/specs/done/readrecord-time-inflation.md
+        readRecord.readTime = ReadRecordMerge.baseTimeOf(
+            appDb.readRecordDao.all, AppConst.androidId, book.name
+        )
+        // 换书/换源时重置计时起点，否则会把上一本书的间隔计入新书
+        readStartTime = System.currentTimeMillis()
         chapterSize = appDb.bookChapterDao.getChapterCount(book.bookUrl)
         simulatedChapterSize = if (book.readSimulating()) {
             book.simulatedTotalChapterNum()

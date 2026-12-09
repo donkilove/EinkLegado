@@ -21,6 +21,25 @@ object ReadRecordMerge {
     fun key(record: ReadRecord): String = record.deviceId + "\u0001" + record.bookName
 
     /**
+     * 打开书籍时本机阅读时长的**基数**：只取本机那一行，绝不跨设备求和。
+     *
+     * `readRecord` 表按 `(deviceId, bookName)` 每台设备记一行，展示时求和是对的；
+     * 但「本机累加的起点」必须是本机自己的行。若取全设备之和，累加后会写回本机行，
+     * 再经同步传给对端，对端打开又取两边之和——每轮「打开 + 同步」近似翻倍。
+     * 真机实测由此把总时长放大到 1234 天（单本 1197 天）。
+     *
+     * @param all 库中全部记录（可含多台设备、多本书）
+     * @param deviceId 本机标识；空串属异常输入，返回 0 而不是去匹配历史遗留行
+     * @param bookName 书名
+     * @return 本机该书的已读时长；本机没读过返回 0
+     */
+    fun baseTimeOf(all: List<ReadRecord>?, deviceId: String, bookName: String): Long {
+        if (all == null || deviceId.isEmpty()) return 0L
+        return all.firstOrNull { it.deviceId == deviceId && it.bookName == bookName }
+            ?.readTime ?: 0L
+    }
+
+    /**
      * 算出云端有哪些记录需要写进本地。
      *
      * @param remote 云端记录；**null 表示载荷不携带该类目**，此时一条都不动
