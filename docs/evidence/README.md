@@ -186,3 +186,10 @@
 | [pager-variable-height-pages-red.txt](pager-variable-height-pages-red.txt) | pager-variable-height-pages | Red：页数抖动探针、三种估算方案的失败推演、UNSPECIFIED 前提实测 |
 | [pager-variable-height-pages-green.txt](pager-variable-height-pages-green.txt) | pager-variable-height-pages | Green：全量 364 用例 0 失败 |
 | [pager-variable-height-pages.verify.md](pager-variable-height-pages.verify.md) | pager-variable-height-pages | AC 对照、实现要点、AC-7 未实测的诚实说明 |
+| [language-ui-reorder.verify.md](language-ui-reorder.verify.md) | language-ui-reorder（S 档无规格） | 「语言与界面」重排与存储图标配色统一的 AC 对照、像素采样数据、相对路径装错包的教训 |
+| [language-ui-reorder-1-day.png](language-ui-reorder-1-day.png) | language-ui-reorder | 真机日间「语言与界面」：6 项新顺序、分隔线完整 |
+| [language-ui-reorder-2-icons-day.png](language-ui-reorder-2-icons-day.png) | language-ui-reorder | 真机日间 6 个二级入口图标放大对照：存储与缓存已与其余同色同粗细 |
+| [language-ui-reorder-3-night.png](language-ui-reorder-3-night.png) | language-ui-reorder | 真机夜间「其它设置」：图标整体反白，存储图标随主题切换 |
+| [language-ui-reorder-4-icons-night.png](language-ui-reorder-4-icons-night.png) | language-ui-reorder | 真机夜间 6 个图标放大对照：全部反白一致 |
+| [language-ui-reorder-sample-day.txt](language-ui-reorder-sample-day.txt) | language-ui-reorder | 日间 6 图标像素采样原始输出（前景像素数、覆盖率、平均灰度） |
+| [language-ui-reorder-sample-night.txt](language-ui-reorder-sample-night.txt) | language-ui-reorder | 夜间 6 图标像素采样原始输出 |
