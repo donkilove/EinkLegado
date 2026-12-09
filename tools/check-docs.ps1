@@ -22,7 +22,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$script:skipDirs = @('.git', 'build', 'node_modules', '.gradle', '.idea', 'out')
+# .agents：并行开发用的 Git 工作树容器（见 create_worktree）。每个工作树都含一份完整的
+# res/docs 副本，若被递归扫描会报出数百条「未归类文档」，把真实问题淹没。
+$script:skipDirs = @('.git', 'build', 'node_modules', '.gradle', '.idea', 'out', '.agents')
 $script:fail = 0
 $script:reasons = New-Object System.Collections.Generic.List[string]
 
