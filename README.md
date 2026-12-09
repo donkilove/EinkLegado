@@ -107,9 +107,23 @@ $env:GRADLE_USER_HOME = "D:\gradle-home"
 
 .\gradlew.bat :app:testAppDebugUnitTest   # 运行单元测试
 .\gradlew.bat :app:assembleAppDebug       # 构建 Debug 安装包
+.\gradlew.bat :app:assembleAppRelease     # 构建 Release 安装包（自动签名）
 ```
 
 > Kotlin 构建报告默认输出至 `build/reports/kotlin-build/`，请勿在 `gradle.properties` 中重新添加已废弃的 `kotlin.build.report.dir`。
+
+### 发布签名
+
+Release 包**固定使用版本库内的 `.github/workflows/legado.jks` 自动签名**，无需任何环境变量或手动配置：
+
+```powershell
+.\gradlew.bat :app:assembleAppRelease
+```
+
+- 证书 SHA-256：`93a28468b0f69e8d14c8a99ab45841cef902bbba3761bbfee02e67cba801563e`
+- 该证书与历史所有发布版一致，老用户可直接覆盖升级。**更换密钥会导致老用户无法升级**，非必要不要更换。
+- 若 `gradle.properties` 或 CI 环境提供了 `RELEASE_STORE_FILE`（如 `release.yml` 从 secrets 解码的 `key.jks`），则优先使用外部配置，便于在不改代码的前提下更换密钥。
+- 验证签名：`apksigner verify --print-certs app/build/outputs/apk/app/release/*.apk`
 
 ---
 

@@ -194,3 +194,4 @@
 | [language-ui-reorder-sample-day.txt](language-ui-reorder-sample-day.txt) | language-ui-reorder | 日间 6 图标像素采样原始输出（前景像素数、覆盖率、平均灰度） |
 | [language-ui-reorder-sample-night.txt](language-ui-reorder-sample-night.txt) | language-ui-reorder | 夜间 6 图标像素采样原始输出 |
 | [web-service-removal-check.txt](web-service-removal-check.txt) | web-service-removal | 删除清单执行结果、符号清零核查、345 用例与门禁、APK 体积对比、模拟器冒烟 |
+| [release-v3.26.120916-check.txt](release-v3.26.120916-check.txt) | release-v3.26.120916 | 版本/签名/体积核验、10 个提交清单、tag 与 Release 信息、签名方式固化与验证 |

@@ -1,0 +1,112 @@
+# release-v3.26.120916 发布证据
+
+> 日期：2026-12-09 · 发布版本：3.26.120916 · tag：v3.26.120916
+
+## 版本信息
+
+| 项 | 值 |
+|---|---|
+| 包名 | `io.legado.app.release` |
+| versionCode | 17390（上一版 v3.26.120820 为 17380，递增 10） |
+| versionName | 3.26.120916 |
+| minSdkVersion | 21 |
+| targetSdkVersion | 36 |
+| compileSdkVersion | 36 |
+| APK 大小 | 18,167,316 字节（17.33 MB） |
+
+## 签名核验
+
+```
+Signer #1 certificate SHA-256 digest: 93a28468b0f69e8d14c8a99ab45841cef902bbba3761bbfee02e67cba801563e
+Signer #1 certificate SHA-1 digest:   4f93236e05717c28437a0ed269f03b705a4d53ef
+Signer #1 certificate MD5 digest:     13e7171772ba941475681b046b59012f
+```
+
+与上一版 v3.26.120820 **完全一致**，老用户可覆盖安装升级。
+
+## 与上一版对比
+
+| 项 | v3.26.120820 | v3.26.120916 | 结论 |
+|---|---|---|---|
+| 包名 | io.legado.app.release | io.legado.app.release | 一致，可覆盖 |
+| versionCode | 17380 | 17390 | 递增 10 |
+| versionName | 3.26.120820 | 3.26.120916 | 已更新 |
+| 证书 SHA-256 | 93a28468... | 93a28468... | 一致 |
+| APK 大小 | — | 18,167,316 字节 | — |
+
+## 本次发布包含的提交
+
+`v3.26.120820`（2026-12-08）之后的 10 个提交：
+
+```
+6a1954f98 docs(release): 补 3.26.120916 更新日志
+c47ca83a9 Merge branch 'remove-web-service'
+557263d65 refactor(web)!: 移除 Web 服务与外部 Provider 接口
+ec5d444f2 fix(docgate): 文档门禁跳过 .agents 工作树容器
+754270e35 chore: 忽略 .agents 工作树目录
+336031881 Merge branch 'language-ui-reorder'
+aa8e5db02 style(pref): 重排语言与界面设置项并统一存储入口图标配色
+930ddde52 feat(about): 关于页改为按卡片翻页，去除上下拖动
+b6ddc1fd2 fix(einkpager): 变高模式首帧一次性测量全部条目，消除总页数抖动
+2ee65ca2f fix(readrecord): 阅读时长基数只取本机行，修复时长成倍膨胀
+```
+
+## tag 与 Release
+
+```
+—— annotated tag ——
+object 6a1954f984b7e2d67a5a894056b7af03ef3b60f9
+type commit
+tag v3.26.120916
+tagger donkilove <2415727982@qq.com> 1796803495 +0800
+
+Release v3.26.120916 (阅读时长修复 · 关于页翻页 · Web 服务移除)
+```
+
+tag 指向 `6a1954f98`，与构建 APK 的源提交一致。
+
+```
+—— GitHub Release ——
+tagName: v3.26.120916
+name: 墨水屏版 3.26.120916
+isDraft: false
+isPrerelease: false
+assets:
+  name: legado_app_3.26.120916.apk
+  size: 18167316
+  state: uploaded
+  digest: sha256:0080f05bc8caff1b3be180c5d7f04e8af3998a0c5f0a5dba6deb6d9d49bee9e1
+  url: https://github.com/donkilove/EinkLegado/releases/download/v3.26.120916/legado_app_3.26.120916.apk
+```
+
+- Release 地址：https://github.com/donkilove/EinkLegado/releases/tag/v3.26.120916
+- APK 直链：https://github.com/donkilove/EinkLegado/releases/download/v3.26.120916/legado_app_3.26.120916.apk
+
+## 签名方式固化（本次一并完成）
+
+**变更**：`app/build.gradle` 的 `signingConfigs` 改为默认读取版本库内的
+`.github/workflows/legado.jks`，不再依赖 `gradle.properties` 里的临时 `RELEASE_*` 属性。
+`buildTypes.release` 与 `buildTypes.debug` 均无条件挂载该签名配置。
+
+**保留的兼容性**：若 `gradle.properties` 或 CI 环境提供 `RELEASE_STORE_FILE`
+（如 `release.yml` 从 secrets 解码出的 `key.jks`），仍优先使用外部配置。
+
+**验证**：清空所有 `RELEASE_*` 配置后直接执行 `.\gradlew.bat :app:assembleAppRelease`
+→ BUILD SUCCESSFUL，产物证书仍为 `93a28468...`，证明零配置自动签名生效。
+
+**文档**：README 新增「发布签名」小节，写明证书指纹、更换密钥的风险与验证命令。
+
+## 发布后清理
+
+- 删除临时复制的 `app/legado.jks`
+- `gradle.properties` 已从备份还原（`RELEASE_*` 条数为 0）
+- 工作区干净
+
+## 未验证 / 残余风险
+
+1. **未在真机安装验证**：发布前仅在模拟器验证过 debug 包，release 包未实际安装到墨水屏设备。
+2. **升级场景未实测**：从 v3.26.120820 覆盖升级到本版的实际表现（尤其 Web 磁贴残留、
+   历史阅读时长显示）未验证。
+3. **CI 发布路径未验证**：本次为本地构建发布，`.github/workflows/release.yml` 的
+   secrets 解码路径未走通验证。签名固化改动对 CI 的影响仅经代码审查判断（保留外部配置优先），
+   未实际运行 CI。
