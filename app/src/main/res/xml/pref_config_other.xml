@@ -12,12 +12,26 @@
         android:title="@string/other_language_ui"
         app:iconSpaceReserved="false">
 
+        <!-- 先定语言与启动落点，再定底栏显示哪些页 -->
         <io.legado.app.lib.prefs.NameListPreference
             android:defaultValue="auto"
             android:key="language"
             android:title="@string/language"
             app:entries="@array/language"
             app:entryValues="@array/language_value" />
+
+        <io.legado.app.lib.prefs.NameListPreference
+            android:defaultValue="bookshelf"
+            android:key="defaultHomePage"
+            android:title="@string/default_home_page"
+            app:entries="@array/default_home_page"
+            app:entryValues="@array/default_home_page_value" />
+
+        <io.legado.app.lib.prefs.SwitchPreference
+            android:defaultValue="true"
+            android:key="showAddToShelfAlert"
+            android:summary="@string/show_add_to_shelf_alert_summary"
+            android:title="@string/show_add_to_shelf_alert_title" />
 
         <io.legado.app.lib.prefs.SwitchPreference
             android:defaultValue="true"
@@ -37,21 +51,6 @@
             android:summary="@string/show_search_page_summary"
             android:title="@string/show_search_page"
             app:iconSpaceReserved="false" />
-
-        <io.legado.app.lib.prefs.NameListPreference
-            android:defaultValue="bookshelf"
-            android:key="defaultHomePage"
-            android:title="@string/default_home_page"
-            app:allowDividerAbove="false"
-            app:allowDividerBelow="false"
-            app:entries="@array/default_home_page"
-            app:entryValues="@array/default_home_page_value" />
-
-        <io.legado.app.lib.prefs.SwitchPreference
-            android:defaultValue="true"
-            android:key="showAddToShelfAlert"
-            android:summary="@string/show_add_to_shelf_alert_summary"
-            android:title="@string/show_add_to_shelf_alert_title" />
 
     </androidx.preference.PreferenceScreen>
 

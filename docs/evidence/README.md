@@ -178,3 +178,10 @@
 | [readrecord-time-inflation-green.txt](readrecord-time-inflation-green.txt) | readrecord-time-inflation | Green：全量 345 用例 0 失败、BUILD SUCCESSFUL |
 | [readrecord-time-inflation.verify.md](readrecord-time-inflation.verify.md) | readrecord-time-inflation | AC 对照、真机 1234 天观测、历史数据不订正的取舍与残余风险 |
 | [readrecord-time-inflation-device.txt](readrecord-time-inflation-device.txt) | readrecord-time-inflation | 真机（PKT110）阅读记录页 UI 树原文：总 1234 天、绍宋单本 1197 天 |
+| [language-ui-reorder.verify.md](language-ui-reorder.verify.md) | language-ui-reorder（S 档无规格） | 「语言与界面」重排与存储图标配色统一的 AC 对照、像素采样数据、相对路径装错包的教训 |
+| [language-ui-reorder-1-day.png](language-ui-reorder-1-day.png) | language-ui-reorder | 真机日间「语言与界面」：6 项新顺序、分隔线完整 |
+| [language-ui-reorder-2-icons-day.png](language-ui-reorder-2-icons-day.png) | language-ui-reorder | 真机日间 6 个二级入口图标放大对照：存储与缓存已与其余同色同粗细 |
+| [language-ui-reorder-3-night.png](language-ui-reorder-3-night.png) | language-ui-reorder | 真机夜间「其它设置」：图标整体反白，存储图标随主题切换 |
+| [language-ui-reorder-4-icons-night.png](language-ui-reorder-4-icons-night.png) | language-ui-reorder | 真机夜间 6 个图标放大对照：全部反白一致 |
+| [language-ui-reorder-sample-day.txt](language-ui-reorder-sample-day.txt) | language-ui-reorder | 日间 6 图标像素采样原始输出（前景像素数、覆盖率、平均灰度） |
+| [language-ui-reorder-sample-night.txt](language-ui-reorder-sample-night.txt) | language-ui-reorder | 夜间 6 图标像素采样原始输出 |
