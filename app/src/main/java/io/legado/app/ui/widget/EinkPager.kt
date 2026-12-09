@@ -420,7 +420,29 @@ class EinkPager<T>(
             return true
         }
 
-        // 变高模式：逐页精准提交
+        // 变高模式：首次一次性测出全部分页边界，此后页数恒定
+        val computed = computeAllPageSizes(h)
+        if (computed != null) {
+            paginator.setPageSizes(computed)
+            val targetSlice = paginator.slice()
+            val targetStart = paginator.pageStart(paginator.page)
+            val barNeedsToggle = pageBar.isVisible != (paginator.pageCount > 1)
+            val sliceChanged = targetSlice.size != lastDeliveredSize ||
+                targetStart != lastDeliveredStart
+
+            updatePageBar()
+
+            if (sliceChanged || barNeedsToggle) {
+                deliverSlice(targetSlice, targetStart)
+                suppressedFrames++
+                return false
+            }
+            disarmMeasure()
+            notifyCalibratedIfNeeded()
+            return true
+        }
+
+        // 兜底：强制测量失败时退回逐页测量（行为等同修复前，不崩溃）
         val changed = paginator.commitPageSize(fit.perPage)
         paginator.setDefaultPageSize(fit.perPage)
         val targetSlice = paginator.slice()
@@ -439,6 +461,99 @@ class EinkPager<T>(
         disarmMeasure()
         notifyCalibratedIfNeeded()
         return true
+    }
+
+    /**
+     * 变高模式：一次性测出**全部条目**的真实高度，算出每页条数。
+     *
+     * 逐页测量只能猜未测页能放几条，各页条数不同时 `pageCount` 必然抖动
+     * （真机关于页复现 `1/3` → `2/2`）。这里改用 `MeasureSpec.UNSPECIFIED`
+     * 让 RecyclerView 一次性把探测切片内的条目全部布局出来，拿到每个条目的
+     * 真实底边后直接切页，从此页数恒定。
+     *
+     * @return 每页条数列表；无法测量时返回 null，由调用方回退到逐页测量
+     */
+    private fun computeAllPageSizes(containerHeight: Int): List<Int>? {
+        if (paginator.total <= 0) return null
+        val width = recyclerView.width
+        if (width <= 0) return null
+
+        val start = paginator.pageStart(paginator.page)
+        val items = paginator.probeSlice(PROBE_LIMIT)
+        if (items.isEmpty()) return null
+
+        // 用与当前 adapter 同源的数据临时量出每个条目的真实高度
+        val heights = measureItemHeights(items, width) ?: return null
+        if (heights.isEmpty()) return null
+
+        // 可用高度：扣除翻页栏（多页时占位）
+        val fullH = computeFullHeight(containerHeight)
+        val barHeight = measurePageBarHeight()
+        val paddingTop = recyclerView.paddingTop
+        val paddingBottom = recyclerView.paddingBottom
+        val bottomLimitWithBar = (fullH - barHeight - paddingBottom).coerceAtLeast(1)
+        val bottomLimitNoBar = (fullH - paddingBottom).coerceAtLeast(1)
+
+        val sizes = mutableListOf<Int>()
+        var index = 0
+        // 先按「有翻页栏」切页
+        while (index < paginator.total) {
+            var acc = paddingTop
+            var count = 0
+            while (index + count < paginator.total && index + count < heights.size) {
+                val next = acc + heights[index + count]
+                if (count > 0 && next > bottomLimitWithBar) break
+                acc = next
+                count++
+            }
+            if (count <= 0) count = 1
+            sizes.add(count)
+            index += count
+        }
+
+        // 若最终只有 1 页，翻页栏不会显示，可用高度更大 —— 用无栏高度重算一次
+        if (sizes.size <= 1) {
+            sizes.clear()
+            index = 0
+            while (index < paginator.total) {
+                var acc = paddingTop
+                var count = 0
+                while (index + count < paginator.total && index + count < heights.size) {
+                    val next = acc + heights[index + count]
+                    if (count > 0 && next > bottomLimitNoBar) break
+                    acc = next
+                    count++
+                }
+                if (count <= 0) count = 1
+                sizes.add(count)
+                index += count
+            }
+        }
+        return sizes.ifEmpty { null }
+    }
+
+    /**
+     * 用 `UNSPECIFIED` 高度强制测量探测切片内每个条目的真实高度。
+     *
+     * `RecyclerView` 正常布局只为可见区域创建 child，拿不到全部条目高度；
+     * 用 `UNSPECIFIED` 测量可让全部条目都完成布局（实测 5 条全部拿到坐标）。
+     */
+    private fun measureItemHeights(items: List<T>, width: Int): List<Int>? {
+        val adapter = recyclerView.adapter ?: return null
+        val wSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
+        val hSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        val heights = mutableListOf<Int>()
+        return runCatching {
+            for (position in items.indices) {
+                val holder = adapter.createViewHolder(recyclerView, adapter.getItemViewType(position))
+                adapter.bindViewHolder(holder, position)
+                val itemView = holder.itemView
+                itemView.measure(wSpec, hSpec)
+                val h = itemView.measuredHeight
+                if (h > 0) heights.add(h)
+            }
+            heights.ifEmpty { null }
+        }.getOrNull()
     }
 
     private fun resolveCachedEntry(width: Int, fullHeight: Int): PageCapacityCache.Entry? {

@@ -1,0 +1,64 @@
+# pager-variable-height-pages Red 证据（失败先行）
+
+> 日期：2026-12-09 · 规格：docs/specs/pager-variable-height-pages.md
+
+## 现象（真机/模拟器复现）
+
+关于页（5 个条目）翻页栏总页数随翻页变化：
+
+| 页 | 显示 |
+|---|---|
+| 第 1 页 | `1 / 3 · 共 5 项` |
+| 第 2 页（末页） | `2 / 2 · 共 5 项` |
+
+## 根因探针
+
+`PaginatorPageCountProbeTest` 精确复现（纯 JVM，无 Android 依赖）：
+
+```
+PROBE pageCount: page1=3 page2=2
+java.lang.AssertionError: 总页数应在翻页过程中保持稳定 expected:<3> but was:<2>
+```
+
+即：第 1 页实测能放 2 条 → 未测页按 2 估 → 5 条需 3 页；第 2 页实测能放 3 条
+→ 未测页改按 3 估 → 2+3=5 只需 2 页。
+
+## 为什么"改估算策略"解决不了
+
+已推演三种方案，全部失败：
+
+| 方案 | 结果 |
+|---|---|
+| 未测页取已测**最大值** | 破坏既有用例 `回填当前页条数后页边界随之变化`（`commitPageSize(5)` 后页数 5→6） |
+| 未测页取已测**最小值** | 页数稳定，但翻到第 3 页是**空页** |
+| 页数只减不增 | 同样产生空页 |
+
+本质矛盾：第 1 页时无法得知第 2 页真实能放几条。只要存在未测页，页数就无法保证准确。
+
+## 关键技术前提验证
+
+「一次性测量全部条目」方案要求：探测帧能拿到**全部**条目高度。
+`VariableHeightProbeTest` 实测（5 条目，高度差异极大 700/900/600/500/80）：
+
+```
+正常布局：        childCount=2 / total=5
+                  bottoms=[700, 1600]
+UNSPECIFIED 测量：childCount=5
+                  bottoms=[700, 1600, 2200, 2700, 2780]
+                  measuredH=2780
+```
+
+结论：`RecyclerView` 正常布局只为可见区域创建 child；改用 `MeasureSpec.UNSPECIFIED`
+可让全部条目完成布局并拿到真实高度。方案前提成立。
+
+## 正式 Red（编译期）
+
+新增 `PaginatorPageCountStabilityTest`（12 用例）后，在实现 `setPageSizes` 之前：
+
+```
+e: PaginatorPageCountStabilityTest.kt:52:11 Unresolved reference 'setPageSizes'
+e: PaginatorPageCountStabilityTest.kt:66:11 Unresolved reference 'setPageSizes'
+...（共 10 处）
+> Task :app:compileAppDebugUnitTestKotlin FAILED
+BUILD FAILED
+```

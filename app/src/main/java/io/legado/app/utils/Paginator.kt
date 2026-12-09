@@ -27,6 +27,18 @@ class Paginator<T>(defaultPageSize: Int = DEFAULT_PAGE_SIZE) {
      */
     private val measuredSizes = mutableListOf<Int?>()
 
+    /**
+     * 一次性设定的全部分页边界（每页条数）。
+     *
+     * 非 `null` 时**完全取代** [measuredSizes] / [defaultPageSize] 的估算：
+     * 页数、每页内容、起始下标都由它决定，翻页过程中不再重算，因此 `pageCount` 恒定。
+     *
+     * 变高模式（各页条数不同）下，逐页测量只能"猜"未测页，必然导致页数抖动；
+     * 由 [io.legado.app.ui.widget.EinkPager] 在首帧一次性测出全部条目高度后
+     * 调用 [setPageSizes] 设定，即可从第一帧起就准确。
+     */
+    private var pageSizes: List<Int>? = null
+
     /** 是否已通过 [setUniformPageSize] 锁定统一每页条数 */
     var isUniformCalibrated: Boolean = false
         private set
@@ -37,14 +49,22 @@ class Paginator<T>(defaultPageSize: Int = DEFAULT_PAGE_SIZE) {
     val total: Int get() = all.size
 
     private fun sizeOf(pageIndex: Int): Int =
-        measuredSizes.getOrNull(pageIndex) ?: defaultPageSize
+        pageSizes?.getOrNull(pageIndex) ?: measuredSizes.getOrNull(pageIndex) ?: defaultPageSize
 
-    /** 第 [pageIndex] 页是否已经完成真实测量（或处于统一等高已校准状态） */
+    /** 第 [pageIndex] 页是否已经完成真实测量（或处于统一等高已校准 / 全量边界已设定状态） */
     fun isPageMeasured(pageIndex: Int): Boolean =
-        isUniformCalibrated || measuredSizes.getOrNull(pageIndex) != null
+        pageSizes != null || isUniformCalibrated || measuredSizes.getOrNull(pageIndex) != null
 
     /** 第 pageIndex 页的起始下标（按累计已定页码求和） */
     private fun startOf(pageIndex: Int): Int {
+        pageSizes?.let { sizes ->
+            var start = 0
+            for (i in 0 until pageIndex) {
+                if (start >= all.size) return start
+                start += (sizes.getOrNull(i) ?: 1).coerceAtLeast(1)
+            }
+            return start.coerceAtMost(all.size)
+        }
         if (isUniformCalibrated) {
             return (pageIndex * defaultPageSize).coerceAtMost(all.size)
         }
@@ -59,6 +79,10 @@ class Paginator<T>(defaultPageSize: Int = DEFAULT_PAGE_SIZE) {
     val pageCount: Int
         get() {
             if (all.isEmpty()) return 1
+            pageSizes?.let { sizes ->
+                if (sizes.isEmpty()) return 1
+                return sizes.size
+            }
             if (isUniformCalibrated) {
                 val per = defaultPageSize.coerceAtLeast(1)
                 return (all.size + per - 1) / per
@@ -71,6 +95,53 @@ class Paginator<T>(defaultPageSize: Int = DEFAULT_PAGE_SIZE) {
                 count++
             }
         }
+
+    /**
+     * 一次性设定全部分页边界，此后 [pageCount] 与每页内容恒定。
+     *
+     * 用于变高模式：各页能放的条数不同，逐页测量只能猜测未测页，
+     * 会导致总页数在翻页过程中变化（真机关于页复现 1/3 → 2/2）。
+     * 由调用方在首帧一次性测出全部条目高度、算出每页条数后传入本方法。
+     *
+     * 边界之和小于总数时，末页自动补齐剩余条目（不丢数据）；
+     * 大于总数时按总数截断。
+     *
+     * @param sizes 每页条数，按页序；空列表等同于只有 1 页
+     */
+    fun setPageSizes(sizes: List<Int>) {
+        pageSizes = if (sizes.isEmpty()) {
+            emptyList()
+        } else {
+            val normalized = sizes.map { it.coerceAtLeast(1) }.toMutableList()
+            // 末页补齐剩余条目，确保没有数据被丢弃
+            var sum = normalized.sum()
+            if (sum < all.size) {
+                normalized[normalized.size - 1] += all.size - sum
+                sum = normalized.sum()
+            }
+            // 超出总数时截断多余页
+            if (sum > all.size) {
+                var acc = 0
+                val trimmed = mutableListOf<Int>()
+                for (s in normalized) {
+                    if (acc >= all.size) break
+                    val take = minOf(s, all.size - acc)
+                    trimmed.add(take)
+                    acc += take
+                }
+                return setPageSizesInternal(trimmed)
+            }
+            normalized
+        }
+        setPageSizesInternal(pageSizes!!)
+    }
+
+    private fun setPageSizesInternal(sizes: List<Int>) {
+        pageSizes = sizes
+        measuredSizes.clear()
+        isUniformCalibrated = false
+        page = page.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
+    }
 
     /**
      * 全量数据更新。
@@ -89,6 +160,8 @@ class Paginator<T>(defaultPageSize: Int = DEFAULT_PAGE_SIZE) {
         if (!keepUniform) {
             measuredSizes.clear()
             isUniformCalibrated = false
+            // 数据集合语义变化（切换筛选/排序/搜索词）后，旧的全量边界不再适用
+            pageSizes = null
         }
         page = if (resetPage) 0 else page.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
         return slice()

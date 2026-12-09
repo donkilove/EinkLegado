@@ -1,0 +1,7 @@
+> Task :app:testAppDebugUnitTest
+Kotlin build report is written to file:///D:/EinkLegado/build/reports/kotlin-build/legado-build-2026-12-09-15-30-46-0.txt
+
+BUILD SUCCESSFUL in 1m 30s
+63 actionable tasks: 63 executed
+Configuration cache entry reused.
+全量单测：测试类=42 用例=364 失败=0 错误=0 跳过=0
