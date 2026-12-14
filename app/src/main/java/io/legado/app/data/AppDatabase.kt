@@ -221,14 +221,29 @@ abstract class AppDatabase : RoomDatabase() {
         val dbCallback: TestableCallback = object : TestableCallback() {
 
             override fun onCreate(db: SupportSQLiteDatabase) {
-                // 只在 API 级别 23 (Marshmallow) 及以上版本尝试设置区域设置
+                // 只在 API 级别 23 (Marshmallow) 及以上版本尝试设置区域设置。
+                //
+                // 这里的 setLocale 决定 `order by xxx collate localized` 的排序规则
+                // （书签页 BookmarkDao、阅读记录页 ReadRecordDao 依赖它按中文拼音排序）。
+                // 一旦失效，中文排序会从拼音序退化成 Unicode 码点序。
+                //
+                // 首次建库时 logcat 会出现一条看似严重的 E 级日志：
+                //   E SQLiteConnectionPool: Failed to reconfigure available non-primary
+                //     connection, closing it: SQLiteConnection: ... (code 5 SQLITE_BUSY)
+                // 这是 Android 框架在 SQLiteConnectionPool.reconfigureAllConnectionsLocked
+                // 内部重配「非主连接」时自己捕获并记录的——框架会关闭那根连接后继续，
+                // **不会把异常抛给调用方**，因此下面的 catch 不会进入，setLocale 实际成功。
+                // 实测（API 35，文件库）确认：紧接着的「成功 设置 locale」日志正常打印，
+                // 且 collate localized 的排序结果为拼音序 [阿明, 李四, 王五, 张三]。
+                //
+                // 结论：该 E 级日志是框架内部行为的噪音，不代表功能受损，不要据此改动此处逻辑。
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     try {
                         Log.d("AppDatabaseCallback", "准备 设置 locale for API ${Build.VERSION.SDK_INT}...")
                         db.setLocale(Locale.CHINESE)
-                        // 在 21 上报错，但无法拦截
                         Log.d("AppDatabaseCallback", "成功 设置 locale for API ${Build.VERSION.SDK_INT}.")
                     } catch (e: Exception) {
+                        // 只有 setLocale 真正抛出异常才会走到这里（框架内部捕获的 SQLITE_BUSY 不会）。
                         Log.e("AppDatabaseCallback", "错误 设置 locale in onCreate for API ${Build.VERSION.SDK_INT}", e)
                     }
                 } else {
