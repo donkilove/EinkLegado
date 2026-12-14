@@ -6,6 +6,7 @@
 |---|---|---|---|
 | T-3 | 单元测试覆盖面仍然很窄 | 已有 286 个用例（本轮新增 `LegacySyncFilesCleanupTest` 10 个），但仓库 849 个主源文件里多数逻辑仍无测试。已确认 `innerRule` 为零调用点的死 API 未再投入；`ContentHelp.reSegment`（630 行启发式正文重排）因缺乏「何为正确分段」的判定标准而未测 | 优先补有明确对错标准、且有真实调用点的类；`reSegment` 若要测需先与用户定义验收标准 |
 | T-12 | 「现代文库风」改造：`PageBar` 按钮形态与规格字面有偏差 | 规则 G2 要求显示 `‹ 上一页 \| N / M · 共 X 本 \| 下一页 ›`，但 `EinkPager.init()` 统一设 `pageBar.showButtons = false`，实际只显示页码，翻页靠水平滑动。**这是既有分页引擎的取舍，非本次引入**，且水平滑动实测可用（第 1 页→第 2 页验证通过） | 若希望列表底部出现可见的翻页按钮，需改动 `EinkPager` 并重新评估与手势翻页的冲突；当前形态已能满足「看页码 + 滑动翻页」的实际使用 |
+| T-16 | 段评（章节评论）功能是完整死链，用户需要修复 | 2026-12-14 调查确认整条链路从未接通：`BookSource.stringToReviewRule()` 恒返回 `null`（`BookSource.kt:309`）、书源编辑页的段评配置区整段被注释（`BookSourceEditActivity.kt:403-413`）、`ReviewColumn` 的唯一构造点被注释（`TextChapterLayout.kt:1220`）、`ChapterProvider.reviewPaint` 初始化被注释（181-183 行）、`BookChapterReview` 实体零 DAO 零查询、8 条段评字符串仅被注释代码引用。即书源里的段评规则**存不进、编辑页看不到、渲染列不画、数据表不查**。上游 Legado 有此功能，本分支从一开始未接完。**用户于 2026-12-14 明确表示段评有用、需要修好**，故不清理，转为待实现事项 | 需先与用户确认验收标准（段评要支持哪些能力：仅展示？还是含点赞/回复/发布？`ReviewRule` 里 `voteUpUrl` / `postReviewUrl` / `deleteUrl` 等字段注释写着「这些功能将在以上功能完成以后实现」）。实现顺序建议：① 打通规则存取（`stringToReviewRule` / `reviewRuleToString` 与 `getReviewRule`）② 恢复书源编辑页的段评配置区 ③ 恢复 `TextChapterLayout` 的 `ReviewColumn` 构造与 `reviewPaint` 初始化 ④ 补 `BookChapterReview` 的 DAO 与查询 ⑤ 恢复 8 条段评字符串的引用。**注意**：`ContentTextView.kt:192` 的 `is ReviewColumn` 分支目前只 toast「Button Pressed!」，需一并实现真实交互 |
 
 ## 已知约定（不是待办，改动这些代码前先读）
 
