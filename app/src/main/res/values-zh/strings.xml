@@ -539,7 +539,6 @@
     <string name="skip_previous">上一个</string>
     <string name="skip_next">下一个</string>
     <string name="music">音乐</string>
-    <string name="audio">音频</string>
     <string name="is_enable">启用</string>
     <string name="enable_js">启用 JavaScript</string>
     <string name="load_with_base_url">加载 BaseUrl</string>
@@ -1290,7 +1289,6 @@
     <string name="auto_wrap">自动换行</string>
     <string name="font_size">字体大小 %d</string>
     <string name="float_permission_rationale">阅读需要悬浮窗权限来显示播放窗口</string>
-    <string name="video">视频</string>
     <string name="replace_to_js">js处理</string>
     <string name="layout_type">样式：</string>
     <string name="enable_preload">预加载</string>

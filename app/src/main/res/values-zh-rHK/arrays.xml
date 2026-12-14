@@ -3,7 +3,6 @@
 
     <string-array name="book_type">
         <item>文本</item>
-        <item>音頻</item>
         <item>图片</item>
         <item>文件</item>
     </string-array>

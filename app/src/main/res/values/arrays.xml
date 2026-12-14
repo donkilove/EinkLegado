@@ -6,12 +6,10 @@
 	</string-array>
 
 	<string-array name="book_type">
-		<item>Text</item>
-		<item>Audio</item>
-		<item>Image</item>
-		<item>File</item>
-		<item>Video</item>
-	</string-array>
+        <item>Text</item>
+        <item>Image</item>
+        <item>File</item>
+    </string-array>
 
 	<string-array name="layout_type">
 		<item>列表</item>

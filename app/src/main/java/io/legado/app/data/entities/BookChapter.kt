@@ -71,20 +71,6 @@ data class BookChapter(
         update()
     }
 
-    fun putLyric(value: String?) { //存入歌词文本
-        if (super.putVariable("lyric", value)) {
-            variable = GSON.toJson(variableMap)
-            update()
-        }
-    }
-
-    fun putDanmaku(value: String?) { //存入弹幕文本
-        if (super.putVariable("danmaku", value)) {
-            variable = GSON.toJson(variableMap)
-            update()
-        }
-    }
-
     fun update() {
         appDb.bookChapterDao.update(this)
     }
@@ -201,4 +187,3 @@ data class BookChapter(
         return String.format("%05d-%s.ttf", index, titleMD5)
     }
 }
-

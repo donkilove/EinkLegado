@@ -330,10 +330,13 @@ object DatabaseMigrations {
     class Migration_54_55 : AutoMigrationSpec {
 
         override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            // 历史迁移必须保持 SQL 语义不变。音频类型常量已随功能移除而删除，
+            // 这里内联原字面量（BookType.audio = 0b100000 = 32、
+            // BookSourceType.audio = 1），保证从 v54 升级的旧库仍按原规则转换。
             db.execSQL(
                 """
-                update books set type = ${BookType.audio}
-                where type = ${BookSourceType.audio}
+                update books set type = 32
+                where type = 1
             """.trimIndent()
             )
             db.execSQL(

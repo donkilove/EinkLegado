@@ -36,12 +36,6 @@ import kotlin.math.max
 import kotlin.math.min
 
 
-val Book.isAudio: Boolean
-    get() = isType(BookType.audio)
-
-val Book.isVideo: Boolean
-    get() = isType(BookType.video)
-
 val Book.isImage: Boolean
     get() = isType(BookType.image)
 
@@ -228,7 +222,6 @@ fun Book.upType() {
     if (type < 4) {
         type = when (type) {
             BookSourceType.image -> BookType.image
-            BookSourceType.audio -> BookType.audio
             BookSourceType.file -> BookType.webFile
             else -> BookType.text
         }

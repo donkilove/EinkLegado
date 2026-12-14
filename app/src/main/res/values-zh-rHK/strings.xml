@@ -526,7 +526,6 @@
     <string name="skip_previous">上一個</string>
     <string name="skip_next">下一個</string>
     <string name="music">音樂</string>
-    <string name="audio">音頻</string>
     <string name="is_enable">啟用</string>
     <string name="enable_js">啟用 JS</string>
     <string name="load_with_base_url">加載 BaseUrl</string>
@@ -1263,7 +1262,6 @@
     <string name="auto_wrap">自動換行</string>
     <string name="font_size">字體大小 %d</string>
     <string name="float_permission_rationale">閱讀需要懸浮窗權限來顯示播放視窗</string>
-    <string name="video">影片</string>
     <string name="replace_to_js">js 處理</string>
     <string name="layout_type">樣式：</string>
     <string name="enable_preload">預載</string>

@@ -9,11 +9,6 @@ import androidx.annotation.IntDef
 @Suppress("ConstPropertyName")
 object BookType {
     /**
-     * 4 视频
-     */
-    const val video = 0b100
-
-    /**
      * 8 文本
      */
     const val text = 0b1000
@@ -22,11 +17,6 @@ object BookType {
      * 16 更新失败
      */
     const val updateError = 0b10000
-
-    /**
-     * 32 音频
-     */
-    const val audio = 0b100000
 
     /**
      * 64 图片
@@ -55,15 +45,15 @@ object BookType {
 
     @Target(AnnotationTarget.VALUE_PARAMETER)
     @Retention(AnnotationRetention.SOURCE)
-    @IntDef(flag = true,value = [video, text, updateError, audio, image, webFile, local, archive, notShelf])
+    @IntDef(flag = true,value = [text, updateError, image, webFile, local, archive, notShelf])
     annotation class Type
 
     /**
      * 所有可以从书源转换的书籍类型
      */
-    const val allBookType = video or text or image or audio or webFile
+    const val allBookType = text or image or webFile
 
-    const val allBookTypeLocal = video or text or image or audio or webFile or local
+    const val allBookTypeLocal = text or image or webFile or local
 
     /**
      * 本地书籍书源标志

@@ -137,8 +137,8 @@ object ImportOldData {
             book.originName = jsonItem.readString("$.bookInfoBean.origin") ?: ""
             book.author = jsonItem.readString("$.bookInfoBean.author") ?: ""
             val local = if (book.origin == "loc_book") BookType.local else 0
-            val isAudio = jsonItem.readString("$.bookInfoBean.bookSourceType") == "AUDIO"
-            book.type = local or if (isAudio) BookType.audio else BookType.text
+            // 旧版数据的音频书统一按文本导入：墨水屏版已移除音频类型
+            book.type = local or BookType.text
             book.tocUrl = jsonItem.readString("$.bookInfoBean.chapterUrl") ?: book.bookUrl
             book.coverUrl = jsonItem.readString("$.bookInfoBean.coverUrl")
             book.customCoverUrl = jsonItem.readString("$.customCoverPath")
@@ -188,8 +188,8 @@ object ImportOldData {
             header = uaToHeader(jsonItem.readString("httpUserAgent"))
             searchUrl = toNewUrl(jsonItem.readString("ruleSearchUrl"))
             exploreUrl = toNewUrls(jsonItem.readString("ruleFindUrl"))
-            bookSourceType =
-                if (jsonItem.readString("bookSourceType") == "AUDIO") BookSourceType.audio else BookSourceType.default
+            // 旧版数据的音频书源统一按文本导入：墨水屏版已移除音频类型
+            bookSourceType = BookSourceType.default
             enabled = jsonItem.readBool("enable") ?: true
             if (exploreUrl.isNullOrBlank()) {
                 enabledExplore = false

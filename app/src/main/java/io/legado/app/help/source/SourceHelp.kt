@@ -13,9 +13,7 @@ import io.legado.app.data.entities.RssSource
 import io.legado.app.help.AppCacheManager
 import io.legado.app.help.config.SourceConfig
 import io.legado.app.help.coroutine.Coroutine
-import io.legado.app.model.AudioPlay
 import io.legado.app.model.ReadBook
-import io.legado.app.model.VideoPlay
 import io.legado.app.utils.EncoderUtils
 import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.splitNotBlank
@@ -39,10 +37,6 @@ object SourceHelp {
         key ?: return null
         if (ReadBook.bookSource?.bookSourceUrl == key) {
             return ReadBook.bookSource
-        } else if (AudioPlay.bookSource?.bookSourceUrl == key) {
-            return AudioPlay.bookSource
-        } else if (VideoPlay.source?.getKey() == key) {
-            return VideoPlay.source
         }
         return appDb.bookSourceDao.getBookSource(key)
             ?: appDb.rssSourceDao.getByKey(key)

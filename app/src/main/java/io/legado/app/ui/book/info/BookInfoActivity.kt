@@ -41,11 +41,9 @@ import io.legado.app.help.TextViewTagHandler
 import io.legado.app.help.WebCacheManager
 import io.legado.app.help.book.addType
 import io.legado.app.help.book.getRemoteUrl
-import io.legado.app.help.book.isAudio
 import io.legado.app.help.book.isImage
 import io.legado.app.help.book.isLocal
 import io.legado.app.help.book.isLocalTxt
-import io.legado.app.help.book.isVideo
 import io.legado.app.help.book.isWebFile
 import io.legado.app.help.book.removeType
 import io.legado.app.help.config.AppConfig
@@ -1082,17 +1080,12 @@ class BookInfoActivity :
     }
 
     private fun startReadActivity(book: Book) {
-        when {
-            // 墨水屏专属版本已移除音频与视频播放器
-            book.isAudio || book.isVideo -> toastOnUi("墨水屏版本不支持音视频书籍")
-
-            else -> readBookResult.launch(
-                Intent(this, ReadBookActivity::class.java)
-                    .putExtra("bookUrl", book.bookUrl)
-                    .putExtra("inBookshelf", viewModel.inBookshelf)
-                    .putExtra("chapterChanged", chapterChanged)
-            )
-        }
+        readBookResult.launch(
+            Intent(this, ReadBookActivity::class.java)
+                .putExtra("bookUrl", book.bookUrl)
+                .putExtra("inBookshelf", viewModel.inBookshelf)
+                .putExtra("chapterChanged", chapterChanged)
+        )
     }
 
     override val oldBook: Book?

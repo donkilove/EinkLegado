@@ -2,7 +2,6 @@
 <resources>
     <string-array name="book_type">
         <item>文字</item>
-        <item>音訊</item>
         <item>圖片</item>
         <item>資料</item>
     </string-array>

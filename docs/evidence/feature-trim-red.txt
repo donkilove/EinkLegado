@@ -20,3 +20,28 @@ BUILD FAILED in 29s
 而是精确钉住「httpTTS 字段必须消失」。
 
 Red 成立，开始实现。
+# feature-trim Red 证据（第 3 批：音视频类型删除）
+
+生成时间: 2026-12-14 18:33:53
+命令: .\gradlew.bat :app:testAppDebugUnitTest --tests "io.legado.app.data.NoAudioVideoGroupTest" --console=plain
+
+## 失败输出
+
+tests=3 failures=2
+
+[FAIL] 类型常量 audio 与 video 不再存在于 BookType
+  java.lang.AssertionError: BookType 不应再有 audio 常量，
+  实际字段：[INSTANCE, video, text, updateError, audio, image, webFile, local, archive, notShelf, allBookType, allBookTypeLocal, localTag, webDavTag]
+
+[FAIL] 类型常量 audio 与 video 不再存在于 BookSourceType
+  java.lang.AssertionError: BookSourceType 不应再有 audio 常量，
+  实际字段：[INSTANCE, default, audio, image, file, video]
+
+[PASS] 书架可见分组不含音频与视频组
+
+## 说明
+
+第 3 条在 Red 阶段即通过：setUp 里 skipSeedData=true，种子数据不写系统分组，
+故 book_groups 表本就没有音频/视频分组。它作为守卫保留，防止实现时重新引入。
+
+第 1、2 条失败即为 Red 成立：类型常量仍存在。开始实现。
