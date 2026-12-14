@@ -253,7 +253,6 @@
     <string name="no_last_chapter">無最新章節訊息</string>
     <string name="showTimeBattery">顯示時間和電量</string>
     <string name="showLine">顯示分隔線</string>
-    <string name="dark_status_icon">深色狀態欄圖示</string>
     <string name="content">內容</string>
     <string name="copy_text">複製內容</string>
     <string name="download_all">一鍵快取</string>
@@ -760,8 +759,6 @@
     <string name="thread_count">執行緒數</string>
     <string name="all_read_time">總閱讀時間</string>
     <string name="un_select_all">全不選</string>
-    <string name="import_str">匯入</string>
-    <string name="export_str">匯出</string>
     <string name="save_theme_config">儲存主題配置</string>
     <string name="save_day_theme_summary">儲存白天主題配置以供呼叫和分享</string>
     <string name="save_night_theme_summary">儲存夜間主題配置以供呼叫和分享</string>
@@ -777,7 +774,6 @@
     <string name="auto_clear_expired">自動清除過期搜尋資料</string>
     <string name="auto_clear_expired_summary">超過一天的搜尋資料</string>
     <string name="re_segment">重新分段</string>
-    <string name="style_name">樣式名稱：</string>
     <string name="empty_msg_import_book">點擊右上角資料夾圖示，選擇資料夾</string>
     <string name="scan_folder">智慧掃描</string>
     <string name="import_file_name">匯入檔案名</string>
@@ -919,7 +915,6 @@
     <string name="book_tree_uri_s">從其它應用程式打開的書籍儲存位置</string>
     <string name="select_book_folder">選擇儲存書籍的資料夾</string>
     <string name="user_agent">使用者代理</string>
-    <string name="bg_alpha">背景透明度</string>
 
     <!-- check source config string -->
     <string name="check_source_config">校驗設定</string>
@@ -1082,7 +1077,6 @@
     <string name="refuse">拒绝</string>
     <string name="create_folder">创建文件夹</string>
     <string name="allow_drop_down_refresh">允许下拉刷新</string>
-    <string name="text_underline">文字下划线</string>
     <string name="select_new_source">选中新增源</string>
     <string name="select_update_source">选中更新源</string>
     <string name="set_local_password">设置本地密码</string>

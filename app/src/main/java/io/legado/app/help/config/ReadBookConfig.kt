@@ -187,21 +187,6 @@ object ReadBookConfig {
         }
     }
 
-    fun deleteDur(): Boolean {
-        if (configList.size > 5) {
-            val removeIndex = styleSelect
-            configList.removeAt(removeIndex)
-            if (removeIndex <= readStyleSelect) {
-                readStyleSelect -= 1
-            }
-            if (removeIndex <= comicStyleSelect) {
-                comicStyleSelect -= 1
-            }
-            return true
-        }
-        return false
-    }
-
     /**
      * 清理导入配置包留下的临时文件。
      *
@@ -441,10 +426,6 @@ object ReadBookConfig {
             config.showFooterLine = value
         }
 
-    fun getExportConfig(): Config {
-        return durConfig.copy()
-    }
-
     fun import(byteArray: ByteArray): Config {
         val configZipPath = FileUtils.getPath(appCtx.externalCache, "readConfig.zip")
         FileUtils.delete(configZipPath)
@@ -594,14 +575,6 @@ object ReadBookConfig {
                 ThemeConfig.getDurConfig(appCtx).backgroundColor.toColorInt()
             }.getOrDefault(bgStrEInk.toColorInt())
         }
-
-        /**
-         * 当前背景类型。墨水屏版固定纯色，恒为 0。
-         *
-         * 保留该函数是因为调用方（`BaseReadBookActivity`、`ReadMenu`）用它判断
-         * 「背景是否为纯色以决定是否描边/跟随页面取色」，语义上仍成立。
-         */
-        fun curBgType(): Int = 0
 
         fun curBgDrawable(width: Int, height: Int): Drawable {
             // 墨水屏：背景固定为纯色，图片背景相关逻辑已移除

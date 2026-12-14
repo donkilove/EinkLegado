@@ -195,3 +195,5 @@
 | [language-ui-reorder-sample-night.txt](language-ui-reorder-sample-night.txt) | language-ui-reorder | 夜间 6 图标像素采样原始输出 |
 | [web-service-removal-check.txt](web-service-removal-check.txt) | web-service-removal | 删除清单执行结果、符号清零核查、345 用例与门禁、APK 体积对比、模拟器冒烟 |
 | [release-v3.26.120916-check.txt](release-v3.26.120916-check.txt) | release-v3.26.120916 | 版本/签名/体积核验、10 个提交清单、tag 与 Release 信息、签名方式固化与验证 |
+| [dead-code-sweep-check.txt](dead-code-sweep-check.txt) | dead-code-sweep | AC-1~AC-12 结构校验、语言包对齐、已删 id 安全性核查、误删事故记录、364 用例、APK 体积对比、门禁 |
+| [dead-code-sweep.verify.md](dead-code-sweep.verify.md) | dead-code-sweep | AC 对照、误删 main_bnv.xml 的事故与教训、AC-16 未执行说明、残余风险 |

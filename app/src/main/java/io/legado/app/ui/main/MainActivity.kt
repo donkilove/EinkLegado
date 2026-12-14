@@ -307,16 +307,10 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
             return@sc
         }
         LocalConfig.versionCode = appInfo.versionCode
-        // 墨水屏：首次安装不再弹帮助文档。这条路径不在「我的」页面的帮助入口里，
-        // 之前只删了入口，首次引导仍会弹出来。
-        if (LocalConfig.isFirstOpenApp && !AppConfig.isEInkMode) {
-            val help = String(assets.open("web/help/md/appHelp.md").readBytes())
-            val dialog = TextDialog(getString(R.string.help), help, TextDialog.Mode.MD)
-            dialog.setOnDismissListener {
-                block.resume(null)
-            }
-            showDialogFragment(dialog)
-        } else if (!BuildConfig.DEBUG && !AppConfig.isEInkMode) {
+        // 墨水屏：不再弹首次引导帮助文档。原分支读取的首次引导文档属于
+        // 已随 Web 服务整体删除的 `assets/web` 目录，保留会成为一个「看起来能跑、
+        // 一旦 isEInkMode 变成真实开关就崩」的失效路径，故整段移除。
+        if (!BuildConfig.DEBUG && !AppConfig.isEInkMode) {
             val log = String(assets.open("updateLog.md").readBytes())
             val dialog = TextDialog(getString(R.string.update_log), log, TextDialog.Mode.MD)
             dialog.setOnDismissListener {

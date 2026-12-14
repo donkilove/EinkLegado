@@ -122,8 +122,18 @@ Release 包**固定使用版本库内的 `.github/workflows/legado.jks` 自动�
 
 - 证书 SHA-256：`93a28468b0f69e8d14c8a99ab45841cef902bbba3761bbfee02e67cba801563e`
 - 该证书与历史所有发布版一致，老用户可直接覆盖升级。**更换密钥会导致老用户无法升级**，非必要不要更换。
-- 若 `gradle.properties` 或 CI 环境提供了 `RELEASE_STORE_FILE`（如 `release.yml` 从 secrets 解码的 `key.jks`），则优先使用外部配置，便于在不改代码的前提下更换密钥。
+- 若 `gradle.properties` 提供了 `RELEASE_STORE_FILE`（连同 `RELEASE_KEY_ALIAS` / `RELEASE_KEY_PASSWORD` / `RELEASE_STORE_PASSWORD`），则优先使用外部配置，便于在不改代码的前提下更换密钥。
 - 验证签名：`apksigner verify --print-certs app/build/outputs/apk/app/release/*.apk`
+
+> 本仓库**不使用 GitHub Actions**，发布一律走上面的本地签名构建。
+
+### 升级 Cronet
+
+Cronet 版本在 `gradle.properties` 的 `CronetVersion` / `CronetMainVersion` 中声明，
+改动后执行 `.\gradlew.bat :app:downloadCronet` 重新下载 jar / so 并刷新 `assets/cronet.json`。
+本仓库没有自动比对上游版本的脚本，升级前需**手工**核对
+[Chromium Dash](https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Android&num=1)
+上的最新版本号。
 
 ---
 
@@ -144,8 +154,6 @@ Release 包**固定使用版本库内的 `.github/workflows/legado.jks` 自动�
 
 - `README.md`
 - `app/src/main/assets/**/*.md`
-- `app/src/main/java/**/*.md`
-- `modules/**/*.md`
 
 **编号**
 
@@ -168,7 +176,7 @@ Release 包**固定使用版本库内的 `.github/workflows/legado.jks` 自动�
 
 - `org.jsoup:jsoup` / `cn.wanghaomiao:JsoupXpath` / `com.jayway.jsonpath:json-path`
 - `com.github.gedoor:rhino-android` / `com.squareup.okhttp3:okhttp` / `com.github.bumptech.glide:glide`
-- `org.nanohttpd:nanohttpd` / `org.nanohttpd:nanohttpd-websocket` / `io.noties.markwon:core`
+- `io.noties.markwon:core` / `com.caverock:androidsvg-aar` / `com.github.jenly1314:zxing-lite`
 - `com.hankcs:hanlp` / `com.positiondev.epublib:epublib-core` / `io.github.rosemoe:editor`
 
 </details>

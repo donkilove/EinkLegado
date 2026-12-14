@@ -30,7 +30,6 @@ import io.legado.app.lib.theme.ThemeStore
 import io.legado.app.lib.theme.bottomBackground
 import io.legado.app.model.CacheBook
 import io.legado.app.model.ReadBook
-import io.legado.app.ui.book.read.config.BgTextConfigDialog
 import io.legado.app.ui.book.read.config.ClickActionConfigDialog
 import io.legado.app.ui.book.read.config.PaddingConfigDialog
 import io.legado.app.ui.book.read.config.PageKeyDialog
@@ -129,10 +128,6 @@ abstract class BaseReadBookActivity :
         showDialogFragment<PaddingConfigDialog>()
     }
 
-    fun showBgTextConfig() {
-        showDialogFragment<BgTextConfigDialog>()
-    }
-
     fun showClickRegionalConfig() {
         showDialogFragment<ClickActionConfigDialog>()
     }
@@ -182,7 +177,7 @@ abstract class BaseReadBookActivity :
         if (toolBarHide) {
             setLightStatusBar(ReadBookConfig.durConfig.curStatusIconDark())
         } else {
-            // 墨水屏背景恒为纯色（curBgType() 恒 0），故此处只需判断「跟随页面取色」开关。
+            // 墨水屏背景恒为纯色，故此处只需判断「跟随页面取色」开关。
             val statusBarColor =
                 if (AppConfig.readBarStyleFollowPage || useBgMeanColor) {
                     ReadBookConfig.bgMeanColor

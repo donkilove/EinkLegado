@@ -265,7 +265,6 @@
     <string name="no_last_chapter">No latest chapter.</string>
     <string name="showTimeBattery">Display time and battery</string>
     <string name="showLine">Display divider</string>
-    <string name="dark_status_icon">Darken the status bar\'s icon color</string>
     <string name="content">Content</string>
     <string name="copy_text">Copy</string>
     <string name="download_all">Download all</string>
@@ -773,8 +772,6 @@
     <string name="thread_count">Thread count</string>
     <string name="all_read_time">Total read time</string>
     <string name="un_select_all">Unselect all</string>
-    <string name="import_str">Import</string>
-    <string name="export_str">Export</string>
     <string name="save_theme_config">Save theme config</string>
     <string name="save_day_theme_summary">Save day theme config</string>
     <string name="save_night_theme_summary">Save night theme config</string>
@@ -800,7 +797,6 @@
     <string name="auto_clear_expired">"Clear expired search histories automatically "</string>
     <string name="auto_clear_expired_summary">Search histories more than one day</string>
     <string name="re_segment">Re-segment</string>
-    <string name="style_name">Style name:</string>
     <string name="empty_msg_import_book">Click the folder icon in the upper right corner and select the folder</string>
     <string name="scan_folder">Intelligent scanning</string>
     <string name="import_file_name">Imported-file name</string>
@@ -945,7 +941,6 @@
     <string name="book_tree_uri_s">Save location for books opened from other apps</string>
     <string name="select_book_folder">Select the folder where the books are saved</string>
     <string name="user_agent">User agent</string>
-    <string name="bg_alpha">Background alpha</string>
 
     <!-- check source config string -->
     <string name="check_source_config">Check setting</string>
@@ -1112,7 +1107,6 @@
     <string name="allow_drop_down_refresh">Allow drop-down refresh</string>
     <string name="only_update_read">Only update finished books</string>
     <string name="ps_only_update_read">When refreshing automatically, only update books that have been finished</string>
-    <string name="text_underline">Text underline</string>
     <string name="select_new_source">Select new source</string>
     <string name="select_update_source">Select update source</string>
     <string name="set_local_password">Setting the local password</string>

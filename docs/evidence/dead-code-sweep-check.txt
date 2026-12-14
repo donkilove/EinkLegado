@@ -1,0 +1,322 @@
+# dead-code-sweep 结构校验原始输出
+生成时间: 2026-12-14 16:10:14
+仓库: D:\EinkLegado
+
+## 一、AC-1 至 AC-12 结构校验
+
+PASS  AC-1  四条死依赖已删
+PASS  AC-2  assets/bg 目录已删
+PASS  AC-2  assets/bg 零引用
+PASS  AC-3  22 个 drawable 已删  [残留:]
+PASS  AC-3  9 个 layout 已删  [残留:]
+PASS  AC-3  2 个 menu 已删  [残留:]
+PASS  AC-3  view_my_exit_action 注释已改写
+PASS  AC-4  modules/web 已删
+PASS  AC-4  book/rhino 完好  [book,rhino]
+PASS  AC-4  web.yml 已删
+PASS  AC-4  dependabot 无 modules/web
+PASS  AC-5  5 个 workflow 已删  [残留:]
+PASS  AC-5  .github/scripts 已删
+PASS  AC-5  legado.jks 保留  [必须 True]
+PASS  AC-6  6 个死符号零命中  [残留:]
+PASS  AC-7  6 条独占字符串已删
+PASS  AC-7  restore 保留(4包)  [实际 4]
+PASS  AC-8  curBgType 零命中
+PASS  AC-9  CronetCoroutineInterceptor 零命中
+PASS  AC-9  4 个 Cronet 类完好  [CronetInterceptor=在 AbsCallBack=在 NewCallBack=在 OldCallback=在]
+PASS  AC-10 web/help 零命中
+PASS  AC-11 README 无 nanohttpd/release.yml
+PASS  AC-12 源码 README 全删  [剩余 0]
+
+## 二、语言包对齐核验
+
+XML 合法: values   key 数 = 1332
+XML 合法: values-zh   key 数 = 1332
+XML 合法: values-zh-rTW   key 数 = 1332
+XML 合法: values-zh-rHK   key 数 = 1332
+values-zh 与 values 的 key 差异数 = 0
+values-zh-rTW 与 values 的 key 差异数 = 0
+values-zh-rHK 与 values 的 key 差异数 = 0
+
+## 三、已删资源内部 id 的安全性核查
+
+方法：逐一提取已删资源文件中定义的 @+id，再核查该 id 在现存代码中是否被引用；
+若被引用，进一步确认删除后是否仍有其它现存布局提供该 id 的定义。
+
+fl_fragment            删除后剩余定义处 = 1
+iv_delete              删除后剩余定义处 = 5
+iv_edit                删除后剩余定义处 = 10
+menu_del               删除后剩余定义处 = 7
+menu_log               删除后剩余定义处 = 11
+recycler_view          删除后剩余定义处 = 36
+refresh_progress_bar   删除后剩余定义处 = 8
+seek_bar               删除后剩余定义处 = 2
+title_bar              删除后剩余定义处 = 53
+tv_name                删除后剩余定义处 = 24
+tv_seek_value          删除后剩余定义处 = 2
+
+结论：11 个被引用的 id 在现存布局中均有定义来源，删除安全。
+
+## 四、误删事故记录
+
+首次执行时误删 app/src/main/res/menu/main_bnv.xml。
+原因：前期调查用文件名做 grep，main_bnv.xml 的文件名命中数仅 2（都在 MainTabRouter.kt 的注释里），
+据此判定为死资源。但该文件实际定义了 R.id.menu_bookshelf / menu_search_page / menu_discovery /
+menu_rss / menu_my_config 五个 id，被 MainTabRouter.menuItemIdOf() 与 logicalIdOfMenuItem() 实际引用。
+首次编译时暴露（Unresolved reference 'menu_bookshelf' 等 10 处报错）。
+处置：git checkout HEAD -- 恢复该文件，并回滚对 MainTabRouter.kt 注释的改写。
+教训：判定资源是否为死代码，必须核查文件内部定义的 id 与符号是否被引用，不能只看文件名。
+
+## 五、测试结果
+
+命令: .\gradlew.bat :app:testAppDebugUnitTest --console=plain
+用例 364  失败 0  错误 0  跳过 0  (报告文件 42 个)
+BUILD SUCCESSFUL
+
+## 六、构建与体积
+
+命令: .\gradlew.bat :app:clean :app:assembleAppDebug --console=plain
+BUILD SUCCESSFUL
+APK: legado_app_3.26.121416.apk
+改动前 (2026-12-09 构建): 33828777 字节
+改动后 (clean 构建): 32362754 字节
+减少: 1466023 字节 (1.4 MB)
+
+注：执行中途一次增量构建得到 32631121 字节，属增量打包的中间态；
+clean 构建后稳定为 32362754 字节，与首次完整构建的 32362752 仅差 2 字节（时间戳）。
+
+### APK 内容核验
+
+条目总数: 2276
+assets/bg 条目数: 0  (预期 0)
+assets/web 条目数: 0  (预期 0)
+ic_float_window            无
+ic_web_service_noti        无
+ic_exit                    无
+activity_donate            无
+dialog_image_blurring      无
+backup_restore             无
+file_long_click            无
+dialog_read_bg_text        无
+
+## 七、文档门禁
+
+命令: pwsh -NoProfile -File tools/check-docs.ps1
+
+首次运行（证据文件刚生成、尚未登记进 docs/evidence/README.md 索引时）：
+
+```
+声明解析：类 4 个，例外 2 条，编号来源 2 个
+I1 归类完备
+I2 索引与实体双向一致
+  [FAIL] 未在索引 docs/evidence/README.md 中登记：docs/evidence/dead-code-sweep-check.txt
+I3 编号唯一
+
+文档门禁失败：1 项问题
+  - 未在索引 docs/evidence/README.md 中登记：docs/evidence/dead-code-sweep-check.txt
+```
+
+这是门禁按设计报出的结构问题（证据文件必须登记进索引）。处置：在
+`docs/evidence/README.md` 补登记一行后重跑。
+
+登记后重跑的实际输出：
+
+```
+声明解析：类 4 个，例外 2 条，编号来源 2 个
+I1 归类完备
+I2 索引与实体双向一致
+I3 编号唯一
+
+文档门禁通过：检查 .md 64 个，文件 1967 个
+```
+
+真实退出码: 0
+
+## 八、diff 统计
+
+ .github/dependabot.yml                             |   4 -
+ .github/scripts/cronet.sh                          |  92 ---
+ .github/scripts/lzy_web.py                         |  98 ---
+ .github/scripts/tg_bot.py                          |  47 --
+ .github/workflows/cronet.yml                       |  53 --
+ .github/workflows/release.yml                      | 140 ----
+ .github/workflows/stale.yml                        |  29 -
+ .github/workflows/test.yml                         | 550 ---------------
+ .github/workflows/web.yml                          |  65 --
+ README.md                                          |  16 +-
+ app/build.gradle                                   |   7 -
+ ...15\210\345\220\216\346\262\231\346\273\251.jpg" | Bin 8100 -> 0 bytes
+ ...56\201\351\235\231\345\244\234\350\211\262.jpg" | Bin 20037 -> 0 bytes
+ ...61\261\346\260\264\345\242\250\345\275\261.jpg" | Bin 6462 -> 0 bytes
+ .../bg/\345\261\261\346\260\264\347\224\273.jpg"   | Bin 14244 -> 0 bytes
+ ...12\244\347\234\274\346\274\253\347\273\277.jpg" | Bin 92965 -> 0 bytes
+ ...26\260\347\276\212\347\232\256\347\272\270.jpg" | Bin 26470 -> 0 bytes
+ ...30\216\345\252\232\345\200\276\345\237\216.jpg" | Bin 10362 -> 0 bytes
+ ...67\261\345\256\253\351\255\205\345\275\261.jpg" | Bin 8452 -> 0 bytes
+ ...70\205\346\226\260\346\227\266\345\205\211.jpg" | Bin 8462 -> 0 bytes
+ .../bg/\347\276\212\347\232\256\347\272\2701.jpg"  | Bin 202199 -> 0 bytes
+ .../bg/\347\276\212\347\232\256\347\272\2702.jpg"  | Bin 319831 -> 0 bytes
+ .../bg/\347\276\212\347\232\256\347\272\2703.jpg"  | Bin 123242 -> 0 bytes
+ .../bg/\347\276\212\347\232\256\347\272\2704.jpg"  | Bin 110907 -> 0 bytes
+ ...76\271\345\275\251\347\224\273\345\270\203.jpg" | Bin 76772 -> 0 bytes
+ app/src/main/java/io/legado/app/README.md          |  15 -
+ app/src/main/java/io/legado/app/base/README.md     |   1 -
+ app/src/main/java/io/legado/app/data/README.md     |  18 -
+ app/src/main/java/io/legado/app/help/README.md     |   1 -
+ .../io/legado/app/help/config/ReadBookConfig.kt    |  27 -
+ .../app/help/config/ReadConfigBgSanitizer.kt       |   4 +-
+ .../main/java/io/legado/app/help/crypto/README.md  |  16 -
+ app/src/main/java/io/legado/app/lib/README.md      |   7 -
+ .../app/lib/cronet/CronetCoroutineInterceptor.kt   | 121 ----
+ app/src/main/java/io/legado/app/model/README.md    |   7 -
+ .../java/io/legado/app/model/localBook/README.md   |   8 -
+ app/src/main/java/io/legado/app/service/README.md  |   8 -
+ app/src/main/java/io/legado/app/ui/README.md       |  26 -
+ .../app/ui/book/read/BaseReadBookActivity.kt       |   9 +-
+ .../java/io/legado/app/ui/book/read/ReadMenu.kt    |   2 +-
+ .../app/ui/book/read/config/BgTextConfigDialog.kt  | 344 ---------
+ .../java/io/legado/app/ui/main/MainActivity.kt     |  14 +-
+ .../main/res/drawable/bg_video_chapter_item.xml    |   5 -
+ .../main/res/drawable/card_video_background.xml    |   7 -
+ app/src/main/res/drawable/ic_backup.xml            |   9 -
+ app/src/main/res/drawable/ic_cfg_backup.xml        |   9 -
+ app/src/main/res/drawable/ic_cfg_donate.xml        |  12 -
+ app/src/main/res/drawable/ic_exit.xml              |  10 -
+ app/src/main/res/drawable/ic_fast_forward.xml      |   9 -
+ app/src/main/res/drawable/ic_fast_rewind.xml       |   9 -
+ app/src/main/res/drawable/ic_float_window.xml      |   7 -
+ app/src/main/res/drawable/ic_image.xml             |  14 -
+ .../main/res/drawable/ic_pause_outline_24dp.xml    |  14 -
+ .../res/drawable/ic_play_mode_list_end_stop.xml    |  17 -
+ .../main/res/drawable/ic_play_mode_list_loop.xml   |  17 -
+ app/src/main/res/drawable/ic_play_mode_random.xml  |  20 -
+ .../main/res/drawable/ic_play_mode_single_loop.xml |  23 -
+ app/src/main/res/drawable/ic_read_aloud.xml        |  11 -
+ app/src/main/res/drawable/ic_scoring.xml           |  11 -
+ app/src/main/res/drawable/ic_speed_control.xml     |  12 -
+ .../main/res/drawable/ic_storage_black_24dp.xml    |   9 -
+ app/src/main/res/drawable/ic_timer_black_24dp.xml  |  20 -
+ app/src/main/res/drawable/ic_update.xml            |  14 -
+ app/src/main/res/drawable/ic_web_service_noti.xml  |  10 -
+ app/src/main/res/layout/activity_donate.xml        |  21 -
+ app/src/main/res/layout/dialog_image_blurring.xml  |  30 -
+ .../main/res/layout/dialog_progressbar_view.xml    |  36 -
+ app/src/main/res/layout/dialog_read_bg_text.xml    | 152 ----
+ app/src/main/res/layout/item_book_file_import.xml  |  23 -
+ app/src/main/res/layout/item_read_style.xml        |  13 -
+ app/src/main/res/layout/item_theme_config.xml      |  44 --
+ app/src/main/res/layout/layout_loading_dialog.xml  |  26 -
+ app/src/main/res/layout/popup_seek_bar.xml         |  21 -
+ app/src/main/res/layout/view_my_exit_action.xml    |   2 +-
+ app/src/main/res/layout/view_refresh_recycler.xml  |  16 -
+ app/src/main/res/menu/backup_restore.xml           |  12 -
+ app/src/main/res/menu/file_long_click.xml          |   8 -
+ app/src/main/res/values-zh-rHK/strings.xml         |   6 -
+ app/src/main/res/values-zh-rTW/strings.xml         |   6 -
+ app/src/main/res/values-zh/strings.xml             |   6 -
+ app/src/main/res/values/strings.xml                |   6 -
+ docs/specs/README.md                               |   4 +-
+ modules/web/.browserslistrc                        |   3 -
+ modules/web/.editorconfig                          |   6 -
+ modules/web/.gitignore                             |  30 -
+ modules/web/.prettierignore                        |   3 -
+ modules/web/.prettierrc.json                       |   7 -
+ modules/web/LICENSE                                | 674 ------------------
+ modules/web/README.md                              |  19 -
+ modules/web/env.d.ts                               |   3 -
+ modules/web/eslint.config.mjs                      |  19 -
+ modules/web/index.html                             |  13 -
+ modules/web/package.json                           |  51 --
+ modules/web/public/favicon.ico                     | Bin 4286 -> 0 bytes
+ modules/web/scripts/sync.js                        |  45 --
+ modules/web/src/App.vue                            |   3 -
+ modules/web/src/api/api.ts                         | 226 ------
+ modules/web/src/api/axios.ts                       |  15 -
+ modules/web/src/api/index.ts                       | 113 ---
+ modules/web/src/assets/bookshelf.css               |  14 -
+ modules/web/src/assets/code.css                    |   9 -
+ modules/web/src/assets/fonts/iconfont.css          |   5 -
+ modules/web/src/assets/fonts/iconfont.woff         | Bin 30972 -> 0 bytes
+ modules/web/src/assets/fonts/popfont.css           |   7 -
+ modules/web/src/assets/fonts/popfont.ttf           | Bin 4184 -> 0 bytes
+ modules/web/src/assets/fonts/shelffont.css         |   7 -
+ modules/web/src/assets/fonts/shelffont.ttf         | Bin 10072 -> 0 bytes
+ modules/web/src/assets/imgs/github.png             | Bin 1090 -> 0 bytes
+ modules/web/src/assets/imgs/themes/body_0.png      | Bin 749 -> 0 bytes
+ modules/web/src/assets/imgs/themes/body_1.png      | Bin 1586 -> 0 bytes
+ modules/web/src/assets/imgs/themes/body_2.png      | Bin 677 -> 0 bytes
+ modules/web/src/assets/imgs/themes/body_3.png      | Bin 710 -> 0 bytes
+ modules/web/src/assets/imgs/themes/body_5.png      | Bin 709 -> 0 bytes
+ modules/web/src/assets/imgs/themes/body_6.png      | Bin 744 -> 0 bytes
+ modules/web/src/assets/imgs/themes/content_0.png   | Bin 559 -> 0 bytes
+ modules/web/src/assets/imgs/themes/content_1.png   | Bin 1279 -> 0 bytes
+ modules/web/src/assets/imgs/themes/content_2.png   | Bin 653 -> 0 bytes
+ modules/web/src/assets/imgs/themes/content_3.png   | Bin 693 -> 0 bytes
+ modules/web/src/assets/imgs/themes/content_5.png   | Bin 755 -> 0 bytes
+ modules/web/src/assets/imgs/themes/content_6.png   | Bin 565 -> 0 bytes
+ modules/web/src/assets/imgs/themes/popup_0.png     | Bin 713 -> 0 bytes
+ modules/web/src/assets/imgs/themes/popup_1.png     | Bin 617 -> 0 bytes
+ modules/web/src/assets/imgs/themes/popup_2.png     | Bin 825 -> 0 bytes
+ modules/web/src/assets/imgs/themes/popup_3.png     | Bin 653 -> 0 bytes
+ modules/web/src/assets/imgs/themes/popup_5.png     | Bin 770 -> 0 bytes
+ modules/web/src/assets/imgs/themes/popup_6.png     | Bin 565 -> 0 bytes
+ modules/web/src/assets/kbd.css                     |  12 -
+ modules/web/src/assets/sourceeditor.css            |  13 -
+ modules/web/src/auto-imports.d.ts                  |  94 ---
+ modules/web/src/book.d.ts                          | 109 ---
+ modules/web/src/components.d.ts                    |  44 --
+ modules/web/src/components/BookItems.vue           | 196 ------
+ modules/web/src/components/CatalogItem.vue         |  51 --
+ modules/web/src/components/ChapterContent.vue      | 204 ------
+ modules/web/src/components/PopCatalog.vue          | 136 ----
+ modules/web/src/components/ReadSettings.vue        | 596 ----------------
+ modules/web/src/components/SourceDebug.vue         |  67 --
+ modules/web/src/components/SourceHelp.vue          |  70 --
+ modules/web/src/components/SourceItem.vue          |  56 --
+ modules/web/src/components/SourceJson.vue          |  44 --
+ modules/web/src/components/SourceList.vue          | 161 -----
+ modules/web/src/components/SourceTabForm.vue       |  89 ---
+ modules/web/src/components/SourceTabTools.vue      |  39 --
+ modules/web/src/components/ToolBar.vue             | 350 ----------
+ modules/web/src/config/bookSourceEditConfig.ts     | 609 ----------------
+ modules/web/src/config/rssSourceEditConfig.ts      | 278 --------
+ modules/web/src/config/sourceConfig.d.ts           |  18 -
+ modules/web/src/config/themeConfig.ts              |  65 --
+ modules/web/src/hooks/loading.css                  |   8 -
+ modules/web/src/hooks/loading.ts                   |  40 --
+ modules/web/src/main.ts                            |  22 -
+ modules/web/src/pages/bookshelf/README.md          |  33 -
+ modules/web/src/pages/bookshelf/index.html         |  13 -
+ modules/web/src/pages/bookshelf/main.js            |  19 -
+ modules/web/src/pages/source/README.md             |  34 -
+ modules/web/src/pages/source/index.html            |  13 -
+ modules/web/src/pages/source/main.js               |   7 -
+ modules/web/src/plugins/jump.d.ts                  |  18 -
+ modules/web/src/plugins/jump.js                    | 186 -----
+ modules/web/src/router/bookRouter.ts               |  22 -
+ modules/web/src/router/index.ts                    |  15 -
+ modules/web/src/router/sourceRouter.ts             |  23 -
+ modules/web/src/source.d.ts                        | 165 -----
+ modules/web/src/store/bookStore.ts                 | 210 ------
+ modules/web/src/store/connectionStore.ts           |  24 -
+ modules/web/src/store/index.ts                     |   6 -
+ modules/web/src/store/sourceStore.ts               | 134 ----
+ modules/web/src/utils/souce.ts                     |  75 --
+ modules/web/src/utils/utils.ts                     |  68 --
+ modules/web/src/views/BookChapter.vue              | 770 ---------------------
+ modules/web/src/views/BookShelf.vue                | 488 -------------
+ modules/web/src/views/SourceEditor.vue             |  43 --
+ modules/web/src/web.d.ts                           |  14 -
+ modules/web/tsconfig.app.json                      |  16 -
+ modules/web/tsconfig.json                          |  11 -
+ modules/web/tsconfig.node.json                     |  19 -
+ modules/web/vite.config.ts                         |  76 --
+ 177 files changed, 25 insertions(+), 9550 deletions(-)
+ 177 files changed, 25 insertions(+), 9550 deletions(-)
+删除文件: 163 个
+修改文件: 14 个
+新增文件: 1 个 (docs/specs/dead-code-sweep.md) + 1 个 (本证据文件)
+
+## 九、未执行项
+
+AC-16 启动冒烟：adb devices 返回空列表，无连接设备，未执行。

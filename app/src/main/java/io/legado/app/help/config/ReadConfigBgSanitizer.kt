@@ -10,9 +10,9 @@ package io.legado.app.help.config
  *
  * - 主题设置页的「背景图片」等 14 项已删除（见 `pref_config_theme.xml` 头部注释）；
  * - 阅读样式对话框无背景图选项；
- * - `BgTextConfigDialog` 的唯一入口 `showBgTextConfig()` 零调用点；
+ * - 背景文字配置弹窗已整体删除（原唯一入口零调用点）；
  * - `ReadBookConfig.Config.curBgDrawable()` 只返回纯色；
- * - `setCurBg()` 在墨水屏分支强制 `bgTypeEInk = 0`。
+ * - 背景类型相关的写入与读取函数均已删除，不再有任何代码能改写 `bgType*`。
  *
  * 但 `Config` 里仍保留「0 颜色 / 1 assets 图片 / 2 其它图片」的三态字段以兼容旧配置。
  * 旧版自身写出的 `readConfig.json`、以及用户导入的外部配置包，都可能带着早已失效的
