@@ -1,0 +1,119 @@
+
+================================================================
+以下为 2026-12-14 补做 AC-16 与两项后续清理的追加记录
+================================================================
+
+## 十、AC-16 启动冒烟与功能巡检（补做）
+
+环境：Android 模拟器 eink_test（API 35 / google_apis x86_64 / 1080x2340）
+adb 版本：1.0.41 (37.0.3-16887417)
+
+安装过程：模拟器上原有 io.legado.app.debug（versionCode 17381 / versionName 3.26.120915debug），
+与新 APK 签名不一致（INSTALL_FAILED_UPDATE_INCOMPATIBLE）。经用户确认后卸载重装。
+
+巡检结果（全部无崩溃、无 ANR）：
+
+| 序号 | 页面 / 功能 | 观察结果 | 截图 |
+|---|---|---|---|
+| 1 | 冷启动 | MainActivity 进入前台，进程存活；首次启动弹隐私协议（预期） | dead-code-sweep-1-launch.png |
+| 2 | 书架（空） | 底栏三项、顶部「全部」标签、右上角「同步」按钮、空书架提示 | dead-code-sweep-2-shelf.png |
+| 3 | 我的 | 5 项入口 + 右上角「退出」按钮，与 my-page-reorder 规格一致 | dead-code-sweep-3-my.png |
+| 4 | 内容管理 | 5 项（书源管理、TXT 目录规则、替换净化、字典规则、回收站），Web 服务入口已移除 | dead-code-sweep-4-content.png |
+| 5 | 书源管理 | 搜索框、全选（0/0）、反选、删除，正常渲染 | dead-code-sweep-5-source.png |
+| 6 | WebDAV 设置 | 服务器地址、账号、密码、子文件夹、同步设置入口齐全 | dead-code-sweep-6-webdav.png |
+| 7 | 主题设置 | 夜间模式、软件设置 2 项；背景图入口已移除 | dead-code-sweep-7-theme.png |
+| 8 | 其它设置 | 6 项二级入口（语言与界面、阅读与更新、网络、存储与缓存、书源与安全、调试） | dead-code-sweep-8-other.png |
+| 9 | 其它设置 → 网络 | 恰好 4 项（用户代理、自定义Hosts、Cronet、线程数），webPort/webService 已移除 | dead-code-sweep-9-network.png |
+| 10 | 阅读与关于 | 3 项（书签、阅读记录、关于），退出已移至右上角按钮 | dead-code-sweep-10-readabout.png |
+| 11 | 书签 | 「所有书签」+ 空状态 | dead-code-sweep-11-bookmark.png |
+| 12 | 阅读记录 | 总阅读时间 0秒 + 清除 | dead-code-sweep-12-readrecord.png |
+| 13 | 搜索页 | 常驻底栏（MainActivity 未跳转）、搜索框、搜索历史 | dead-code-sweep-13-search.png |
+| 14 | 回收站 | 「回收站是空的」 | dead-code-sweep-14-trash.png |
+| 15 | 阅读页 | 导入本地 txt 成功；宋体排版、章节标题、页码 1/7 14.3%；翻页后 2/7 28.6% | dead-code-sweep-15-read.png |
+| 16 | 阅读菜单 | 返回、换源、翻译、搜索、朗读、日夜、目录、界面、设置、进度条齐全；无背景图选项 | dead-code-sweep-16-readmenu.png |
+| 17 | 书架（有书） | 显示 test-book、封面、阅读进度「读至 第1章(1)」、本地分组标签 | dead-code-sweep-17-shelf-with-book.png |
+
+日志核查：
+- adb logcat -d -b crash 无 FATAL / AndroidRuntime 记录
+- adb logcat -d --pid=<pid> 全程无 FATAL / AndroidRuntime / ANR
+
+### 观察到的既有异常（与本次改动无关）
+
+首次建库时出现一次 SQLiteDatabaseLockedException（SQLITE_BUSY）：
+
+    E SQLiteConnectionPool: android.database.sqlite.SQLiteDatabaseLockedException:
+      database is locked (code 5 SQLITE_BUSY)
+        at io.legado.app.data.AppDatabase$Companion$dbCallback$1.onCreate(AppDatabase.kt:228)
+
+该调用位于 AppDatabase.kt:226-233 的 try/catch 内（db.setLocale(Locale.CHINESE)），
+异常被捕获并记录日志，不影响功能。本次提交未改动 AppDatabase.kt
+（git show --name-only HEAD 零命中），属既有问题，不在本次范围。
+
+### 另一处观察（不影响功能，未处理）
+
+隐私协议文本仍写「采用了 Google Firebase 收集崩溃报告和性能报告」，
+而 README「内容精简」一节声称已移除 Firebase 统计。assets/privacyPolicy.md 属文档例外清单，
+本次未改动，仅记录该表述与 README 的不一致。
+
+## 十一、两项后续清理（2026-12-14）
+
+### 11.1 LocalConfig 三个零引用成员
+
+| 成员 | 删除前引用数 | 说明 |
+|---|---|---|
+| isFirstOpenApp | 0 | 唯一调用点随 MainActivity 首次引导分支一同移除 |
+| lastBackup | 0 | 旧版整包备份的遗留，备份功能已移除 |
+| lastCheckUpdate | 0 | 旧版更新检查的遗留 |
+
+核查方法：git grep -n "<成员名>" -- app/src，确认除定义处外零命中。
+
+删除后：import 无新增未使用项（putLong 仍被 versionCode 使用）。
+
+### 11.2 libs.versions.toml 死依赖条目
+
+删除的 4 个 [libraries] 别名：
+
+| 别名 | 删除前 gradle 引用 |
+|---|---|
+| nanohttpd-nanohttpd | 0（app/build.gradle 已删） |
+| nanohttpd-websocket | 0（同上） |
+| protobuf-javalite | 0（同上） |
+| glide-svg | 0（同上） |
+
+连带删除 2 个因此成为孤儿的 [versions] 键：
+
+| 版本键 | 删除后 version.ref 引用数 |
+|---|---|
+| nanoHttpd = "2.3.1" | 0 |
+| protobufJavalite = "4.26.1" | 0 |
+
+> glide-svg 的版本号是硬编码的 4.0.2，不涉及 [versions] 键，故无孤儿。
+
+### 11.3 清理后验证
+
+命令: .\gradlew.bat :app:testAppDebugUnitTest --console=plain
+结果: 364 用例 / 0 失败 / 0 错误 / 0 跳过
+
+命令: .\gradlew.bat :app:clean :app:assembleAppDebug --console=plain
+结果: BUILD SUCCESSFUL
+APK: legado_app_3.26.121416.apk  32362450 字节（与清理前 32362754 相差 304 字节，为时间戳与签名块差异）
+
+死符号最终核查（git grep -- app gradle）：
+- isFirstOpenApp      零命中
+- lastBackup          零命中
+- lastCheckUpdate     零命中
+- nanohttpd           零命中
+- protobuf-javalite   零命中
+- glide-svg           零命中
+- nanoHttpd           零命中
+- protobufJavalite    零命中
+
+### 11.4 未处理项
+
+libs.versions.toml 中仍有 12 个未被引用的 [libraries] 别名：
+activity-activity、activity-compose、core-core、fragment-fragment、fragment-testing、
+media3-session、preference-preference、glide-compiler、glide-compose、glide-avif、avif、
+splitties-activities。
+
+这些属上游遗留的版本目录条目，与本次删除的 4 个依赖无因果关系，
+按规格第 1 组的既定做法（保留版本目录条目，删除需同步评估风险）不动。

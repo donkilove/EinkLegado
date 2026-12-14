@@ -196,4 +196,22 @@
 | [web-service-removal-check.txt](web-service-removal-check.txt) | web-service-removal | 删除清单执行结果、符号清零核查、345 用例与门禁、APK 体积对比、模拟器冒烟 |
 | [release-v3.26.120916-check.txt](release-v3.26.120916-check.txt) | release-v3.26.120916 | 版本/签名/体积核验、10 个提交清单、tag 与 Release 信息、签名方式固化与验证 |
 | [dead-code-sweep-check.txt](dead-code-sweep-check.txt) | dead-code-sweep | AC-1~AC-12 结构校验、语言包对齐、已删 id 安全性核查、误删事故记录、364 用例、APK 体积对比、门禁 |
-| [dead-code-sweep.verify.md](dead-code-sweep.verify.md) | dead-code-sweep | AC 对照、误删 main_bnv.xml 的事故与教训、AC-16 未执行说明、残余风险 |
+| [dead-code-sweep-followup.txt](dead-code-sweep-followup.txt) | dead-code-sweep | AC-16 模拟器 17 页面巡检、两项后续清理的核查与验证、既有 SQLite 异常说明 |
+| [dead-code-sweep.verify.md](dead-code-sweep.verify.md) | dead-code-sweep | AC 对照（17 条全部达成）、误删 main_bnv.xml 的事故与教训、残余风险 |
+| [dead-code-sweep-1-launch.png](dead-code-sweep-1-launch.png) | dead-code-sweep | AC-16 冷启动：MainActivity 前台，首次弹隐私协议 |
+| [dead-code-sweep-2-shelf.png](dead-code-sweep-2-shelf.png) | dead-code-sweep | AC-16 书架（空）：底栏三项、右上角「同步」、空书架提示 |
+| [dead-code-sweep-3-my.png](dead-code-sweep-3-my.png) | dead-code-sweep | AC-16「我的」页：5 项入口 + 右上角「退出」按钮 |
+| [dead-code-sweep-4-content.png](dead-code-sweep-4-content.png) | dead-code-sweep | AC-16 内容管理：5 项，Web 服务入口已移除 |
+| [dead-code-sweep-5-source.png](dead-code-sweep-5-source.png) | dead-code-sweep | AC-16 书源管理：搜索框、全选、反选、删除 |
+| [dead-code-sweep-6-webdav.png](dead-code-sweep-6-webdav.png) | dead-code-sweep | AC-16 WebDAV 设置：地址、账号、密码、子文件夹、同步设置 |
+| [dead-code-sweep-7-theme.png](dead-code-sweep-7-theme.png) | dead-code-sweep | AC-16 主题设置：夜间模式、软件设置；背景图入口已移除 |
+| [dead-code-sweep-8-other.png](dead-code-sweep-8-other.png) | dead-code-sweep | AC-16 其它设置：6 项二级入口 |
+| [dead-code-sweep-9-network.png](dead-code-sweep-9-network.png) | dead-code-sweep | AC-16 网络页：恰好 4 项，webPort/webService 已移除 |
+| [dead-code-sweep-10-readabout.png](dead-code-sweep-10-readabout.png) | dead-code-sweep | AC-16 阅读与关于：3 项，退出已移至右上角 |
+| [dead-code-sweep-11-bookmark.png](dead-code-sweep-11-bookmark.png) | dead-code-sweep | AC-16 书签：空状态 |
+| [dead-code-sweep-12-readrecord.png](dead-code-sweep-12-readrecord.png) | dead-code-sweep | AC-16 阅读记录：总阅读时间 0 秒 |
+| [dead-code-sweep-13-search.png](dead-code-sweep-13-search.png) | dead-code-sweep | AC-16 搜索页：常驻底栏、搜索框、搜索历史 |
+| [dead-code-sweep-14-trash.png](dead-code-sweep-14-trash.png) | dead-code-sweep | AC-16 回收站：空状态 |
+| [dead-code-sweep-15-read.png](dead-code-sweep-15-read.png) | dead-code-sweep | AC-16 阅读页：宋体排版、章节标题、页码 1/7、纯色背景 |
+| [dead-code-sweep-16-readmenu.png](dead-code-sweep-16-readmenu.png) | dead-code-sweep | AC-16 阅读菜单：10 个控件齐全，无背景图选项 |
+| [dead-code-sweep-17-shelf-with-book.png](dead-code-sweep-17-shelf-with-book.png) | dead-code-sweep | AC-16 书架（有书）：test-book、封面、阅读进度、本地分组 |

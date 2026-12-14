@@ -30,12 +30,6 @@ by appCtx.getSharedPreferences("local", Context.MODE_PRIVATE) {
             }
         }
 
-    var lastBackup: Long
-        get() = getLong("lastBackup", 0)
-        set(value) {
-            putLong("lastBackup", value)
-        }
-
     var privacyPolicyOk: Boolean
         get() = getBoolean("privacyPolicyOk")
         set(value) {
@@ -83,20 +77,6 @@ by appCtx.getSharedPreferences("local", Context.MODE_PRIVATE) {
         get() = getLong(versionCodeKey, 0)
         set(value) {
             edit { putLong(versionCodeKey, value) }
-        }
-    var lastCheckUpdate: Long
-        get() = getLong("lastCheckUpdate", 0)
-        set(value) {
-            putLong("lastCheckUpdate", value)
-        }
-
-    val isFirstOpenApp: Boolean
-        get() {
-            val value = getBoolean("firstOpen", true)
-            if (value) {
-                edit { putBoolean("firstOpen", false) }
-            }
-            return value
         }
 
     @Suppress("SameParameterValue")
