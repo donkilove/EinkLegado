@@ -1,0 +1,22 @@
+# feature-trim Red 证据（第 2 批：朗读/TTS 移除）
+
+生成时间: 2026-12-14 18:05:20
+命令: .\gradlew.bat :app:testAppDebugUnitTest --tests "io.legado.app.help.sync.RulesDomainNoHttpTtsTest" --console=plain
+
+## 失败输出
+
+java.lang.AssertionError at RulesDomainNoHttpTtsTest.kt:32
+
+2 tests completed, 1 failed
+
+BUILD FAILED in 29s
+
+## 说明
+
+失败的是 ules 域序列化后不含 httpTTS 键（RulesDomainNoHttpTtsTest.kt:32）。
+断言消息：rules.json 载荷不应再出现 httpTTS 字段（朗读已彻底移除）。
+
+另一条 ules 域序列化后仍含其余字段 通过，证明测试不是把整个域清空，
+而是精确钉住「httpTTS 字段必须消失」。
+
+Red 成立，开始实现。

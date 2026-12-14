@@ -8,7 +8,6 @@ import io.legado.app.data.entities.BookProgress
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.Bookmark
 import io.legado.app.data.entities.DictRule
-import io.legado.app.data.entities.HttpTTS
 import io.legado.app.data.entities.KeyboardAssist
 import io.legado.app.data.entities.ReadRecord
 import io.legado.app.data.entities.ReplaceRule
@@ -300,14 +299,13 @@ class RoomLocalSyncAdapter(
     }
 
     // =========================================================================
-    // 域 3：Rules（替换规则 / 字典 / TTS / TXT 目录 / 服务器 / 搜索历史 / 键盘）
+    // 域 3：Rules（替换规则 / 字典 / TXT 目录 / 服务器 / 搜索历史 / 键盘）
     // =========================================================================
 
     override fun exportRules(): RulesDomain = RulesDomain(
         version = 6,
         replaceRules = runCatching { db.replaceRuleDao.all }.getOrDefault(emptyList()),
         dictRules = runCatching { db.dictRuleDao.all }.getOrDefault(emptyList()),
-        httpTTS = runCatching { db.httpTTSDao.all }.getOrDefault(emptyList()),
         txtTocRules = runCatching { db.txtTocRuleDao.all }.getOrDefault(emptyList()),
         servers = runCatching { db.serverDao.all }.getOrDefault(emptyList()),
         searchKeywords = runCatching { db.searchKeywordDao.all }.getOrDefault(emptyList()),
@@ -317,7 +315,6 @@ class RoomLocalSyncAdapter(
     override fun applyRulesDiff(
         replaceRulesResult: ThreeWayResult<ReplaceRule>,
         dictRulesResult: ThreeWayResult<DictRule>,
-        httpTTSResult: ThreeWayResult<HttpTTS>,
         txtTocRulesResult: ThreeWayResult<TxtTocRule>,
         serversResult: ThreeWayResult<Server>,
         searchKeywordsResult: ThreeWayResult<SearchKeyword>,
@@ -355,32 +352,6 @@ class RoomLocalSyncAdapter(
             dictRulesResult.toDeleteLocal.forEach { db.dictRuleDao.delete(it); changed++ }
             dictRulesResult.toUpsertLocal.forEach { db.dictRuleDao.insert(it); changed++ }
         }.onFailure { AppLog.put("同步字典规则失败\n${it.localizedMessage}", it) }
-
-        // 3. HttpTTS（PK=id，逻辑键=name）
-        runCatching {
-            val localAll = db.httpTTSDao.all
-            val localByName = localAll.associateBy { it.name }
-            val usedIds = localAll.mapTo(HashSet()) { it.id }
-            httpTTSResult.toDeleteLocal.forEach { item ->
-                localByName[item.name]?.let {
-                    db.httpTTSDao.delete(it)
-                    usedIds.remove(it.id)
-                    changed++
-                }
-            }
-            httpTTSResult.toUpsertLocal.forEach { item ->
-                val existing = localByName[item.name]
-                val toWrite = if (existing != null) {
-                    item.copy(id = existing.id)
-                } else {
-                    val safeId = allocateUniqueLong(item.id, usedIds)
-                    usedIds.add(safeId)
-                    item.copy(id = safeId)
-                }
-                db.httpTTSDao.insert(toWrite)
-                changed++
-            }
-        }.onFailure { AppLog.put("同步朗读引擎失败\n${it.localizedMessage}", it) }
 
         // 4. TxtTocRule（PK=id，逻辑键=name）
         runCatching {

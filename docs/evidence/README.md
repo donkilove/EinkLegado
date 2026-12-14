@@ -215,3 +215,4 @@
 | [dead-code-sweep-15-read.png](dead-code-sweep-15-read.png) | dead-code-sweep | AC-16 阅读页：宋体排版、章节标题、页码 1/7、纯色背景 |
 | [dead-code-sweep-16-readmenu.png](dead-code-sweep-16-readmenu.png) | dead-code-sweep | AC-16 阅读菜单：10 个控件齐全，无背景图选项 |
 | [dead-code-sweep-17-shelf-with-book.png](dead-code-sweep-17-shelf-with-book.png) | dead-code-sweep | AC-16 书架（有书）：test-book、封面、阅读进度、本地分组 |
+| [feature-trim-red.txt](feature-trim-red.txt) | feature-trim | 第 2 批 Red：`RulesDomainNoHttpTtsTest` 断言 rules 域不含 httpTTS 的失败输出 |

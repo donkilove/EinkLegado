@@ -108,7 +108,6 @@ class SyncV6DaoTest {
         adapter.applyRulesDiff(
             replaceRulesResult = repRes,
             dictRulesResult = ThreeWayResult(emptyList(), emptyList(), emptyList(), false, false),
-            httpTTSResult = ThreeWayResult(emptyList(), emptyList(), emptyList(), false, false),
             txtTocRulesResult = ThreeWayResult(emptyList(), emptyList(), emptyList(), false, false),
             serversResult = ThreeWayResult(emptyList(), emptyList(), emptyList(), false, false),
             searchKeywordsResult = ThreeWayResult(emptyList(), emptyList(), emptyList(), false, false),

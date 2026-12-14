@@ -16,7 +16,6 @@ import io.legado.app.data.entities.RssArticle
 import io.legado.app.data.entities.RssSource
 import io.legado.app.data.entities.RssStar
 import io.legado.app.exception.NoStackTraceException
-import io.legado.app.help.TTS
 import io.legado.app.help.http.newCallResponseBody
 import io.legado.app.help.http.okHttpClient
 import io.legado.app.help.webView.WebJsExtensions.Companion.JS_URL
@@ -34,12 +33,10 @@ import java.util.Date
 class ReadRssViewModel(application: Application) : BaseViewModel(application) {
     var rssSource: RssSource? = null
     var rssArticle: RssArticle? = null
-    var tts: TTS? = null
     val contentLiveData = MutableLiveData<String>()
     val urlLiveData = MutableLiveData<AnalyzeUrl>()
     val htmlLiveData = MutableLiveData<String>()
     var rssStar: RssStar? = null
-    val upTtsMenuData = MutableLiveData<Boolean>()
     val upStarMenuData = MutableLiveData<Boolean>()
     val upTitleData = MutableLiveData<String>()
     var headerMap: Map<String, String> = emptyMap()
@@ -279,29 +276,6 @@ class ReadRssViewModel(application: Application) : BaseViewModel(application) {
             processedHtml = clHtml(processedHtml, source.startStyle ?: source.style)
             htmlLiveData.postValue(processedHtml)
         }
-    }
-
-    @Synchronized
-    fun readAloud(text: String) {
-        if (tts == null) {
-            tts = TTS().apply {
-                setSpeakStateListener(object : TTS.SpeakStateListener {
-                    override fun onStart() {
-                        upTtsMenuData.postValue(true)
-                    }
-
-                    override fun onDone() {
-                        upTtsMenuData.postValue(false)
-                    }
-                })
-            }
-        }
-        tts?.speak(text)
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        tts?.clearTts()
     }
 
 }

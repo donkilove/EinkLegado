@@ -7,7 +7,6 @@ import io.legado.app.data.entities.BookProgress
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.Bookmark
 import io.legado.app.data.entities.DictRule
-import io.legado.app.data.entities.HttpTTS
 import io.legado.app.data.entities.KeyboardAssist
 import io.legado.app.data.entities.ReadRecord
 import io.legado.app.data.entities.ReplaceRule
@@ -151,7 +150,6 @@ class SyncV6EngineTest {
         val rssStars = LinkedHashMap<String, RssStar>()
         val replaceRules = LinkedHashMap<String, ReplaceRule>()
         val dictRules = LinkedHashMap<String, DictRule>()
-        val httpTTS = LinkedHashMap<String, HttpTTS>()
         val txtTocRules = LinkedHashMap<String, TxtTocRule>()
         val servers = LinkedHashMap<String, Server>()
         val searchKeywords = LinkedHashMap<String, SearchKeyword>()
@@ -275,7 +273,6 @@ class SyncV6EngineTest {
         override fun exportRules(): RulesDomain = RulesDomain(
             replaceRules = replaceRules.values.toList(),
             dictRules = dictRules.values.toList(),
-            httpTTS = httpTTS.values.toList(),
             txtTocRules = txtTocRules.values.toList(),
             servers = servers.values.toList(),
             searchKeywords = searchKeywords.values.toList(),
@@ -285,7 +282,6 @@ class SyncV6EngineTest {
         override fun applyRulesDiff(
             replaceRulesResult: ThreeWayResult<ReplaceRule>,
             dictRulesResult: ThreeWayResult<DictRule>,
-            httpTTSResult: ThreeWayResult<HttpTTS>,
             txtTocRulesResult: ThreeWayResult<TxtTocRule>,
             serversResult: ThreeWayResult<Server>,
             searchKeywordsResult: ThreeWayResult<SearchKeyword>,
@@ -296,8 +292,6 @@ class SyncV6EngineTest {
             replaceRulesResult.toUpsertLocal.forEach { replaceRules[SyncKeys.replaceRuleKey(it)] = it; c++ }
             dictRulesResult.toDeleteLocal.forEach { dictRules.remove(it.name); c++ }
             dictRulesResult.toUpsertLocal.forEach { dictRules[it.name] = it; c++ }
-            httpTTSResult.toDeleteLocal.forEach { httpTTS.remove(it.name); c++ }
-            httpTTSResult.toUpsertLocal.forEach { httpTTS[it.name] = it; c++ }
             txtTocRulesResult.toDeleteLocal.forEach { txtTocRules.remove(it.name); c++ }
             txtTocRulesResult.toUpsertLocal.forEach { txtTocRules[it.name] = it; c++ }
             serversResult.toDeleteLocal.forEach { servers.remove(it.name); c++ }

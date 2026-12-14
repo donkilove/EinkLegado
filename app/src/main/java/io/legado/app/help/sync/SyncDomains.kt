@@ -6,7 +6,6 @@ import io.legado.app.data.entities.BookProgress
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.Bookmark
 import io.legado.app.data.entities.DictRule
-import io.legado.app.data.entities.HttpTTS
 import io.legado.app.data.entities.KeyboardAssist
 import io.legado.app.data.entities.ReadRecord
 import io.legado.app.data.entities.ReplaceRule
@@ -111,13 +110,18 @@ data class SourcesDomain(
     fun contentHash(): String = SyncFingerprint.sha256Hex(GSON.toJson(normalized()))
 }
 
-/** 域 3：替换规则、字典、TTS、TXT 目录规则、服务器、搜索历史、键盘辅助 */
+/**
+ * 域 3：替换规则、字典、TXT 目录规则、服务器、搜索历史、键盘辅助。
+ *
+ * **不含 `httpTTS`**：朗读 / 在线 TTS 已从墨水屏版彻底移除（2026-12-14 用户决策），
+ * 实体、数据表与本字段一并删除。旧版设备写出的 `rules.json` 仍可能带该字段，
+ * GSON 读入时按未知字段忽略，不会崩溃。
+ */
 @Keep
 data class RulesDomain(
     val version: Int = 6,
     val replaceRules: List<ReplaceRule> = emptyList(),
     val dictRules: List<DictRule> = emptyList(),
-    val httpTTS: List<HttpTTS> = emptyList(),
     val txtTocRules: List<TxtTocRule> = emptyList(),
     val servers: List<Server> = emptyList(),
     val searchKeywords: List<SearchKeyword> = emptyList(),
@@ -127,7 +131,6 @@ data class RulesDomain(
     fun sanitized(): RulesDomain = copy(
         replaceRules = replaceRules ?: emptyList(),
         dictRules = dictRules ?: emptyList(),
-        httpTTS = httpTTS ?: emptyList(),
         txtTocRules = txtTocRules ?: emptyList(),
         servers = servers ?: emptyList(),
         searchKeywords = searchKeywords ?: emptyList(),
@@ -138,7 +141,6 @@ data class RulesDomain(
         s.copy(
             replaceRules = s.replaceRules.sortedBy { SyncKeys.replaceRuleKey(it) },
             dictRules = s.dictRules.sortedBy { it.name },
-            httpTTS = s.httpTTS.sortedBy { it.name },
             txtTocRules = s.txtTocRules.sortedBy { it.name },
             servers = s.servers.sortedBy { it.name },
             searchKeywords = s.searchKeywords.sortedBy { it.word },
@@ -150,7 +152,6 @@ data class RulesDomain(
         val norm = normalized()
         val stripped = norm.copy(
             replaceRules = norm.replaceRules.map { it.copy(id = 0L) },
-            httpTTS = norm.httpTTS.map { it.copy(id = 0L) },
             txtTocRules = norm.txtTocRules.map { it.copy(id = 0L) },
             servers = norm.servers.map { it.copy(id = 0L) }
         )
@@ -204,8 +205,6 @@ object SyncDomainCanon {
 
     fun canonicalReplaceRule(r: ReplaceRule): String = GSON.toJson(r.copy(id = 0L))
 
-    fun canonicalHttpTTS(t: HttpTTS): String = GSON.toJson(t.copy(id = 0L))
-
     fun canonicalTxtTocRule(t: TxtTocRule): String = GSON.toJson(t.copy(id = 0L))
 
     fun canonicalServer(s: Server): String = GSON.toJson(s.copy(id = 0L))
@@ -227,7 +226,6 @@ data class LegacySyncData(
     val rssSources: List<RssSource>? = null,
     val replaceRules: List<ReplaceRule>? = null,
     val dictRules: List<DictRule>? = null,
-    val httpTTS: List<HttpTTS>? = null,
     val txtTocRules: List<TxtTocRule>? = null,
     val servers: List<Server>? = null,
     val rssStars: List<RssStar>? = null,

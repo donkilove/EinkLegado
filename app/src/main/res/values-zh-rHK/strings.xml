@@ -133,9 +133,6 @@
     <string name="previous_chapter">上一章</string>
     <string name="pt_hide_status_bar">隱藏狀態欄</string>
     <string name="ps_hide_status_bar">閲讀介面隱藏狀態欄</string>
-    <string name="read_aloud">朗讀</string>
-    <string name="read_aloud_t">正在朗讀</string>
-    <string name="read_aloud_s">點擊打開閲讀介面</string>
     <string name="audio_play">播放</string>
     <string name="audio_play_t">正在播放</string>
     <string name="audio_play_s">點擊打開播放介面</string>
@@ -147,8 +144,6 @@
     <string name="pause">暫停</string>
     <string name="resume">繼續</string>
     <string name="set_timer">定時</string>
-    <string name="read_aloud_pause">朗讀暫停</string>
-    <string name="read_aloud_timer">讀緊（剩餘 %d 分鐘）</string>
     <string name="playing_timer">播緊（剩餘 %d 分鐘）</string>
     <string name="ps_hide_navigation_bar">閲讀介面隱藏導航欄</string>
     <string name="pt_hide_navigation_bar">隱藏導航欄</string>
@@ -163,7 +158,6 @@
     <string name="background">背景</string>
     <string name="author">作者</string>
     <string name="author_show">作者: %s</string>
-    <string name="aloud_stop">朗讀停止</string>
     <string name="clear_cache">清理緩存</string>
     <string name="clear_cache_success">成功清理緩存</string>
     <string name="action_save">保存</string>
@@ -291,8 +285,6 @@
     <string name="check_book_source">校驗書源</string>
     <string name="check_select_source">校驗所選</string>
     <string name="progress_show">%1$s      進度 %2$d/%3$d</string>
-    <string name="tts_fix">請安裝並選擇中文 TTS!</string>
-    <string name="tts_init_failed">TTS 初始化失敗!</string>
     <string name="jf_convert">簡繁轉換</string>
     <string name="jf_convert_o">關閉</string>
     <string name="jf_convert_f">簡轉繁</string>
@@ -316,7 +308,6 @@
     <string name="auto_expand_find">自動展開發現</string>
     <string name="default_expand_first">默認展開第一組發現</string>
     <string name="threads_num">當前線程數 %s</string>
-    <string name="read_aloud_speed">朗讀語速</string>
     <string name="auto_next_page">自動翻頁</string>
     <string name="auto_next_page_stop">停止自動翻頁</string>
     <string name="auto_next_page_speed">自動翻頁間隔</string>
@@ -484,7 +475,6 @@
     <string name="sure_del_all_book">是否刪除全部書籍？</string>
     <string name="sure_del_download_book">是否同時刪除已下載的書籍目錄？</string>
     <string name="qr_per">掃描二維碼需相機權限</string>
-    <string name="aloud_can_not_auto_page">朗讀正在運行,不能自動翻頁</string>
     <string name="input_charset">輸入編碼</string>
     <string name="text_chapter_list_rule">TXT 目錄規則</string>
     <string name="open_local_book_per">打開外部書籍需獲取存儲權限</string>
@@ -551,8 +541,6 @@
     <string name="battery_show">%d%%</string>
     <string name="timer_m">%d 分鐘</string>
     <string name="brightness_auto">自動亮度 %s</string>
-    <string name="read_aloud_by_page">按頁朗讀</string>
-    <string name="speak_engine">朗讀引擎</string>
     <string name="bg_image">背景圖片</string>
     <string name="bg_color">背景顏色</string>
     <string name="text_color">文字顏色</string>
@@ -575,7 +563,6 @@
     <string name="export">導出</string>
     <string name="load_toc">加載目錄</string>
     <string name="load_info">加載詳情頁</string>
-    <string name="tts">語音合成</string>
     <string name="web_dav_pw">WebDAV 密碼</string>
     <string name="web_dav_pw_s">輸入你的 WebDAV 授權密碼</string>
     <string name="web_dav_url_s">輸入你的服務器地址</string>
@@ -630,7 +617,6 @@
     <string name="log">日誌</string>
     <string name="chinese_converter">中文簡繁體轉換</string>
     <string name="change_icon_error">圖標為矢量圖標，Android8.0 以前不支持</string>
-    <string name="aloud_config">朗讀設置</string>
     <string name="main_activity">主界面</string>
     <string name="selectText">長按選擇文本</string>
     <string name="header">頁眉</string>
@@ -667,7 +653,6 @@
     <string name="main_menu">主菜單</string>
     <string name="request_permission">點擊授予權限</string>
     <string name="tip_local_perm_request_storage">閲讀需要訪問存儲卡權限，請點擊下方的"授予權限"按鈕，或前往「設定」—「應用程式權限」—打開所需權限。如果授予權限後仍然不正常，請點擊右上角的「選擇文件夾」，使用系統文件夾選擇器。</string>
-    <string name="alouding_disable">全文朗讀中不能朗讀選中文字</string>
     <string name="read_body_to_lh">擴展到劉海</string>
     <string name="toc_updateing">更新目錄中</string>
     <string name="media_button_on_exit_title">全程響應耳機按鍵</string>
@@ -749,7 +734,6 @@
     <string name="read_record">閲讀記錄</string>
     <string name="del_read_record">刪除閲讀記錄</string>
     <string name="read_record_summary">閱讀時間記錄</string>
-    <string name="local_tts">本地TTS</string>
     <string name="thread_count">線程數</string>
     <string name="all_read_time">總閲讀時間</string>
     <string name="un_select_all">全部唔要</string>
@@ -813,7 +797,6 @@
     <string name="crash_log">崩潰日誌</string>
     <string name="use_zh_layout">使用自訂中文分行</string>
     <string name="image_style">圖片樣式</string>
-    <string name="system_tts">系統TTS</string>
     <string name="export_type">導出格式</string>
     <string name="checkAuthor">校驗作者</string>
     <string name="search_src">搜尋源碼</string>
@@ -851,7 +834,6 @@
     <string name="custom_group_summary">關閉替換分組/開啟添加分組</string>
     <string name="pref_media_button_per_next">媒體按鈕•上一首|下一首</string>
     <string name="pref_media_button_per_next_summary">上一段|下一段/上一章|下一章</string>
-    <string name="read_aloud_by_page_summary">及時翻頁,翻頁時會停頓一下</string>
     <string name="check_source_show_debug_message">校驗書源顯示詳細信息</string>
     <string name="check_source_show_debug_message_summary">書源校驗時顯示網絡請求步驟和時間</string>
     <string name="need_login">需登錄</string>
@@ -877,8 +859,6 @@
     <string name="cover_show_name_summary">封面上顯示書名</string>
     <string name="cover_show_author">顯示作者</string>
     <string name="cover_show_author_summary">封面上顯示作者</string>
-    <string name="read_aloud_prev_paragraph">朗讀上一段</string>
-    <string name="read_aloud_next_paragraph">朗讀下一段</string>
     <string name="wait_download">待下載</string>
     <string name="download_success">下載完成</string>
     <string name="download_error">下載失敗</string>
@@ -902,8 +882,6 @@
     <string name="login_header">登錄頭</string>
     <string name="font_scale">字體大小</string>
     <string name="font_scale_summary">當前字亂大小:%.1f</string>
-    <string name="tts_speech_reduce">語速减</string>
-    <string name="tts_speech_add">語速加</string>
     <string name="open_sys_dir_picker_error">打开系统文件夹选择器出错,自动打开应用文件夹选择器</string>
     <string name="open_sys_doc_picker_error">打开系统文件选择器出错,自动打开应用文件选择器</string>
     <string name="expand_text_menu">展开文本选择菜单</string>
@@ -954,8 +932,6 @@
     <string name="cover_rule">封面规则</string>
     <string name="cover_rule_summary">进入详情页时使用封面规则重新获取封面</string>
     <string name="scroll_to_dur_source">定位到当前书源</string>
-    <string name="sys_tts_config">系统tts设置</string>
-    <string name="sys_tts_config_summary">打开系统tts设置界面</string>
     <string name="cannot_timed_non_playback">非播放状态无法定时</string>
     <string name="all_bookmark">所有书签</string>
     <string name="change_source_batch">批量换源</string>
@@ -965,7 +941,6 @@
     <string name="verification_code">验证码</string>
     <string name="timeout_millisecond">超时毫秒数</string>
     <string name="file_not_supported">文件%1$s 不受支持，是否继续打开？</string>
-    <string name="import_tts">导入TTS</string>
     <string name="import_theme">导入主题</string>
     <string name="import_txt_toc_rule">导入txt目录规则</string>
     <string name="auto_save_cookie">CookieJar</string>
@@ -1031,8 +1006,6 @@
     <string name="search_scope">搜索范围</string>
     <string name="toggle_search_scope">切换</string>
     <string name="sure_clear_search_history">是否确认清除所有搜索历史记录</string>
-    <string name="read_aloud_wake_lock">朗读服务唤醒锁</string>
-    <string name="read_aloud_wake_lock_summary">开启朗读的时候启用唤醒锁,有些手机开启唤醒锁会被杀后台</string>
     <string name="audio_play_wake_lock">音频服务唤醒锁</string>
     <string name="audio_play_wake_lock_summary">播放音频的时候启用唤醒锁,有些手机开启唤醒锁会被杀后台</string>
     <string name="change_search_scope">切换搜索范围</string>
@@ -1136,11 +1109,6 @@
     <string name="update_to_variant_summary">检查更新时查找其他签名版本</string>
     <string name="default_version">当前</string>
     <string name="beta_release_version">测试版</string>
-    <string name="stream_read_aloud_audio">流式播放音频</string>
-    <string name="stream_read_aloud_audio_summary">即边下边播，网络不好时播放会断断续续，仅TTS源有效</string>
-    <string name="pause_read_aloud_while_phone_calls_title">来电期间暂停朗读</string>
-    <string name="pause_read_aloud_while_phone_calls_summary">在通话期间暂停朗读，需要读取手机状态权限</string>
-    <string name="read_aloud_read_phone_state_permission_rationale">阅读需要读取手机状态实现来电期间暂停朗读功能</string>
     <string name="group_sources_by_domain">按域名分组显示</string>
     <string name="show_manga_ui">漫画浏览</string>
     <string name="disable_manga_scale">禁用漫画缩放</string>
@@ -1170,7 +1138,6 @@
     <string name="hide_manga_title">隐藏漫画列表标题</string>
     <string name="refresh_explore">刷新发现</string>
     <string name="padding_display_cutouts">填充刘海区域</string>
-    <string name="read_aloud_pause_resume">朗讀暫停/繼續</string>
     <string name="manga_epaper">墨水屏</string>
     <string name="manga_epaper_stting">墨水屏设置</string>
     <string name="manga_epaper_value">阈值</string>
@@ -1348,7 +1315,6 @@
     <string name="enter_img_src_path">請輸入圖片連結</string>
     <string name="empty_img_src_input">圖片連結不能為空</string>
     <string name="invalid_file_path">檔案路徑無效</string>
-    <string name="is_system_tts_no_export">無法匯出系統 tts</string>
     <string name="click_image_way">點擊圖片方式</string>
     <string name="auto_update_summary">每天自動檢查軟件是否更新</string>
     <string name="shibboleth">口令</string>

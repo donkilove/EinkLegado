@@ -20,6 +20,7 @@ object DatabaseMigrations {
             migration_31_32, migration_32_33, migration_33_34, migration_34_35,
             migration_35_36, migration_36_37, migration_37_38, migration_38_39,
             migration_39_40, migration_40_41, migration_41_42, migration_42_43,
+            migration_90_91,
         )
     }
 
@@ -417,5 +418,22 @@ object DatabaseMigrations {
         columnName = "reviewImg"
     )
     class Migration_84_85 : AutoMigrationSpec
+
+    /**
+     * v90 → v91：删除 `httpTTS` 表。
+     *
+     * 朗读 / 在线 TTS 已从墨水屏版彻底移除（2026-12-14 用户决策），实体、DAO 与
+     * `rules.json` 同步域字段一并删除，故数据库表也要删掉。
+     *
+     * `DROP TABLE` 无法用 Room 的 `AutoMigration` 表达，只能手写迁移。
+     * 用 `IF EXISTS` 保证全新安装（表本就不存在）时也能安全执行。
+     *
+     * **不可逆**：表内数据丢弃。用户已确认无需保留。
+     */
+    private val migration_90_91 = object : Migration(90, 91) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("DROP TABLE IF EXISTS httpTTS")
+        }
+    }
 
 }

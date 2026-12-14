@@ -406,21 +406,6 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         }
     }
 
-    fun getReadAloudPos(): Pair<Int, TextLine>? {
-        val relativeOffset = relativeOffset(0)
-        val textPage = relativePage(0)
-        for (textLine in textPage.lines) {
-            if (textLine.isVisible(relativeOffset)) {
-                val visibleLine = textLine.copy().apply {
-                    lineTop += relativeOffset
-                    lineBottom += relativeOffset
-                }
-                return textPage.chapterIndex to visibleLine
-            }
-        }
-        return null
-    }
-
     /**
      * 选择开始文字
      */

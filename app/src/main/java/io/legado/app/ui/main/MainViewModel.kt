@@ -256,16 +256,6 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
         }
     }
 
-    fun postLoad() {
-        execute {
-            if (appDb.httpTTSDao.count == 0) {
-                DefaultData.httpTTS.let {
-                    appDb.httpTTSDao.insert(*it.toTypedArray())
-                }
-            }
-        }
-    }
-
     private fun deleteNotShelfBook() {
         execute {
             appDb.bookDao.deleteNotShelfBook()

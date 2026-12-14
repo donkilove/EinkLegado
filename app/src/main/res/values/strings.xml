@@ -138,9 +138,6 @@
     <string name="previous_chapter">Prior</string>
     <string name="pt_hide_status_bar">Hide status bar</string>
     <string name="ps_hide_status_bar">Hide system navigation bar when reading</string>
-    <string name="read_aloud">Speech</string>
-    <string name="read_aloud_t">Speaking</string>
-    <string name="read_aloud_s">Click to open the Reading</string>
     <string name="audio_play">Play</string>
     <string name="audio_play_t">Playing</string>
     <string name="audio_play_s">Click to open the Playing</string>
@@ -159,8 +156,6 @@
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>
     <string name="set_timer">Timer</string>
-    <string name="read_aloud_pause">Speak Paused</string>
-    <string name="read_aloud_timer">Speaking(%d min left)</string>
     <string name="playing_timer">Playing(%d min left)</string>
     <string name="ps_hide_navigation_bar">Hide virtual buttons when reading</string>
     <string name="pt_hide_navigation_bar">Hide navigation bar</string>
@@ -175,7 +170,6 @@
     <string name="background">Background</string>
     <string name="author">Author</string>
     <string name="author_show">Author: %s</string>
-    <string name="aloud_stop">Speak Stopped</string>
     <string name="clear_cache">Clear cache</string>
     <string name="clear_cache_success">Cache cleared</string>
     <string name="action_save">Save</string>
@@ -304,8 +298,6 @@
     <string name="check_book_source">Check book sources</string>
     <string name="check_select_source">Check the selected source</string>
     <string name="progress_show">%1$s      Progress %2$d/%3$d</string>
-    <string name="tts_fix">Please install and select Chinese TTS!</string>
-    <string name="tts_init_failed">TTS initialization failed!</string>
     <string name="jf_convert">Simplified conversion</string>
     <string name="jf_convert_o">Off</string>
     <string name="jf_convert_f">Simplified to traditional</string>
@@ -329,7 +321,6 @@
     <string name="auto_expand_find">Auto expand Discovery</string>
     <string name="default_expand_first">Default expand the first Discovery.</string>
     <string name="threads_num">Current threads %s</string>
-    <string name="read_aloud_speed">Speech rate</string>
     <string name="auto_next_page">Auto scroll</string>
     <string name="auto_next_page_stop">Stop Auto scroll</string>
     <string name="auto_next_page_speed">Auto scroll speed</string>
@@ -503,7 +494,6 @@
     <string name="sure_del_all_book">Are you sure to delete all books？</string>
     <string name="sure_del_download_book">Do you want to delete the downloaded book chapters at the same time?</string>
     <string name="qr_per">Scan QR code requires Camera permissions</string>
-    <string name="aloud_can_not_auto_page">Speech is running, cannot turn pages automatically</string>
     <string name="input_charset">Input encoding</string>
     <string name="text_chapter_list_rule">Txt Chapters Regex</string>
     <string name="open_local_book_per">Open local books requires storage permission</string>
@@ -570,8 +560,6 @@
     <string name="battery_show">%d%%</string>
     <string name="timer_m">%d min</string>
     <string name="brightness_auto">Auto-Brightness %s</string>
-    <string name="read_aloud_by_page">Speak by pages</string>
-    <string name="speak_engine">Speak Engine</string>
     <string name="bg_image">Background images</string>
     <string name="bg_color">Background color</string>
     <string name="text_color">Text color</string>
@@ -594,7 +582,6 @@
     <string name="export">Export</string>
     <string name="load_toc">Load chapters</string>
     <string name="load_info">Load book detail</string>
-    <string name="tts">TTS</string>
     <string name="web_dav_pw">WebDAV password</string>
     <string name="web_dav_pw_s">Input you WebDAV authorized password</string>
     <string name="web_dav_url_s">Input you server address</string>
@@ -649,7 +636,6 @@
     <string name="log">Log</string>
     <string name="chinese_converter">Simplified conversion</string>
     <string name="change_icon_error">The icon is a vector icon, which was not supported before Android 8.0</string>
-    <string name="aloud_config">Speech settings</string>
     <string name="main_activity">Start page</string>
     <string name="selectText">Long Tap to select text</string>
     <string name="header">Header</string>
@@ -687,7 +673,6 @@
     <string name="main_menu">Main menu</string>
     <string name="request_permission">Tap to grant permission</string>
     <string name="tip_local_perm_request_storage">Legado needs Storage permission, please tap the "Grant Permission" button below, or go to "Settings"-"Application Permissions"-to open the required permission. If the permission is still not work, please tap "Select Folder" in the upper right corner to use the system folder picker.</string>
-    <string name="alouding_disable">The selected text cannot be spoken in full text speech</string>
     <string name="read_body_to_lh">Extend to cutout</string>
     <string name="toc_updateing">Updating Chapters</string>
     <string name="media_button_on_exit_title">Headset buttons are always available</string>
@@ -767,7 +752,6 @@
     <string name="read_record">Read record</string>
     <string name="del_read_record">Delete Read record</string>
     <string name="read_record_summary">Read record summary</string>
-    <string name="local_tts">Local TTS</string>
     <string name="thread_count">Thread count</string>
     <string name="all_read_time">Total read time</string>
     <string name="un_select_all">Unselect all</string>
@@ -841,7 +825,6 @@
     <string name="crash_log">Crash log</string>
     <string name="use_zh_layout">Custom Chinese line feed</string>
     <string name="image_style">Style of Images</string>
-    <string name="system_tts">System tts</string>
     <string name="export_type">Exported file format</string>
     <string name="checkAuthor">Check by author</string>
     <string name="url_already">This URL has subscribed</string>
@@ -880,7 +863,6 @@
     <string name="custom_group_summary">Turn off Replace Group / Turn on Add Group</string>
     <string name="pref_media_button_per_next">Media Buttons • Previous | Next</string>
     <string name="pref_media_button_per_next_summary">Previous Paragraph|Next Paragraph/Previous Chapter|Next Chapter</string>
-    <string name="read_aloud_by_page_summary">Turning pages in time, with a pause when the page is turned</string>
     <string name="check_source_show_debug_message">Check book source shows debug message</string>
     <string name="check_source_show_debug_message_summary">Show network status and timestamp during source checking</string>
     <string name="need_login">need login</string>
@@ -905,8 +887,6 @@
     <string name="cover_show_name_summary">Book title shown on cover</string>
     <string name="cover_show_author">show author</string>
     <string name="cover_show_author_summary">Author shown on cover</string>
-    <string name="read_aloud_prev_paragraph">Read aloud the previous paragraph</string>
-    <string name="read_aloud_next_paragraph">Read aloud the next paragraph</string>
     <string name="wait_download">wait download</string>
     <string name="download_success">download success</string>
     <string name="download_error">download failure</string>
@@ -930,8 +910,6 @@
     <string name="font_scale_summary">font scale:%.1f</string>
     <string name="search_content_size">search result</string>
     <string name="search_content_empty">Empty search result, check conversation settings</string>
-    <string name="tts_speech_reduce">Decrease speech speed</string>
-    <string name="tts_speech_add">Increase speech speed</string>
     <string name="open_sys_dir_picker_error">Error opening system folder selector, automatically open application folder selector</string>
     <string name="open_sys_doc_picker_error">Error opening system file selector, automatically open application file selector</string>
     <string name="expand_text_menu">Expand text selection menu</string>
@@ -982,8 +960,6 @@
     <string name="cover_rule">Cover rule</string>
     <string name="cover_rule_summary">Use the cover rule to retrieve the cover when entering the details page</string>
     <string name="scroll_to_dur_source">Navigate to the current book source</string>
-    <string name="sys_tts_config">System tts Settings</string>
-    <string name="sys_tts_config_summary">Open the system tts settings interface</string>
     <string name="cannot_timed_non_playback">When the non-playback state is not legal</string>
     <string name="all_bookmark">All bookmarks</string>
     <string name="change_source_batch">Batch source switching</string>
@@ -993,7 +969,6 @@
     <string name="verification_code">Verification code</string>
     <string name="timeout_millisecond">Timed out milliseconds</string>
     <string name="file_not_supported">Continue to open although %1$s is not supported ?</string>
-    <string name="import_tts">Import TTS</string>
     <string name="import_theme">Import theme</string>
     <string name="import_txt_toc_rule">Import txt directory rules</string>
     <string name="auto_save_cookie">CookieJar</string>
@@ -1061,8 +1036,6 @@
     <string name="search_scope">Search scope</string>
     <string name="toggle_search_scope">Handover</string>
     <string name="sure_clear_search_history">Are you sure to clear all search history</string>
-    <string name="read_aloud_wake_lock">Read aloud service wake-up lock</string>
-    <string name="read_aloud_wake_lock_summary">The wake-up lock is enabled when reading aloud is enabled, and the wake-up lock on some mobile phones will be killed in the background.</string>
     <string name="audio_play_wake_lock">Audio service wake-up lock</string>
     <string name="audio_play_wake_lock_summary">The wake-up lock is enabled when playing audio, and some phones will be killed when the wake-up lock is turned on.</string>
     <string name="change_search_scope">Toggle search scope</string>
@@ -1168,11 +1141,6 @@
     <string name="default_version">Current</string>
     <string name="beta_release_version">Beta</string>
     <string name="beta_releaseS_version" translatable="false">Release</string>
-    <string name="stream_read_aloud_audio">Stream audio playback</string>
-    <string name="stream_read_aloud_audio_summary">Play while downloading; playback may stutter on a poor connection, TTS sources only</string>
-    <string name="pause_read_aloud_while_phone_calls_title">Pause read-aloud during calls</string>
-    <string name="pause_read_aloud_while_phone_calls_summary">Pause read-aloud during a phone call; requires phone state permission</string>
-    <string name="read_aloud_read_phone_state_permission_rationale">Reading needs phone state access to pause read-aloud during calls</string>
     <string name="group_sources_by_domain">Group by domain</string>
     <string name="show_manga_ui">Manga browsing</string>
     <string name="disable_manga_scale">Disable manga zoom</string>
@@ -1202,7 +1170,6 @@
     <string name="hide_manga_title">Hide manga list title</string>
     <string name="refresh_explore">Refresh discover</string>
     <string name="padding_display_cutouts">Padding display cutouts</string>
-    <string name="read_aloud_pause_resume">Pause/Resume Speech</string>
     <string name="manga_epaper">E-Ink</string>
     <string name="manga_epaper_stting">E-Ink settings</string>
     <string name="manga_epaper_value">Threshold</string>
@@ -1298,7 +1265,6 @@
     <string name="enter_img_src_path">Please enter the image link</string>
     <string name="empty_img_src_input">Image link cannot be empty</string>
     <string name="invalid_file_path">Invalid file path</string>
-    <string name="is_system_tts_no_export">Cannot export system TTS</string>
     <string name="click_image_way">Image tap action</string>
     <string name="auto_update_summary">Check for updates automatically every day</string>
     <string name="shibboleth">Passphrase</string>

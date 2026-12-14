@@ -32,7 +32,6 @@ import io.legado.app.help.config.LocalConfig
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.primaryColor
-import io.legado.app.service.BaseReadAloudService
 import io.legado.app.ui.about.CrashLogsDialog
 import io.legado.app.ui.association.ImportBookSourceDialog
 import io.legado.app.ui.association.ImportReplaceRuleDialog
@@ -62,7 +61,6 @@ import kotlinx.coroutines.withContext
 import splitties.views.bottomPadding
 import kotlin.coroutines.resume
 import io.legado.app.ui.association.ImportDictRuleDialog
-import io.legado.app.ui.association.ImportHttpTtsDialog
 import io.legado.app.ui.association.ImportTxtTocRuleDialog
 import io.legado.app.utils.StringUtils
 import io.legado.app.utils.clearClip
@@ -158,11 +156,7 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
                 toastOnUi(R.string.double_click_exit)
                 exitTime = System.currentTimeMillis()
             } else {
-                if (BaseReadAloudService.pause) {
-                    finish()
-                } else {
-                    moveTaskToBack(true)
-                }
+                moveTaskToBack(true)
             }
         }
     }
@@ -190,9 +184,6 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
                 binding.viewPagerMain.postDelayed(2000) {
                     viewModel.upAllBookToc()
                 }
-            }
-            binding.viewPagerMain.postDelayed(3000) {
-                viewModel.postLoad()
             }
         }
     }
@@ -575,9 +566,7 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
                             showDialogFragment(ImportReplaceRuleDialog(url))
                         StringUtils.TOC_RULE ->
                             showDialogFragment(ImportTxtTocRuleDialog(url))
-                        StringUtils.TTS_RULE ->
-                            showDialogFragment(ImportHttpTtsDialog(url))
-                        else -> showDialogFragment(ImportHttpTtsDialog(url))
+                        else -> showDialogFragment(ImportBookSourceDialog(url))
                     }
                 }
             }

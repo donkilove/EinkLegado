@@ -417,10 +417,6 @@ class PageView(context: Context) : FrameLayout(context) {
         return binding.contentTextView.selectText(x - imgBgPaddingStart, y - headerHeight, select)
     }
 
-    fun getReadAloudPos(): Pair<Int, TextLine>? {
-        return binding.contentTextView.getReadAloudPos()
-    }
-
     fun markAsMainView() {
         isMainView = true
         binding.contentTextView.isMainView = true

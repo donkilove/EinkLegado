@@ -5,7 +5,6 @@ import io.legado.app.data.entities.BookProgress
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.Bookmark
 import io.legado.app.data.entities.DictRule
-import io.legado.app.data.entities.HttpTTS
 import io.legado.app.data.entities.KeyboardAssist
 import io.legado.app.data.entities.ReadRecord
 import io.legado.app.data.entities.ReplaceRule
@@ -91,7 +90,6 @@ interface LocalSyncAdapter {
     fun applyRulesDiff(
         replaceRulesResult: ThreeWayResult<ReplaceRule>,
         dictRulesResult: ThreeWayResult<DictRule>,
-        httpTTSResult: ThreeWayResult<HttpTTS>,
         txtTocRulesResult: ThreeWayResult<TxtTocRule>,
         serversResult: ThreeWayResult<Server>,
         searchKeywordsResult: ThreeWayResult<SearchKeyword>,

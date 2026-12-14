@@ -575,13 +575,6 @@ class SyncV6Engine(
             key = { it.name },
             canonical = { SyncDomainCanon.canonicalJson(it) }
         )
-        val ttsResult = ThreeWayMerge.merge(
-            base = base?.httpTTS,
-            local = localData.httpTTS,
-            remote = remoteData.httpTTS,
-            key = { it.name },
-            canonical = { SyncDomainCanon.canonicalHttpTTS(it) }
-        )
         val tocResult = ThreeWayMerge.merge(
             base = base?.txtTocRules,
             local = localData.txtTocRules,
@@ -613,19 +606,18 @@ class SyncV6Engine(
         )
 
         var localChanges = 0
-        if (replaceResult.changedLocal || dictResult.changedLocal || ttsResult.changedLocal ||
+        if (replaceResult.changedLocal || dictResult.changedLocal ||
             tocResult.changedLocal || serversResult.changedLocal || searchResult.changedLocal ||
             keyboardResult.changedLocal
         ) {
             localChanges = local.applyRulesDiff(
-                replaceResult, dictResult, ttsResult, tocResult, serversResult, searchResult, keyboardResult
+                replaceResult, dictResult, tocResult, serversResult, searchResult, keyboardResult
             )
         }
 
         val mergedDomain = RulesDomain(
             replaceRules = replaceResult.merged,
             dictRules = dictResult.merged,
-            httpTTS = ttsResult.merged,
             txtTocRules = tocResult.merged,
             servers = serversResult.merged,
             searchKeywords = searchResult.merged,
@@ -633,7 +625,7 @@ class SyncV6Engine(
         ).normalized()
 
         var uploaded = 0
-        if (replaceResult.changedRemote || dictResult.changedRemote || ttsResult.changedRemote ||
+        if (replaceResult.changedRemote || dictResult.changedRemote ||
             tocResult.changedRemote || serversResult.changedRemote || searchResult.changedRemote ||
             keyboardResult.changedRemote
         ) {
@@ -904,18 +896,16 @@ class SyncV6Engine(
             val localRules = local.exportRules().normalized()
             val repRes = ThreeWayMerge.merge(null, localRules.replaceRules, legacyData.replaceRules, key = { SyncKeys.replaceRuleKey(it) }, canonical = { SyncDomainCanon.canonicalReplaceRule(it) })
             val dictRes = ThreeWayMerge.merge(null, localRules.dictRules, legacyData.dictRules, key = { it.name }, canonical = { SyncDomainCanon.canonicalJson(it) })
-            val ttsRes = ThreeWayMerge.merge(null, localRules.httpTTS, legacyData.httpTTS, key = { it.name }, canonical = { SyncDomainCanon.canonicalHttpTTS(it) })
             val tocRes = ThreeWayMerge.merge(null, localRules.txtTocRules, legacyData.txtTocRules, key = { it.name }, canonical = { SyncDomainCanon.canonicalTxtTocRule(it) })
             val srvRes = ThreeWayMerge.merge(null, localRules.servers, legacyData.servers, key = { it.name }, canonical = { SyncDomainCanon.canonicalServer(it) })
             val kwRes = ThreeWayMerge.merge(null, localRules.searchKeywords, legacyData.searchKeywords, key = { it.word }, canonical = { SyncDomainCanon.canonicalJson(it) })
             val kbRes = ThreeWayMerge.merge(null, localRules.keyboardAssists, legacyData.keyboardAssists, key = { SyncDomainCanon.keyboardAssistKey(it) }, canonical = { SyncDomainCanon.canonicalJson(it) })
-            if (repRes.changedLocal || dictRes.changedLocal || ttsRes.changedLocal || tocRes.changedLocal || srvRes.changedLocal || kwRes.changedLocal || kbRes.changedLocal) {
-                userDataItems += local.applyRulesDiff(repRes, dictRes, ttsRes, tocRes, srvRes, kwRes, kbRes)
+            if (repRes.changedLocal || dictRes.changedLocal || tocRes.changedLocal || srvRes.changedLocal || kwRes.changedLocal || kbRes.changedLocal) {
+                userDataItems += local.applyRulesDiff(repRes, dictRes, tocRes, srvRes, kwRes, kbRes)
             }
             val mergedRules = RulesDomain(
                 replaceRules = repRes.merged,
                 dictRules = dictRes.merged,
-                httpTTS = ttsRes.merged,
                 txtTocRules = tocRes.merged,
                 servers = srvRes.merged,
                 searchKeywords = kwRes.merged,
