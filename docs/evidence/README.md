@@ -216,3 +216,6 @@
 | [dead-code-sweep-16-readmenu.png](dead-code-sweep-16-readmenu.png) | dead-code-sweep | AC-16 阅读菜单：10 个控件齐全，无背景图选项 |
 | [dead-code-sweep-17-shelf-with-book.png](dead-code-sweep-17-shelf-with-book.png) | dead-code-sweep | AC-16 书架（有书）：test-book、封面、阅读进度、本地分组 |
 | [feature-trim-red.txt](feature-trim-red.txt) | feature-trim | 第 2 批 Red：`RulesDomainNoHttpTtsTest` 断言 rules 域不含 httpTTS 的失败输出 |
+| [review-svg-click.verify.md](review-svg-click.verify.md) | review-svg-click（TODO.md T-16） | 段评/本章说结论：最新版验证通过；书源走 SVG+点击回调、`ruleReview` 与用户书源无关；排查中排除的假设清单 |
+| [review-svg-click-1-para-bubbles.png](review-svg-click-1-para-bubbles.png) | review-svg-click | 最新版模拟器：每段末尾「99+」段评小气泡 |
+| [review-svg-click-2-chapter-card.png](review-svg-click-2-chapter-card.png) | review-svg-click | 手机 debug 包：章节「本章说」大卡片 |
