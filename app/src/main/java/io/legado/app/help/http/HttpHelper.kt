@@ -103,12 +103,10 @@ val okHttpClient: OkHttpClient by lazy {
             cachedAddress ?: Dns.SYSTEM.lookup(hostname)
         }
     }
-    if (AppConfig.isCronet) {
-        if (Cronet.loader?.install() == true) {
-            Cronet.interceptor?.let {
-                builder.addInterceptor(it)
-            }
-        }
+    // T-17：拦截器常驻，由拦截器内部动态判定是否走 Cronet（开关切换立即生效）。
+    // 不再在这里按 isCronet / install() 决定加不加——那会让切换开关必须重启。
+    Cronet.interceptor?.let {
+        builder.addInterceptor(it)
     }
     builder.addInterceptor(DecompressInterceptor)
     builder.build().apply {

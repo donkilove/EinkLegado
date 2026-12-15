@@ -221,3 +221,9 @@
 | [review-svg-click-2-chapter-card.png](review-svg-click-2-chapter-card.png) | review-svg-click | 手机 debug 包：章节「本章说」大卡片 |
 | [review-rule-removal.verify.md](review-rule-removal.verify.md) | review-rule-removal（TODO.md T-19） | 死链移除：AC 映射、变更明细、无 TDD 理由、回滚 |
 | [review-rule-removal-check.txt](review-rule-removal-check.txt) | review-rule-removal | grep 残留核查、schema v92、全量 369 用例 0 失败、文档门禁输出 |
+| [cronet-progress.verify.md](cronet-progress.verify.md) | cronet-progress（TODO.md T-17） | 结论：AC-2/5 单测通过、AC-7/8 通过；AC-1/3/4/6 待设备验证 |
+| [cronet-progress-check.txt](cronet-progress-check.txt) | cronet-progress | Red→Green 输出、全量 385 用例、开关动态生效结构核查 |
+| [cronet-progress-1-dialog.png](cronet-progress-1-dialog.png) | cronet-progress | 打开开关弹出进度对话框（准备下载） |
+| [cronet-progress-2-done.png](cronet-progress-2-done.png) | cronet-progress | 下载到 100%，摘要「已安装」 |
+| [cronet-progress-3-failed.png](cronet-progress-3-failed.png) | cronet-progress | 断网下载失败：摘要显示失败 |
+| [cronet-progress-4-failed-reason.png](cronet-progress-4-failed-reason.png) | cronet-progress | 失败摘要含真实原因（Unable to resolve host） |

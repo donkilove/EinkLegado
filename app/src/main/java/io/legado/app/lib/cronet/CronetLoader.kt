@@ -42,6 +42,50 @@ object CronetLoader : CronetEngine.Builder.LibraryLoader(), Cronet.LoaderInterfa
     private var md5: String
     var download = false
 
+    /** 下载观察者（UI 用），与 [download] 的去重互不干扰 */
+    private val observers = java.util.concurrent.CopyOnWriteArrayList<DownloadObserver>()
+
+    /**
+     * 下载进度/结果观察者。
+     */
+    interface DownloadObserver {
+        fun onProgress(progress: CronetDownloadProgress)
+        fun onResult(success: Boolean, error: String?)
+    }
+
+    fun addObserver(observer: DownloadObserver) {
+        if (!observers.contains(observer)) observers.add(observer)
+    }
+
+    fun removeObserver(observer: DownloadObserver) {
+        observers.remove(observer)
+    }
+
+    private fun notifyProgress(downloaded: Long, total: Long) {
+        val progress = CronetDownloadProgress(downloaded, total)
+        observers.forEach { it.onProgress(progress) }
+    }
+
+    private fun notifyResult(success: Boolean, error: String? = null) {
+        observers.forEach { it.onResult(success, error) }
+    }
+
+    /**
+     * 打开 Cronet 开关时触发下载（T-17：只在开关打开且未安装时下载）。
+     *
+     * @return true 表示已安装、无需下载；false 表示已开始/正在下载
+     */
+    fun startDownload(observer: DownloadObserver): Boolean {
+        addObserver(observer)
+        if (install()) {
+            removeObserver(observer)
+            return true
+        }
+        // 复用既有去重入口：已在下载则直接挂上观察者，不重复起协程
+        download(soUrl, md5, downloadFile, soFile)
+        return false
+    }
+
     @Volatile
     private var cacheInstall = false
 
@@ -82,14 +126,32 @@ object CronetLoader : CronetEngine.Builder.LibraryLoader(), Cronet.LoaderInterfa
      * 预加载Cronet
      */
     override fun preDownload() {
+        // T-17：只在 Cronet 开关打开且未安装时才下载
+        if (!io.legado.app.help.config.AppConfig.isCronet) {
+            DebugLog.d(javaClass.simpleName, "Cronet 开关未打开，跳过预下载")
+            return
+        }
         Coroutine.async {
             //md5 = getUrlMd5(md5Url)
-            if (soFile.exists() && md5 == getFileMD5(soFile)) {
+            if (install()) {
                 DebugLog.d(javaClass.simpleName, "So 库已存在")
             } else {
                 download(soUrl, md5, downloadFile, soFile)
             }
             DebugLog.d(javaClass.simpleName, soName)
+        }
+    }
+
+    /**
+     * T-17：设置项摘要（「其它设置 → 网络 → Cronet」下方那行）。
+     *
+     * 已安装 → 「已安装」；未安装 → 原有说明文案。
+     */
+    fun cronetSummary(): String {
+        return if (install()) {
+            appCtx.getString(io.legado.app.R.string.cronet_installed)
+        } else {
+            appCtx.getString(io.legado.app.R.string.pref_cronet_summary)
         }
     }
 
@@ -210,31 +272,44 @@ object CronetLoader : CronetEngine.Builder.LibraryLoader(), Cronet.LoaderInterfa
 
     /**
      * 下载文件
+     *
+     * @param onProgress 进度回调 `(已下载字节, 总字节)`；总字节未知时为 -1
      */
-    private fun downloadFileIfNotExist(url: String, destFile: File): Boolean {
+    private fun downloadFileIfNotExist(
+        url: String,
+        destFile: File,
+        onProgress: ((Long, Long) -> Unit)? = null
+    ): String? {
         var inputStream: InputStream? = null
         var outputStream: OutputStream? = null
         try {
             val connection = URL(url).openConnection() as HttpURLConnection
             inputStream = connection.inputStream
             if (destFile.exists()) {
-                return true
+                return null
             }
+            // minSdk 21：contentLengthLong 是 API 24，改用 contentLength + 头部兜底
+            val total: Long = connection.contentLengthLongCompat()
             destFile.parentFile!!.mkdirs()
             destFile.createNewFile()
             outputStream = FileOutputStream(destFile)
             val buffer = ByteArray(32768)
             var read: Int
+            var downloaded = 0L
+            onProgress?.invoke(0L, total)
             while (inputStream.read(buffer).also { read = it } != -1) {
                 outputStream.write(buffer, 0, read)
                 outputStream.flush()
+                downloaded += read
+                onProgress?.invoke(downloaded, total)
             }
-            return true
+            return null
         } catch (e: Throwable) {
             e.printOnDebug()
             if (destFile.exists() && !destFile.delete()) {
                 destFile.deleteOnExit()
             }
+            return e.localizedMessage ?: e.javaClass.simpleName
         } finally {
             if (inputStream != null) {
                 try {
@@ -251,7 +326,17 @@ object CronetLoader : CronetEngine.Builder.LibraryLoader(), Cronet.LoaderInterfa
                 }
             }
         }
-        return false
+    }
+
+    /**
+     * 取 Content-Length（兼容 minSdk 21）。
+     */
+    @Suppress("DEPRECATION")
+    private fun HttpURLConnection.contentLengthLongCompat(): Long {
+        val fromHeader = getHeaderField("Content-Length")?.trim()?.toLongOrNull()
+        if (fromHeader != null && fromHeader > 0) return fromHeader
+        val fromField = contentLength.toLong()
+        return if (fromField > 0) fromField else -1L
     }
 
     /**
@@ -271,25 +356,51 @@ object CronetLoader : CronetEngine.Builder.LibraryLoader(), Cronet.LoaderInterfa
         download = true
 
         Coroutine.async {
-            val result = downloadFileIfNotExist(url, downloadTempFile)
-            DebugLog.d(javaClass.simpleName, "download result:$result")
-            //文件md5再次校验
-            val fileMD5 = getFileMD5(downloadTempFile)
-            if (md5 != null && !md5.equals(fileMD5, ignoreCase = true)) {
-                val delete = downloadTempFile.delete()
-                if (!delete) {
-                    downloadTempFile.deleteOnExit()
-                }
-                download = false
-                return@async
+            runDownload(url, md5, downloadTempFile, destSuccessFile)
+        }
+    }
+
+    /**
+     * 执行下载、校验、拷贝，并在结束时通知观察者。
+     */
+    private suspend fun runDownload(
+        url: String,
+        md5: String?,
+        downloadTempFile: File,
+        destSuccessFile: File
+    ) {
+        val error = downloadFileIfNotExist(url, downloadTempFile) { downloaded, total ->
+            notifyProgress(downloaded, total)
+        }
+        DebugLog.d(javaClass.simpleName, "download result:$error")
+        if (error != null) {
+            download = false
+            notifyResult(false, error)
+            return
+        }
+        //文件md5再次校验
+        val fileMD5 = getFileMD5(downloadTempFile)
+        if (md5 != null && !md5.equals(fileMD5, ignoreCase = true)) {
+            val delete = downloadTempFile.delete()
+            if (!delete) {
+                downloadTempFile.deleteOnExit()
             }
-            DebugLog.d(javaClass.simpleName, "download success, copy to $destSuccessFile")
-            //下载成功拷贝文件
-            copyFile(downloadTempFile, destSuccessFile)
-            cacheInstall = false
-            val parentFile = downloadTempFile.parentFile
-            @Suppress("SameParameterValue")
-            (deleteHistoryFile(parentFile!!, null))
+            download = false
+            notifyResult(false, "MD5 校验失败")
+            return
+        }
+        DebugLog.d(javaClass.simpleName, "download success, copy to $destSuccessFile")
+        //下载成功拷贝文件
+        val copied = copyFile(downloadTempFile, destSuccessFile)
+        cacheInstall = false
+        val parentFile = downloadTempFile.parentFile
+        @Suppress("SameParameterValue")
+        (deleteHistoryFile(parentFile!!, null))
+        download = false
+        if (copied) {
+            notifyResult(true)
+        } else {
+            notifyResult(false, "保存文件失败")
         }
     }
 

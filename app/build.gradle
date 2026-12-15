@@ -256,6 +256,10 @@ dependencies {
     //网络
     implementation(libs.okhttp)
     implementation(fileTree(dir: 'cronetlib', include: ['*.jar', '*.aar']))
+    // Cronet 的 cronet_impl_native_java.jar 运行时需要 com.google.protobuf（javalite）
+    // 此前靠 firebase 的传递依赖带入，firebase 移除后被当零引用别名清掉，
+    // 导致开启 Cronet 开关后发请求触发 NoClassDefFoundError 崩溃（T-17 期间发现）。
+    implementation(libs.protobuf.javalite)
 
     //Glide
     implementation(libs.glide.glide)

@@ -5,6 +5,8 @@ import android.content.ComponentName
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.core.view.postDelayed
@@ -23,6 +25,8 @@ import io.legado.app.help.AppFreezeMonitor
 import io.legado.app.help.DispatchersMonitor
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.LocalConfig
+import io.legado.app.lib.cronet.CronetDownloadProgress
+import io.legado.app.lib.cronet.CronetLoader
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.prefs.fragment.PreferenceFragment
 import io.legado.app.lib.theme.primaryColor
@@ -31,6 +35,7 @@ import io.legado.app.model.ImageProvider
 import io.legado.app.receiver.SharedReceiverActivity
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.widget.code.addJsonPattern
+import io.legado.app.ui.widget.dialog.CronetDownloadDialog
 import io.legado.app.ui.widget.number.NumberPickerDialog
 import io.legado.app.utils.LogUtils
 import io.legado.app.utils.getPrefBoolean
@@ -42,6 +47,7 @@ import io.legado.app.utils.removePref
 import io.legado.app.utils.restart
 import io.legado.app.utils.setEdgeEffectColor
 import io.legado.app.utils.showDialogFragment
+import io.legado.app.utils.toastOnUi
 import splitties.init.appCtx
 import io.legado.app.ui.widget.setupPreferencePagingWithSwipe
 
@@ -52,6 +58,7 @@ class OtherConfigFragment : PreferenceFragment(),
     SharedPreferences.OnSharedPreferenceChangeListener {
 
     private val viewModel by activityViewModels<ConfigViewModel>()
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val packageManager = appCtx.packageManager
     private val componentName = ComponentName(
         appCtx,
@@ -64,6 +71,10 @@ class OtherConfigFragment : PreferenceFragment(),
     }
 
     private var onlyUpdateReadPref: Preference? = null
+
+    /** T-17：Cronet 下载对话框与观察者（开关打开时创建） */
+    private var cronetDownloadDialog: CronetDownloadDialog? = null
+    private var cronetObserver: CronetLoader.DownloadObserver? = null
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         putPrefBoolean(PreferKey.processText, isProcessTextEnabled())
@@ -79,6 +90,7 @@ class OtherConfigFragment : PreferenceFragment(),
         upPreferenceSummary(PreferKey.bitmapCacheSize, AppConfig.bitmapCacheSize.toString())
         upPreferenceSummary(PreferKey.imageRetainNum, AppConfig.imageRetainNum.toString())
         upPreferenceSummary(PreferKey.sourceEditMaxLine, AppConfig.sourceEditMaxLine.toString())
+        upPreferenceSummary(PreferKey.cronet, CronetLoader.cronetSummary())
         onlyUpdateReadPref = findPreference<Preference>(PreferKey.onlyUpdateRead)?.also {
             it.isVisible = AppConfig.autoRefreshBook
         }
@@ -99,6 +111,10 @@ class OtherConfigFragment : PreferenceFragment(),
     override fun onDestroy() {
         super.onDestroy()
         preferenceManager.sharedPreferences?.unregisterOnSharedPreferenceChangeListener(this)
+        cronetObserver?.let { CronetLoader.removeObserver(it) }
+        cronetObserver = null
+        cronetDownloadDialog?.dismiss()
+        cronetDownloadDialog = null
     }
 
     override fun onResume() {
@@ -272,6 +288,68 @@ class OtherConfigFragment : PreferenceFragment(),
                 val isEnabled = sharedPreferences?.getBoolean(key, false) ?: false
                 onlyUpdateReadPref?.isVisible = isEnabled
             }
+
+            // T-17：打开 Cronet 开关 → 未安装时弹进度对话框下载
+            PreferKey.cronet -> {
+                val enabled = sharedPreferences?.getBoolean(key, false) ?: false
+                // 根页 Fragment 在返回栈里（replace + addToBackStack）不会被销毁，
+                // 它的监听器还在但 view 已销毁——只有当前可见那页才处理，
+                // 否则两个实例各起一个对话框，根页那个的 view?.post 永远不执行。
+                if (enabled && view != null) {
+                    startCronetDownloadIfNeeded()
+                }
+            }
+        }
+    }
+
+    /**
+     * T-17：打开 Cronet 开关后的下载流程。
+     *
+     * - 已安装：不弹对话框、不重复下载
+     * - 未安装：弹进度对话框并开始下载；失败给出 toast 与摘要
+     */
+    private fun startCronetDownloadIfNeeded() {
+        if (CronetLoader.install()) {
+            upPreferenceSummary(PreferKey.cronet, CronetLoader.cronetSummary())
+            return
+        }
+        val dialog = CronetDownloadDialog(requireContext())
+        val observer = object : CronetLoader.DownloadObserver {
+            override fun onProgress(progress: CronetDownloadProgress) {
+                dialog.updateProgress(progress)
+            }
+
+            override fun onResult(success: Boolean, error: String?) {
+                CronetLoader.removeObserver(this)
+                // 下载在 IO 线程完成，Preference 与 toast 都必须回主线程。
+                // 用 mainHandler 而不是 view?.post：view 可能已随页面销毁，但对话框仍要关掉。
+                mainHandler.post {
+                    dialog.updateResult(success, error)
+                    cronetObserver = null
+                    cronetDownloadDialog = null
+                    if (success) {
+                        context?.toastOnUi(R.string.cronet_download_done)
+                        upPreferenceSummary(PreferKey.cronet, CronetLoader.cronetSummary())
+                    } else {
+                        val reason =
+                            error ?: appCtx.getString(R.string.cronet_download_failed_unknown)
+                        val message = appCtx.getString(R.string.cronet_download_failed, reason)
+                        context?.toastOnUi(message)
+                        upPreferenceSummary(PreferKey.cronet, message)
+                    }
+                }
+            }
+        }
+        cronetDownloadDialog = dialog
+        cronetObserver = observer
+        val installed = CronetLoader.startDownload(observer)
+        if (installed) {
+            dialog.dismiss()
+            cronetObserver = null
+            cronetDownloadDialog = null
+            upPreferenceSummary(PreferKey.cronet, CronetLoader.cronetSummary())
+        } else {
+            dialog.show()
         }
     }
 

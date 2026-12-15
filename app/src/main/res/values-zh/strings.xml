@@ -858,6 +858,14 @@
     <string name="check_source_show_debug_message_summary">书源校验时显示网络请求步骤和时间</string>
     <string name="need_login">需要登录</string>
     <string name="pref_cronet_summary">使用 Cronet 网络组件</string>
+    <string name="cronet_download_title">Cronet</string>
+    <string name="cronet_download_preparing">准备下载…</string>
+    <string name="cronet_download_in_progress">正在下载 Cronet 组件…</string>
+    <string name="cronet_download_percent">%1$d%%</string>
+    <string name="cronet_download_failed">下载失败：%1$s</string>
+    <string name="cronet_download_failed_unknown">未知错误</string>
+    <string name="cronet_installed">已安装</string>
+    <string name="cronet_download_done">Cronet 组件已下载</string>
     <string name="anti_alias">抗锯齿</string>
     <string name="pref_anti_alias_summary">绘制图片时抗锯齿</string>
     <string name="upload_url">上传 URL</string>

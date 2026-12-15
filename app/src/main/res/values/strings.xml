@@ -866,6 +866,14 @@
     <string name="check_source_show_debug_message_summary">Show network status and timestamp during source checking</string>
     <string name="need_login">need login</string>
     <string name="pref_cronet_summary">use Cronet access network</string>
+    <string name="cronet_download_title">Cronet</string>
+    <string name="cronet_download_preparing">Preparing download…</string>
+    <string name="cronet_download_in_progress">Downloading Cronet component…</string>
+    <string name="cronet_download_percent">%1$d%%</string>
+    <string name="cronet_download_failed">Download failed: %1$s</string>
+    <string name="cronet_download_failed_unknown">unknown error</string>
+    <string name="cronet_installed">Installed</string>
+    <string name="cronet_download_done">Cronet component downloaded</string>
     <string name="anti_alias">Anti-Aliasing</string>
     <string name="pref_anti_alias_summary">Anti-Aliasing when draw picture</string>
     <string name="upload_url">upload url</string>

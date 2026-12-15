@@ -20,6 +20,10 @@ class CronetInterceptor(private val cookieJar: CookieJar) : Interceptor {
 
     @Throws(IOException::class)
     override fun intercept(chain: Interceptor.Chain): Response {
+        // T-17：开关切换立即生效——拦截器常驻，由这里动态判定是否走 Cronet
+        if (!io.legado.app.help.config.AppConfig.isCronet) {
+            return chain.proceed(chain.request())
+        }
         if (chain.call().isCanceled()) {
             throw IOException("Canceled")
         }
