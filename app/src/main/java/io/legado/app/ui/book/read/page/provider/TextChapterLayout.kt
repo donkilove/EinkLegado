@@ -48,7 +48,6 @@ import io.legado.app.constant.AppPattern.noWordCountRegex
 import io.legado.app.data.appDb
 import io.legado.app.ui.book.read.page.entities.TextLine.Companion.atLeastApi28
 import io.legado.app.ui.book.read.page.entities.column.TextHtmlColumn
-import io.legado.app.ui.book.read.page.provider.ChapterProvider.reviewStr
 import io.legado.app.ui.book.read.page.provider.ChapterProvider.srcReplaceStr
 import io.legado.app.ui.book.read.page.provider.ChapterProvider.srcReplaceChar
 import io.legado.app.ui.book.read.page.provider.ChapterProvider.srcReplacementChar
@@ -62,7 +61,6 @@ import io.legado.app.help.TextViewTagHandler.Companion.HR_PLACE_STR
 import io.legado.app.model.analyzeRule.AnalyzeUrl.Companion.paramPattern
 import io.legado.app.ui.book.read.page.entities.column.BaseColumn
 import io.legado.app.ui.book.read.page.entities.column.TextBaseColumn
-import io.legado.app.ui.book.read.page.provider.ChapterProvider.reviewChar
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonObject
 
@@ -86,7 +84,6 @@ class TextChapterLayout(
     private val titlePaintFontMetrics = ChapterProvider.titlePaintFontMetrics
 
     private val contentPaint = ChapterProvider.contentPaint
-    private val reviewCharWidth by lazy { contentPaint.measureText(srcReplaceStr) * 1.5556f }
     private val contentPaintTextHeight = ChapterProvider.contentPaintTextHeight
     private val contentPaintFontMetrics = ChapterProvider.contentPaintFontMetrics
 
@@ -273,15 +270,10 @@ class TextChapterLayout(
                         }
                     }
                     when (style) {
-                        "text" -> {
+                        "text", "TEXT" -> {
                             srcList.add(titleImg)
                             clickList.add(click)
                             srcReplaceChar
-                        }
-                        "TEXT" -> {
-                            srcList.add(titleImg)
-                            clickList.add(click)
-                            reviewChar
                         }
                         else -> {
                             setTypeImage(
@@ -422,12 +414,7 @@ class TextChapterLayout(
                             sb.append(text.subSequence(start, matcher.start()))
                         }
                         when (style) {
-                            "TEXT" -> {
-                                sb.append(reviewChar)
-                                srcList.add(imgSrc)
-                                clickList.add(click)
-                            }
-                            "text" -> {
+                            "TEXT", "text" -> {
                                 sb.append(srcReplaceChar)
                                 srcList.add(imgSrc)
                                 clickList.add(click)
@@ -911,7 +898,7 @@ class TextChapterLayout(
         clickList: LinkedList<String?>?
     ) {
         val widthsArray = allocateFloatArray(text.length)
-        textPaint.getTextWidthsCompat(text, widthsArray, reviewCharWidth)
+        textPaint.getTextWidthsCompat(text, widthsArray)
         val layout = if (useZhLayout) {
             val (words, widths) = measureTextSplit(text, widthsArray)
             val indentSize = if (isFirstLine) paragraphIndent.length else 0
@@ -1134,7 +1121,7 @@ class TextChapterLayout(
                 }
                 addCharToLine(
                     book, absStartX, textLine, char,
-                    x, x1, index + 1 == words.size, srcList,
+                    x, x1, srcList,
                     clickList
                 )
                 x = x1
@@ -1151,7 +1138,7 @@ class TextChapterLayout(
                 val x1 = if (index != words.lastIndex) (x + cw + d) else (x + cw)
                 addCharToLine(
                     book, absStartX, textLine, char,
-                    x, x1, index + 1 == words.size, srcList,
+                    x, x1, srcList,
                     clickList
                 )
                 x = x1
@@ -1181,7 +1168,7 @@ class TextChapterLayout(
             val char = words[index]
             val cw = textWidths[index]
             val x1 = x + cw
-            addCharToLine(book, absStartX, textLine, char, x, x1, index + 1 == words.size, srcList, clickList)
+            addCharToLine(book, absStartX, textLine, char, x, x1, srcList, clickList)
             x = x1
             if (hasIndent && index == indentLength - 1) {
                 textLine.indentWidth = x
@@ -1200,12 +1187,11 @@ class TextChapterLayout(
         char: String,
         xStart: Float,
         xEnd: Float,
-        isLineEnd: Boolean,
         srcList: LinkedList<String>?,
         clickList: LinkedList<String?>?
     ) {
         val column = when {
-            !srcList.isNullOrEmpty() && (char == srcReplaceStr || char == reviewStr) -> {
+            !srcList.isNullOrEmpty() && char == srcReplaceStr -> {
                 val src = srcList.removeFirst()
                 val click = clickList?.removeFirst()
                 ImageProvider.cacheImage(book, src, ReadBook.bookSource)
@@ -1216,14 +1202,6 @@ class TextChapterLayout(
                     click = click
                 )
             }
-//            isLineEnd && char == ChapterProvider.reviewChar -> {
-//                ReviewColumn(
-//                    start = absStartX + xStart,
-//                    end = absStartX + xEnd,
-//                    count = 10
-//                )
-//            }
-
             else -> {
                 TextColumn(
                     start = absStartX + xStart,

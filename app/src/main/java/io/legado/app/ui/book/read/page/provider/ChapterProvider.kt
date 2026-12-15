@@ -37,9 +37,6 @@ object ChapterProvider {
     const val srcReplaceStr = "袮" //▩▣ //这是不应该存在的汉字,会替换为祢，这个字符用来标记
     const val srcReplaceChar = '袮'
     const val srcReplacementChar = '祢'
-    //用于评论按钮的替换
-    const val reviewStr = "꧁"
-    const val reviewChar = '꧁'
     const val indentChar = "　"
 
     @JvmStatic
@@ -127,9 +124,6 @@ object ChapterProvider {
     var contentPaint: TextPaint = TextPaint()
 
     @JvmStatic
-    var reviewPaint: TextPaint = TextPaint()
-
-    @JvmStatic
     var doublePage = false
         private set
 
@@ -178,9 +172,6 @@ object ChapterProvider {
         getPaints(typeface).let {
             titlePaint = it.first
             contentPaint = it.second
-//            reviewPaint.color = contentPaint.color
-//            reviewPaint.textSize = contentPaint.textSize * 0.45f
-//            reviewPaint.textAlign = Paint.Align.CENTER
         }
         //间距
         lineSpacingExtra = ReadBookConfig.lineSpacingExtra / 10f

@@ -119,7 +119,7 @@ object DbProvider {
 val appDb: AppDatabase get() = DbProvider.db
 
 @Database(
-    version = 91,
+    version = 92,
     exportSchema = true,
     entities = [Book::class, BookGroup::class, BookSource::class, BookChapter::class,
         ReplaceRule::class, SearchBook::class, SearchKeyword::class, Cookie::class,
@@ -176,9 +176,11 @@ val appDb: AppDatabase get() = DbProvider.db
         AutoMigration(from = 87, to = 88),
         AutoMigration(from = 88, to = 89),
         // v90：新增书架回收站表 book_trash（只加表，不改既有表结构）
-        AutoMigration(from = 89, to = 90)
+        AutoMigration(from = 89, to = 90),
         // v91：删除 httpTTS 表（朗读 / 在线 TTS 彻底移除）。DROP TABLE 无法用 AutoMigration，
         //      手写迁移注册在 DatabaseMigrations.migrations 里（migration_90_91）
+        // v92：删除 book_sources.ruleReview 列（段评死链移除，见 docs/specs/review-rule-removal.md）
+        AutoMigration(from = 91, to = 92, spec = DatabaseMigrations.Migration_91_92::class)
     ]
 )
 abstract class AppDatabase : RoomDatabase() {

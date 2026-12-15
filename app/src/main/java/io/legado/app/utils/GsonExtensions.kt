@@ -15,7 +15,6 @@ import com.google.gson.stream.JsonWriter
 import io.legado.app.data.entities.rule.BookInfoRule
 import io.legado.app.data.entities.rule.ContentRule
 import io.legado.app.data.entities.rule.ExploreRule
-import io.legado.app.data.entities.rule.ReviewRule
 import io.legado.app.data.entities.rule.SearchRule
 import io.legado.app.data.entities.rule.TocRule
 import java.io.InputStream
@@ -46,7 +45,6 @@ val GSON: Gson by lazy {
         .registerTypeAdapter(BookInfoRule::class.java, BookInfoRule.jsonDeserializer)
         .registerTypeAdapter(TocRule::class.java, TocRule.jsonDeserializer)
         .registerTypeAdapter(ContentRule::class.java, ContentRule.jsonDeserializer)
-        .registerTypeAdapter(ReviewRule::class.java, ReviewRule.jsonDeserializer)
         .create()
 }
 

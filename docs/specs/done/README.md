@@ -32,3 +32,4 @@
 | 26 | [修复 EinkPager 变高模式总页数抖动](pager-variable-height-pages.md) | 2026-12-09 | 新增 `Paginator.setPageSizes`；变高模式改用 `UNSPECIFIED` 首帧一次性测量全部条目；三种估算方案均已推演证明不可行 |
 | 27 | [移除 Web 服务与外部 Provider 接口](web-service-removal.md) | 2026-12-09 | 入口已于 2026-11-21 移除、代码成死代码，整体删除；api.md 整份删除；Cronet 保持现场下载不内嵌 |
 | 28 | [清理死依赖、死资源与死代码](dead-code-sweep.md) | 2026-12-14 | 删 4 条死依赖、assets/bg、33 个 res、modules/web、5 个 workflow、3 个死类；AC-16 于同日补做；过程中误删 main_bnv.xml 已恢复 |
+| 29 | [移除 `ruleReview` 死链](review-rule-removal.md) | 2026-12-15 | 整条链删除（含 schema v92 删列）；额外清理隐藏菜单项与 enableReview 开关；TEXT/text 分支合并 |

@@ -13,7 +13,6 @@ import io.legado.app.constant.BookSourceType
 import io.legado.app.data.entities.rule.BookInfoRule
 import io.legado.app.data.entities.rule.ContentRule
 import io.legado.app.data.entities.rule.ExploreRule
-import io.legado.app.data.entities.rule.ReviewRule
 import io.legado.app.data.entities.rule.SearchRule
 import io.legado.app.data.entities.rule.TocRule
 import io.legado.app.utils.GSON
@@ -93,8 +92,6 @@ data class BookSource(
     var ruleToc: TocRule? = null,
     // 正文页规则
     var ruleContent: ContentRule? = null,
-    // 段评规则
-    var ruleReview: ReviewRule? = null,
     @ColumnInfo(defaultValue = "0")
     var eventListener: Boolean = false, // 是否监听事件来执行回调规则
     @ColumnInfo(defaultValue = "0")
@@ -151,13 +148,6 @@ data class BookSource(
         ruleContent = rule
         return rule
     }
-
-//    fun getReviewRule(): ReviewRule {
-//        ruleReview?.let { return it }
-//        val rule = ReviewRule()
-//        ruleReview = rule
-//        return rule
-//    }
 
     fun getDisPlayNameGroup(): String {
         return if (bookSourceGroup.isNullOrBlank()) {
@@ -303,12 +293,6 @@ data class BookSource(
         @TypeConverter
         fun stringToContentRule(json: String?) =
             GSON.fromJsonObject<ContentRule>(json).getOrNull()
-
-        @TypeConverter
-        fun stringToReviewRule(json: String?): ReviewRule? = null
-
-        @TypeConverter
-        fun reviewRuleToString(reviewRule: ReviewRule?): String = "null"
 
     }
 }

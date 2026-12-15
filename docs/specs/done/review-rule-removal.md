@@ -1,6 +1,6 @@
 # 移除 `ruleReview` 死链（review-rule-removal）
 
-> 状态：draft · 日期：2026-12-15
+> 状态：done · 日期：2026-12-15（归档 2026-12-15）
 
 ## 目标
 
@@ -130,4 +130,12 @@
 
 ## 决策记录（完成后追加）
 
-待补。
+- 决策日期：2026-12-15
+- 决策：整条 uleReview 链路删除（数据模型 + 渲染死代码 + 编辑页注释区 + 词条 + 数据库列）
+- 理由：用户「既然没用那不如删掉」。调查确认整条链路不可达：stringToReviewRule() 恒返回 
+ull、eviewRuleToString() 恒返回 "null"；ReviewRule / BookChapterReview / ReviewColumn 零引用；BookSourceEditActivity 段评区整段注释；公开书源无人使用 uleReview。
+- 被放弃的备选：①只删纯死代码、保留数据库列（未采纳：列内容全是 "null"，留着只会误导后人）②移植 LegadoTeam 的 30 字段 ReviewRuleParser（未采纳：公开书源不用它）
+- 未达成的 AC：无
+- 额外发现并一并清理：menu_enable_review 菜单项（isible="false"）、cb_is_enable_review（isibility="gone"）、AppConfig.enableReview、PreferKey.enableReview —— 它们是段评功能的隐藏 UI 入口与开关，同属死链
+- 实现注意：TextChapterLayout 的 "TEXT" 与 "text" 分支原本都做同样的事（占位字符 + ImageColumn），只是 "TEXT" 用了 eviewChar；合并为共用 srcReplaceChar；ddCharToLine 的 isLineEnd 参数因唯一使用者是已删的 ReviewColumn 分支而一并移除；PaintExtensions.getTextWidthsCompat 去掉 eviewCharWidth 参数（保留 Android 15 letterSpacing 适配）
+- 验证：编译通过、全量 369 用例 0 失败、schema v92 不含 uleReview、文档门禁通过（证据见 docs/evidence/review-rule-removal.verify.md）

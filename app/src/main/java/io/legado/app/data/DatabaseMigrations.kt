@@ -439,4 +439,22 @@ object DatabaseMigrations {
         }
     }
 
+    /**
+     * v91 → v92：删除 `book_sources.ruleReview` 列。
+     *
+     * 段评（`ruleReview`）在本分支从未接通：`stringToReviewRule()` 恒返回 `null`、
+     * `reviewRuleToString()` 恒返回 `"null"`，规则存不进也读不出；公开书源无人
+     * 使用该字段（2026-12-15 调查）。用户决定整条链删除（见
+     * `docs/specs/review-rule-removal.md`）。
+     *
+     * 列中历史内容只能是 `"null"`（桩的返回值），删除无数据损失。
+     * 用 Room 的 `@DeleteColumn` 声明式删列，由 `AutoMigration(91→92)` 驱动。
+     */
+    @Suppress("ClassName")
+    @DeleteColumn(
+        tableName = "book_sources",
+        columnName = "ruleReview"
+    )
+    class Migration_91_92 : AutoMigrationSpec
+
 }

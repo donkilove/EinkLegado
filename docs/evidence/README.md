@@ -219,3 +219,5 @@
 | [review-svg-click.verify.md](review-svg-click.verify.md) | review-svg-click（TODO.md T-16） | 段评/本章说结论：最新版验证通过；书源走 SVG+点击回调、`ruleReview` 与用户书源无关；排查中排除的假设清单 |
 | [review-svg-click-1-para-bubbles.png](review-svg-click-1-para-bubbles.png) | review-svg-click | 最新版模拟器：每段末尾「99+」段评小气泡 |
 | [review-svg-click-2-chapter-card.png](review-svg-click-2-chapter-card.png) | review-svg-click | 手机 debug 包：章节「本章说」大卡片 |
+| [review-rule-removal.verify.md](review-rule-removal.verify.md) | review-rule-removal（TODO.md T-19） | 死链移除：AC 映射、变更明细、无 TDD 理由、回滚 |
+| [review-rule-removal-check.txt](review-rule-removal-check.txt) | review-rule-removal | grep 残留核查、schema v92、全量 369 用例 0 失败、文档门禁输出 |
