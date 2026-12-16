@@ -330,7 +330,6 @@ class SearchFragment() : VMBaseFragment<SearchViewModel>(R.layout.fragment_book_
         ).apply {
             onItemsChanged = { items -> adapter.setItemsSync(items) }
         }
-        binding.pageBar.showButtons = true
 
         if (isStandalone) {
             binding.rvBookshelfSearch.applyNavigationBarMargin()

@@ -39,9 +39,13 @@ class PageBar @JvmOverloads constructor(
     var onPageChange: ((Int) -> Unit)? = null
 
     /**
-     * 是否显示左右翻页按钮。目录页用滑动翻页，可只保留中间的页码显示。
+     * 是否显示左右翻页按钮。
+     *
+     * 用户 2026-12-16 决定：**全应用一律不显示**「上一页 / 下一页」按钮，
+     * 翻页只靠左右滑动或底部跳转箭头。保留该属性是为了让既有的
+     * `showButtons = false` 调用点与断言（`AboutPagerTest`）继续成立。
      */
-    var showButtons: Boolean = true
+    var showButtons: Boolean = false
         set(value) {
             field = value
             tvPrev.isVisible = value
@@ -101,6 +105,10 @@ class PageBar @JvmOverloads constructor(
             fontFeatureSettings = "tnum"
         }
         tvNext = createButton("下一页 ›", textColor, disabledColor)
+
+        // 属性初始化不经过 setter，这里按默认值补一次显隐（默认 false = 不显示按钮）
+        tvPrev.isVisible = showButtons
+        tvNext.isVisible = showButtons
 
         // 按钮宽度随文字自适应，避免窄屏下挤压中间的页码信息
         addView(

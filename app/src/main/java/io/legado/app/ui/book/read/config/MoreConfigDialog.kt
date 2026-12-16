@@ -39,6 +39,7 @@ import io.legado.app.utils.removePref
 import io.legado.app.utils.setEdgeEffectColor
 import io.legado.app.ui.widget.PreferencePager
 import io.legado.app.ui.widget.PageBar
+import io.legado.app.ui.widget.attachHorizontalSwipe
 
 class MoreConfigDialog : BasePrefDialogFragment() {
     private val readPreferTag = "readPreferenceFragment"
@@ -185,6 +186,11 @@ class MoreConfigDialog : BasePrefDialogFragment() {
                 pager = PreferencePager(listView, bar).apply {
                     bindPageBar()
                     preferenceScreen?.let { bind(it) }
+                }
+                // 墨水屏：设置页同样不显示「上一页/下一页」按钮（用户 2026-12-16 决定），
+                // 补上左右滑动翻页。
+                listView.attachHorizontalSwipe { direction ->
+                    pager?.moveBy(direction)
                 }
             }
         }

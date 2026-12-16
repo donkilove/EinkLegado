@@ -230,3 +230,8 @@
 | [read-aloud-orphan.verify.md](read-aloud-orphan.verify.md) | read-aloud-orphan（TODO.md T-18） | 朗读高亮孤儿链清理：AC 映射、保留搜索高亮、模拟器验证 |
 | [read-aloud-orphan-check.txt](read-aloud-orphan-check.txt) | read-aloud-orphan | 残留 grep 核查、条件简化、搜索高亮链路存活计数、385 用例输出 |
 | [read-aloud-orphan-1-search-highlight.png](read-aloud-orphan-1-search-highlight.png) | read-aloud-orphan | 模拟器：搜索"2000"命中并红色高亮 + 下划线 |
+| [no-pager-buttons-check.txt](no-pager-buttons-check.txt) | no-pager-buttons（TODO.md T-12） | showButtons 现状、滑动手势接线、385 用例、模拟器实测记录 |
+| [no-pager-buttons.verify.md](no-pager-buttons.verify.md) | no-pager-buttons（TODO.md T-12） | AC 映射、调查纠正 T-12 原描述、未覆盖项 |
+| [no-pager-buttons-1-shelf.png](no-pager-buttons-1-shelf.png) | no-pager-buttons | 模拟器书架底栏 `1 / 2 · 共 11 本` 无按钮 |
+| [no-pager-buttons-2-readconfig-page1.png](no-pager-buttons-2-readconfig-page1.png) | no-pager-buttons | 阅读设置「排版」`1 / 2 · 共 6 项` 无按钮 |
+| [no-pager-buttons-3-readconfig-page2.png](no-pager-buttons-3-readconfig-page2.png) | no-pager-buttons | 阅读设置「排版」滑动到 `2 / 2 · 共 6 项` |

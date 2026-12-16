@@ -1,0 +1,55 @@
+# no-pager-buttons 结构校验与验证输出（2026-12-16）
+
+## 编译
+
+```
+$ .\gradlew.bat :app:compileAppDebugKotlin --console=plain
+BUILD SUCCESSFUL
+```
+
+## AC-2：无 showButtons = true 残留
+
+```
+$ git grep -n "showButtons = true" -- app/src/main
+（无输出）
+```
+
+## AC-1 / AC-6：showButtons 现状
+
+```
+$ git grep -n "showButtons" -- app/src
+app/src/main/java/io/legado/app/ui/book/toc/ChapterListFragment.kt:90:        pageBar.showButtons = false
+app/src/main/java/io/legado/app/ui/widget/EinkPager.kt:121:        pageBar.showButtons = false
+app/src/main/java/io/legado/app/ui/widget/PageBar.kt:48:    var showButtons: Boolean = false
+app/src/main/java/io/legado/app/ui/widget/PageBar.kt:110:        tvPrev.isVisible = showButtons
+app/src/main/java/io/legado/app/ui/widget/PageBar.kt:111:        tvNext.isVisible = showButtons
+app/src/test/java/io/legado/app/ui/about/AboutPagerTest.kt:143:        assertFalse("翻页栏不应显示按钮（用公用组件，纯滑动）", bar.showButtons)
+```
+
+## AC-3 / AC-4：新增滑动手势接线
+
+```
+$ git grep -n "attachHorizontalSwipe" -- app/src/main/java
+app/src/main/java/io/legado/app/ui/book/changesource/ChangeBookSourceDialog.kt:39:import io.legado.app.ui.widget.attachHorizontalSwipe
+app/src/main/java/io/legado/app/ui/book/changesource/ChangeBookSourceDialog.kt:163:        binding.recyclerView.attachHorizontalSwipe { direction ->
+app/src/main/java/io/legado/app/ui/book/read/config/MoreConfigDialog.kt:42:import io.legado.app.ui.widget.attachHorizontalSwipe
+app/src/main/java/io/legado/app/ui/book/read/config/MoreConfigDialog.kt:192:                listView.attachHorizontalSwipe { direction ->
+app/src/main/java/io/legado/app/ui/widget/HorizontalSwipe.kt
+```
+
+## AC-7：全量单测
+
+```
+$ .\gradlew.bat :app:testAppDebugUnitTest --console=plain
+BUILD SUCCESSFUL
+总计: 385 用例, 0 失败
+```
+
+## AC-9：模拟器实测（eink_test，io.legado.app.debug 3.26.121609）
+
+- 书架：底栏 `1 / 2 · 共 11 本`，无「‹ 上一页」「下一页 ›」按钮（`no-pager-buttons-1-shelf.png`）
+- 书架左滑：`1 / 2` → `2 / 2 · 共 11 本`（滑动翻页仍可用）
+- 阅读设置 → 排版：`1 / 2 · 共 6 项` 无按钮（`no-pager-buttons-2-readconfig-page1.png`）；
+  弹窗内左滑 → `2 / 2 · 共 6 项`（显示「文字底部对齐」「适配特殊样式」，`no-pager-buttons-3-readconfig-page2.png`）
+- 搜索结果（搜「废土黑作坊」，128 本）：`1 / 94 · 共 128 本` 无按钮；左滑 → `2 / 94 · 共 128 本`
+- 换源弹窗：本环境仅 1 个书源、搜索仅 1 条结果（单页）→ 翻页栏隐藏，**未能实测滑动**（见 verify.md 未覆盖项）

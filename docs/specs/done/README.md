@@ -35,3 +35,4 @@
 | 29 | [移除 `ruleReview` 死链](review-rule-removal.md) | 2026-12-15 | 整条链删除（含 schema v92 删列）；额外清理隐藏菜单项与 enableReview 开关；TEXT/text 分支合并 |
 | 30 | [Cronet 下载进度与开关生效](cronet-progress.md) | 2026-12-15 | 4 条用户决策；修 2 个缺陷（对话框不关、缺 protobuf-javalite）；isCronet 动态 getter + 拦截器内动态判定 |
 | 31 | [清理朗读高亮渲染链孤儿代码](read-aloud-orphan.md) | 2026-12-16 | 删 isReadAloud/hasReadAloudSpan/removePageAloudSpan/upPageAloudSpan/getNeedReadAloud + 3 处条件 + 8 处空操作调用；完整保留搜索高亮链路 |
+| 32 | [翻页栏去掉「上一页 / 下一页」按钮](no-pager-buttons.md) | 2026-12-16 | 用户决定全应用不显示翻页按钮；showButtons 默认改 false、删 2 处 = true；换源弹窗/阅读设置弹窗补滑动手势 |

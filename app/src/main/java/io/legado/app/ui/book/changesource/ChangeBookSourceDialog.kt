@@ -36,6 +36,7 @@ import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.source.manage.BookSourceActivity
 import io.legado.app.ui.theme.EinkTypography
 import io.legado.app.ui.widget.dialog.WaitDialog
+import io.legado.app.ui.widget.attachHorizontalSwipe
 import io.legado.app.ui.widget.recycler.VerticalDivider
 import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.StartActivityContract
@@ -76,6 +77,7 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
     private val adapter by lazy { ChangeBookSourceAdapter(requireContext(), viewModel, this) }
     private var pager: io.legado.app.ui.widget.EinkPager<SearchBook>? = null
     private var allItems: List<SearchBook> = emptyList()
+
     private val editSourceResult =
         registerForActivityResult(StartActivityContract(BookSourceEditActivity::class.java)) {
             val origin = it.data?.getStringExtra("origin") ?: return@registerForActivityResult
@@ -156,7 +158,11 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
         ).apply {
             onItemsChanged = { items -> adapter.setItemsSync(items) }
         }
-        binding.pageBar.showButtons = true
+        // 墨水屏：翻页不再用「上一页/下一页」按钮（用户 2026-12-16 决定统一去掉），
+        // 本弹窗此前没有滑动手势，这里补上：左右滑动翻页，与其它列表页一致。
+        binding.recyclerView.attachHorizontalSwipe { direction ->
+            pager?.onSwipe(direction)
+        }
     }
 
     private fun initSearchView() {
