@@ -36,3 +36,5 @@
 | 30 | [Cronet 下载进度与开关生效](cronet-progress.md) | 2026-12-15 | 4 条用户决策；修 2 个缺陷（对话框不关、缺 protobuf-javalite）；isCronet 动态 getter + 拦截器内动态判定 |
 | 31 | [清理朗读高亮渲染链孤儿代码](read-aloud-orphan.md) | 2026-12-16 | 删 isReadAloud/hasReadAloudSpan/removePageAloudSpan/upPageAloudSpan/getNeedReadAloud + 3 处条件 + 8 处空操作调用；完整保留搜索高亮链路 |
 | 32 | [翻页栏去掉「上一页 / 下一页」按钮](no-pager-buttons.md) | 2026-12-16 | 用户决定全应用不显示翻页按钮；showButtons 默认改 false、删 2 处 = true；换源弹窗/阅读设置弹窗补滑动手势 |
+| 33 | [功能精简：移除朗读、书源调试与音视频类型](feature-trim.md) | 2026-12-16 | 3 批：书源/订阅源调试移除、朗读与在线 TTS 彻底移除（含 httpTTS 表与规则同步字段）、音视频类型移除；随 v3.26.1216 发布 |
+| 34 | [正式版发布：v3.26.120916 之后的 16 个提交](release-v3.26.1216.md) | 2026-12-16 | 完整发布链路：updateLog 新增一节、归档 feature-trim（33）、构建签名 Release APK、annotated tag + GitHub Release |

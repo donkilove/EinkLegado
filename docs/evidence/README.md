@@ -235,3 +235,4 @@
 | [no-pager-buttons-1-shelf.png](no-pager-buttons-1-shelf.png) | no-pager-buttons | 模拟器书架底栏 `1 / 2 · 共 11 本` 无按钮 |
 | [no-pager-buttons-2-readconfig-page1.png](no-pager-buttons-2-readconfig-page1.png) | no-pager-buttons | 阅读设置「排版」`1 / 2 · 共 6 项` 无按钮 |
 | [no-pager-buttons-3-readconfig-page2.png](no-pager-buttons-3-readconfig-page2.png) | no-pager-buttons | 阅读设置「排版」滑动到 `2 / 2 · 共 6 项` |
+| [release-v3.26.1216-check.txt](release-v3.26.1216-check.txt) | release-v3.26.1216 | 发布前物料核对：updateLog 新增节、规格归档与门禁、385 用例单测 |

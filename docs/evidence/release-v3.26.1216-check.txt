@@ -1,0 +1,35 @@
+# release-v3.26.1216 发布前物料核对（2026-12-16）
+
+## AC-1 updateLog 新增一节
+
+```
+$ git diff --stat -- app/src/main/assets/updateLog.md
+ app/src/main/assets/updateLog.md | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+```
+
+新增节标题：`## 2026/12 — 彻底移除朗读与音视频、Cronet 进度、翻页栏去按钮`
+覆盖：朗读/在线TTS移除（破坏性）、音视频类型移除（破坏性）、书源/订阅源调试移除（破坏性）、
+翻页栏去按钮 + 两处补滑动手势、Cronet 下载进度与开关立即生效 + 闪退修复、
+ruleReview 段评死链清理、隐私协议更新、安装包体积减小。
+
+## AC-2 / AC-3 规格归档与索引双向一致
+
+```
+$ pwsh -NoProfile -File tools/check-docs.ps1
+I1 归类完备
+I2 索引与实体双向一致
+I3 编号唯一
+文档门禁通过：检查 .md 76 个，文件 2034 个
+```
+
+- 归档：`docs/specs/done/feature-trim.md`（编号 33）、`docs/specs/done/release-v3.26.1216.md`（编号 34）
+- `docs/specs/` 下仅剩 `README.md`
+
+## AC-4 全量单元测试
+
+```
+$ .\gradlew.bat :app:testAppDebugUnitTest --console=plain
+BUILD SUCCESSFUL
+总计: 385 用例, 0 失败
+```
