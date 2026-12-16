@@ -57,16 +57,6 @@ data class TextLine(
     val height: Float inline get() = lineBottom - lineTop
     val canvasRecorder = CanvasRecorderFactory.create()
     var searchResultColumnCount = 0
-    var isReadAloud: Boolean = false
-        set(value) {
-            if (field != value) {
-                invalidate()
-            }
-            if (value) {
-                textPage.hasReadAloudSpan = true
-            }
-            field = value
-        }
     var textPage: TextPage = emptyTextPage
     var isLeftLine = true
 
@@ -171,8 +161,8 @@ data class TextLine(
             }
         }
 
-        // 墨水屏模式下的朗读和搜索下划线
-        if (AppConfig.isEInkMode && (isReadAloud || searchResultColumnCount > 0)) {
+        // 墨水屏模式下的搜索下划线
+        if (AppConfig.isEInkMode && searchResultColumnCount > 0) {
             val underlinePaint = PaintPool.obtain()
             underlinePaint.set(ChapterProvider.contentPaint)
             underlinePaint.strokeWidth = 1.dpToPx().toFloat()
@@ -195,11 +185,7 @@ data class TextLine(
         } else {
             ChapterProvider.contentPaint
         }
-        val textColor = if (isReadAloud) {
-            ReadBookConfig.textAccentColor
-        } else {
-            ReadBookConfig.textColor
-        }
+        val textColor = ReadBookConfig.textColor
         if (textPaint.color != textColor) {
             textPaint.color = textColor
         }

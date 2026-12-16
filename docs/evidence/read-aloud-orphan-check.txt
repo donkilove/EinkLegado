@@ -1,0 +1,29 @@
+# read-aloud-orphan 结构校验与测试输出（2026-12-16）
+
+## AC-5 编译
+$ .\gradlew.bat :app:compileAppDebugKotlin --console=plain
+BUILD SUCCESSFUL in 1m 19s
+
+## AC-1 残留核查（应为空）
+$ git grep -n "isReadAloud|hasReadAloudSpan|upPageAloudSpan|removePageAloudSpan|getNeedReadAloud" -- app/src/main app/src/test
+（无输出）
+
+## AC-2 条件已简化
+$ git grep -n "isEInkMode && searchResultColumnCount" -- app/src/main/java
+app/src/main/java/io/legado/app/ui/book/read/page/entities/TextLine.kt:165:        if (AppConfig.isEInkMode && searchResultColumnCount > 0) {
+$ git grep -n "val textColor = ReadBookConfig.textColor" -- app/src/main/java/io/legado/app/ui/book/read/page/entities/TextLine.kt
+app/src/main/java/io/legado/app/ui/book/read/page/entities/TextLine.kt:188:        val textColor = ReadBookConfig.textColor
+
+## AC-3 搜索高亮链路存活
+$ git grep -n "searchResultColumnCount" -- app/src/main/java (count)
+7 处
+$ git grep -n "isSearchResult" -- app/src/main/java (count)
+9 处
+TextLine.invalidate() 仍存在（搜索高亮 setter 调用）
+
+## AC-7 模拟器搜索高亮
+搜索"2000" → 命中 1 条 → 跳转正文：文字红色高亮 + 下划线（截图 read-aloud-orphan-1-search-highlight.png）
+
+## AC-4 全量单测
+$ .\gradlew.bat :app:testAppDebugUnitTest --console=plain
+总计 385 用例 0 失败（基线一致）

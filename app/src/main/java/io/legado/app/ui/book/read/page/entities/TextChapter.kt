@@ -171,30 +171,6 @@ data class TextChapter(
         return stringBuilder.toString()
     }
 
-    /**
-     * @return 需要朗读的文本列表
-     * @param pageIndex 起始页
-     * @param pageSplit 是否分页
-     * @param startPos 从当前页什么地方开始朗读
-     */
-    fun getNeedReadAloud(
-        pageIndex: Int,
-        pageSplit: Boolean,
-        startPos: Int,
-        pageEndIndex: Int = pages.lastIndex
-    ): String {
-        val stringBuilder = StringBuilder()
-        if (pages.isNotEmpty()) {
-            for (index in pageIndex..min(pageEndIndex, pages.lastIndex)) {
-                stringBuilder.append(pages[index].text.replace(Regex("[袮꧁]"), " "))
-                if (pageSplit && !stringBuilder.endsWith("\n")) {
-                    stringBuilder.append("\n")
-                }
-            }
-        }
-        return stringBuilder.substring(startPos).toString()
-    }
-
     fun getParagraphNum(
         position: Int,
         pageSplit: Boolean,

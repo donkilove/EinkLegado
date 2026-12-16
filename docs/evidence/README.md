@@ -227,3 +227,6 @@
 | [cronet-progress-2-done.png](cronet-progress-2-done.png) | cronet-progress | 下载到 100%，摘要「已安装」 |
 | [cronet-progress-3-failed.png](cronet-progress-3-failed.png) | cronet-progress | 断网下载失败：摘要显示失败 |
 | [cronet-progress-4-failed-reason.png](cronet-progress-4-failed-reason.png) | cronet-progress | 失败摘要含真实原因（Unable to resolve host） |
+| [read-aloud-orphan.verify.md](read-aloud-orphan.verify.md) | read-aloud-orphan（TODO.md T-18） | 朗读高亮孤儿链清理：AC 映射、保留搜索高亮、模拟器验证 |
+| [read-aloud-orphan-check.txt](read-aloud-orphan-check.txt) | read-aloud-orphan | 残留 grep 核查、条件简化、搜索高亮链路存活计数、385 用例输出 |
+| [read-aloud-orphan-1-search-highlight.png](read-aloud-orphan-1-search-highlight.png) | read-aloud-orphan | 模拟器：搜索"2000"命中并红色高亮 + 下划线 |
