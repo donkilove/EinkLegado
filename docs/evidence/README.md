@@ -236,3 +236,5 @@
 | [no-pager-buttons-2-readconfig-page1.png](no-pager-buttons-2-readconfig-page1.png) | no-pager-buttons | 阅读设置「排版」`1 / 2 · 共 6 项` 无按钮 |
 | [no-pager-buttons-3-readconfig-page2.png](no-pager-buttons-3-readconfig-page2.png) | no-pager-buttons | 阅读设置「排版」滑动到 `2 / 2 · 共 6 项` |
 | [release-v3.26.1216-check.txt](release-v3.26.1216-check.txt) | release-v3.26.1216 | 发布前物料核对：updateLog 新增节、规格归档与门禁、385 用例单测 |
+| [release-v3.26.1216-apk.txt](release-v3.26.1216-apk.txt) | release-v3.26.1216 | Release APK 核验：包名/versionCode 17407/versionName 3.26.121610/证书 SHA-256 一致 |
+| [release-v3.26.1216-release.txt](release-v3.26.1216-release.txt) | release-v3.26.1216 | 远端核验：annotated tag v3.26.121610、GitHub Release 与 APK 资产 |

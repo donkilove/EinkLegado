@@ -1,0 +1,39 @@
+# release-v3.26.1216 Release APK 核验（2026-12-16）
+
+产物：`app/build/outputs/apk/app/release/legado_app_3.26.121610.apk`
+（16,445,586 字节 / 15.68 MB，上一版 3.26.120916 为 18,167,316 字节 / 17.33 MB → 减小约 1.6 MB）
+
+## aapt2 dump badging
+
+```
+package: name='io.legado.app.release' versionCode='17407' versionName='3.26.121610'
+         platformBuildVersionName='16' platformBuildVersionCode='36'
+         compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'21'
+targetSdkVersion:'36'
+```
+
+## apksigner verify --print-certs
+
+```
+V3.0 Signer: certificate SHA-256 digest: 93a28468b0f69e8d14c8a99ab45841cef902bbba3761bbfee02e67cba801563e
+V3.0 Signer: certificate SHA-1 digest:   4f93236e05717c28437a0ed269f03b705a4d53ef
+V3.0 Signer: certificate MD5 digest:     13e7171772ba941475681b046b59012f
+```
+
+## 与上一版对比
+
+| 项 | v3.26.120916 | v3.26.1216（本次） | 结论 |
+|---|---|---|---|
+| 包名 | `io.legado.app.release` | `io.legado.app.release` | 一致 |
+| versionCode | 17390 | 17407 | 递增 17 |
+| versionName | 3.26.120916 | 3.26.121610 | 已更新 |
+| minSdkVersion | 21 | 21 | 不变 |
+| targetSdkVersion | 36 | 36 | 不变 |
+| 证书 SHA-256 | 93a28468...801563e | 93a28468...801563e | 一致，老用户可覆盖升级 |
+| APK 大小 | 18,167,316 字节 | 16,445,586 字节 | 减小约 1.6 MB |
+
+## 说明
+
+构建基于提交 `10788f695`（发布物料提交，含 updateLog 新增节与规格归档）。
+versionCode 由 `10000 + git rev-list --count HEAD` 在构建时刻算出（7407 → 17407）。

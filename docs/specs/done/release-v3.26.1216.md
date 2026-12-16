@@ -174,4 +174,15 @@ Release APK、更新发布物料与规格归档，并推送 tag 与 GitHub Relea
 
 ## 决策记录（完成后追加）
 
-待补。
+- 决策日期：2026-12-16
+- 决策：走完整发布链路（updateLog + 归档 feature-trim + 签名 Release APK + annotated tag + GitHub Release），沿用上次发布的本地构建方式（CI 发布链路对当前仓库失效）
+- 理由：v3.26.120916 之后累积 16 个提交未发布，其中 3 项为破坏性变更（朗读/TTS 数据表与同步字段删除、音视频类型移除、书源调试移除），需要一并告知用户
+- 被放弃的备选：只准备物料不推 tag（用户选择完整发布）
+- 未达成的 AC：无（AC-1~AC-9 全部达成）
+- 实际发布：tag `v3.26.121610` → 提交 `10788f695`，
+  Release https://github.com/donkilove/EinkLegado/releases/tag/v3.26.121610 ，
+  APK `legado_app_3.26.121610.apk` / 16,445,586 字节 / versionCode 17407 / versionName 3.26.121610
+- 与上一版对比：包名一致、证书 SHA-256 一致（可覆盖升级）、versionCode 17390 → 17407、APK 大小 18,167,316 → 16,445,586 字节（减小约 1.6 MB）
+- 归档：`docs/specs/done/feature-trim.md`（33）、本规格（34）；`docs/specs/` 仅剩 `README.md`
+- 证据：`docs/evidence/release-v3.26.1216-check.txt`、`-apk.txt`、`-release.txt`
+- 遗留：Release 版未真机安装验证（历史各版本同样只验证 Debug 版）；两处证据文件本身上述提交后才补交（与上次发布相同做法）

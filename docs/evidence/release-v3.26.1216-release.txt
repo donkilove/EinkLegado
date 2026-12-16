@@ -1,0 +1,45 @@
+# release-v3.26.1216 远端核验（2026-12-16）
+
+## annotated tag
+
+```
+$ git cat-file -t v3.26.121610
+tag
+
+$ git rev-list -n 1 v3.26.121610
+10788f695d22da1323c761d3acd2c410107f7fa0   （发布物料提交）
+```
+
+## 远端 tag 核验
+
+```
+$ git ls-remote --tags origin v3.26.121610*
+992986de87eca45ebe314e2de0954cb83ce4ec46  refs/tags/v3.26.121610
+10788f695d22da1323c761d3acd2c410107f7fa0  refs/tags/v3.26.121610^{}
+```
+
+## GitHub Release
+
+```
+$ gh release view v3.26.121610 --json tagName,isDraft,assets
+{
+  "tagName": "v3.26.121610",
+  "isDraft": false,
+  "assets": [
+    {
+      "name": "legado_app_3.26.121610.apk",
+      "size": 16445586,
+      "state": "uploaded"
+    }
+  ]
+}
+```
+
+Release 地址：https://github.com/donkilove/EinkLegado/releases/tag/v3.26.121610
+
+## 状态
+
+- main 已推送：99ac2d6fc → 10788f695
+- tag 已推送，远端可见
+- Release 已创建（非 draft），APK 资产已上传
+- Release 说明与 updateLog 新增节同源（均描述 3 项破坏性变更 + 6 项功能/清理）
