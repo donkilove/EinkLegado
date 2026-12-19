@@ -5,6 +5,7 @@
 | 编号 | 事项 | 背景 | 下一步 |
 |---|---|---|---|
 | T-3 | 单元测试覆盖面仍然很窄 | 已有 286 个用例（本轮新增 `LegacySyncFilesCleanupTest` 10 个），但仓库 849 个主源文件里多数逻辑仍无测试。已确认 `innerRule` 为零调用点的死 API 未再投入；`ContentHelp.reSegment`（630 行启发式正文重排）因缺乏「何为正确分段」的判定标准而未测 | 优先补有明确对错标准、且有真实调用点的类；`reSegment` 若要测需先与用户定义验收标准 |
+| T-20 | 书签、阅读记录、回收站三页补齐墨水屏翻页 | 书架、搜索、设置、关于页均已接入 `EinkPager` + `PageBar` + 左右滑动，但 `AllBookmarkActivity`、`ReadRecordActivity`、`BookTrashActivity` 仍为原生滚动 `RecyclerView`。平时使用频率不高，暂缓处理 | 后续有空时按 `AboutActivity` / `PageBar` 现有规范统一接入翻页栏与左右滑动手势 |
 
 ## 已知约定（不是待办，改动这些代码前先读）
 
